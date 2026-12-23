@@ -5,49 +5,6 @@
   height: calc(100dvh - var(--cl-offset, 0px));
 }
 
-/* Topbar for GUIDE/ARTISAN users */
-.sc-topbar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 56px;
-  padding: 0 16px;
-  background: var(--card, #fff);
-  border-bottom: 1px solid var(--border, #E3DFD5);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-.sc-topbar__back {
-  width: 36px; height: 36px;
-  border-radius: 10px;
-  border: 1px solid var(--border, #E3DFD5);
-  background: var(--muted, #F2EFE6);
-  display: flex; align-items: center; justify-content: center;
-  color: var(--muted-foreground, #5A5C5E);
-  text-decoration: none;
-  transition: all 0.2s;
-}
-.sc-topbar__back:hover { background: var(--primary, #B63739); color: #fff; border-color: var(--primary, #B63739); }
-.sc-topbar__title {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--foreground, #030303);
-}
-.sc-topbar__spacer { flex: 1; }
-
-/* Back link inside chat header (for GUIDE/ARTISAN) */
-.sc-chat-header__back-link {
-  width: 32px; height: 32px;
-  border-radius: 8px;
-  background: var(--muted, #F2EFE6);
-  display: flex; align-items: center; justify-content: center;
-  color: var(--muted-foreground, #5A5C5E);
-  text-decoration: none;
-  transition: all 0.2s;
-}
-.sc-chat-header__back-link:hover { background: var(--primary, #B63739); color: #fff; }
-
 @media (max-width: 768px) {
   .sc-layout {
     padding: 0;

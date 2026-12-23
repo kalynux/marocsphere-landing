@@ -13,16 +13,6 @@ iconify-icon {
 }
 
 /* Mobile-first: center hero badges when the profile stacks */
-@media (max-width: 767px) {
-  .profile-hero__badges {
-    justify-content: center;
-  }
-}
-
-/* Long contact values wrap instead of overflowing on small screens */
-.contact-value {
-  overflow-wrap: anywhere;
-}
 
 /* Keyboard focus visibility matching the brand accent */
 a:focus-visible,
@@ -30,14 +20,4 @@ button:focus-visible {
   outline: 2px solid var(--primary, #B63739);
   outline-offset: 2px;
   border-radius: 0.5rem;
-}
-
-/* Keep stat cards balanced on very narrow screens */
-@media (max-width: 379px) {
-  .profile-stats {
-    gap: 0.75rem;
-  }
-  .profile-stats > div {
-    padding: 0.75rem;
-  }
 }

@@ -17,7 +17,9 @@ npm ci
 npm start                    # ng serve on :4200, against the API on :8080 (environment.ts)
 npm test                     # unit tests (Vitest)
 npm run typecheck
-npm run check:i18n           # the three languages agree, and every key the code names exists
+npm run check:i18n           # the three languages agree, every key the code names exists,
+                             # and no key is left unused
+npm run knip                 # no unused file, export or dependency (knip.jsonc)
 npx ng build                 # production build (environment.prod.ts), prerenders / and the blog
 npm run serve:ssr            # runs the built server on :4000
 npm run seo                  # regenerates public/sitemap.xml, llms.txt, llms-full.txt from the blog
@@ -61,12 +63,14 @@ src/app/
 - **Errors**: read `ApiError.from(err).code` and map it to a translation key; never show the
   API's English message to a visitor.
 - **Translations**: every visible string is a key in `public/assets/i18n/{fr,en,ar}.json`.
-  Keys built at run time (`'ORDER_STATUS.' + status`) are listed in `scripts/check-i18n.mjs`
-  (DYNAMIC), so the check sees them: add a new status there too. CI and the Dockerfile run
-  the check.
+  Keys built at run time (`'ORDER_STATUS.' + status`, `'CATEGORY.' + p.category`, the lookup
+  tables of `product-details.ts`) are listed in `scripts/check-i18n.mjs` (DYNAMIC), so the
+  check sees them: add a new value there too, or the check calls its key unused. CI and the
+  Dockerfile run the check.
 - **Notifications** are translated here from their `kind` and `data` (`NOTIF_KIND.*`); the API's
   stored French text is the fallback for an unknown kind.
 - **Real data only.** No stand-in reviews, figures or profiles: an empty section is hidden.
+  The home page's craft showcase is illustration: no rating, price or stock on it.
 - **No secret in this repo, which is public.** `src/environments/*.ts` ship to every browser:
   the API URL, the site URL, the dashboard URLs and the Stripe *publishable* key, nothing else.
   No `.env` file. No local paths or machine names in committed files.

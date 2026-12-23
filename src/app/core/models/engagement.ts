@@ -65,19 +65,6 @@ export interface Message {
   createdAt: string;
 }
 
-export interface SupportConversation {
-  id: string;
-  requester: { role: Role; userId: string; name: string; email: string };
-  agent: { id: string; userId: string; name: string } | null;
-  lastMessagePreview: string | null;
-  lastMessageAt: string | null;
-  lastMessageFromSupport: boolean;
-  unread: number;
-  open: boolean;
-  closedAt: string | null;
-  createdAt: string;
-}
-
 // ── Reviews ─────────────────────────────────────────────────────────────────
 
 export interface ReviewTarget {

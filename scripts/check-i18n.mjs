@@ -1,5 +1,5 @@
-// Checks the translations: the three languages have the same keys and the same {{params}}, and
-// every key the code names exists. Run in CI: `node scripts/check-i18n.mjs` (exit 1 on a problem).
+// Checks the translations: the three languages have the same keys and the same {{params}}, every
+// key the code names exists, and every key is used. Run in CI: `node scripts/check-i18n.mjs` (exit 1 on a problem).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -20,7 +20,25 @@ const NOTIFICATION_KINDS = [
   'MESSAGE_RECEIVED',
   'SUPPORT_CONVERSATION_CLOSED',
 ];
+// From src/app/core/models/catalog.ts (`'CATEGORY.' + p.category`).
+const PRODUCT_CATEGORIES = ['TEXTILES', 'HOME_DECOR', 'JEWELRY', 'POTTERY_CERAMICS', 'LEATHERWORK', 'METALWORK', 'WOODWORK',
+  'BEAUTY_WELLNESS', 'FOOD_SPICES', 'MUSICAL_INSTRUMENTS', 'CARPETS_RUGS', 'BASKETRY', 'OTHER'];
+const EXPERIENCE_CATEGORIES = ['CULTURAL', 'ADVENTURE', 'CULINARY', 'NATURE', 'WELLNESS', 'HISTORICAL'];
+// The API's landmark codes (client-home.ts).
+const LANDMARK_CATEGORIES = ['MOSQUE', 'MADRASA', 'PALACE', 'KASBAH', 'MEDINA', 'SOUK', 'SQUARE', 'GARDEN', 'MUSEUM', 'MONUMENT',
+  'FORTIFICATION', 'ARCHAEOLOGICAL_SITE', 'RELIGIOUS_SITE', 'NATURAL_SITE', 'BEACH', 'OTHER'];
+// The lookup tables of product-details.ts (`'PRODUCT_DETAILS.' + SOURCE_KEYS[source]`).
+const PRODUCT_DETAIL_LEAVES = [
+  'SOURCE_LOCAL_REGION', 'SOURCE_REGIONAL', 'SOURCE_NATIONAL', 'SOURCE_INTERNATIONAL', 'SOURCE_UNKNOWN',
+  'PACKAGING_ECO_FRIENDLY', 'PACKAGING_RECYCLED', 'PACKAGING_STANDARD', 'PACKAGING_PLASTIC_HEAVY',
+  'ENERGY_SOLAR', 'ENERGY_WIND', 'ENERGY_HYDRO', 'ENERGY_MIXED', 'ENERGY_FOSSIL',
+  'PROD_HANDMADE', 'PROD_MIXED', 'PROD_MACHINE_ASSISTED',
+];
 const DYNAMIC = [
+  ...[...PRODUCT_CATEGORIES, ...EXPERIENCE_CATEGORIES].map((c) => `CATEGORY.${c}`),
+  ...LANDMARK_CATEGORIES.map((c) => `LANDMARK_CATEGORY.${c}`),
+  ...['FREE', 'LOW', 'MEDIUM', 'HIGH'].map((p) => `LANDMARK_PRICE.${p}`),
+  ...PRODUCT_DETAIL_LEAVES.map((l) => `PRODUCT_DETAILS.${l}`),
   ...BOOKING_STATUSES.flatMap((s) => [`BOOKING_STATUS.${s}`, `BOOKING_STATUS_TEXT.${s}`]),
   ...ORDER_STATUSES.flatMap((s) => [`ORDER_STATUS.${s}`, `ORDER_STATUS_TEXT.${s}`]),
   ...['LABEL_CREATED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'EXCEPTION', 'RETURNED'].map((s) => `SHIPMENT_STATUS.${s}`),
@@ -80,6 +98,8 @@ for (const key of DYNAMIC) if (!used.has(key)) used.set(key, '(built at run time
 for (const [key, where] of used) {
   if (!reference.has(key)) problems.push(`fr: missing ${key}, used in ${where}`);
 }
+// A key nothing names is dead text that still has to be translated three times.
+for (const key of reference.keys()) if (!used.has(key)) problems.push(`fr: ${key} is not used by the code`);
 
 if (problems.length) {
   console.error(problems.join('\n'));

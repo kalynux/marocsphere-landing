@@ -29,6 +29,7 @@ npm run serve:ssr    # http://localhost:4000
 ```sh
 npm run typecheck
 npm run check:i18n
+npm run knip
 npm test
 ```
 

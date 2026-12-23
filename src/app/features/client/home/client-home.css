@@ -959,7 +959,6 @@
 @media (min-width: 1200px) {
   .dashboard-root,
   .dashboard-body,
-  .dashboard-layout,
   .main-content,
   .content-grid {
     height: 100%;
@@ -1412,10 +1411,6 @@
    ═══════════════════════════════════════════════════════════════ */
 
 @media (max-width: 1199px) {
-  .dashboard-layout {
-    min-height: auto;
-    padding-bottom: 20px;
-  }
 
   .chat-card {
     min-height: 430px;

@@ -201,10 +201,6 @@
   border-bottom-color: #006233;
 }
 
-.signup-input.input-error {
-  border-bottom-color: color-mix(in srgb, #B63739 70%, black);
-}
-
 .signup-select {
   width: 100%;
   background: transparent;
@@ -236,17 +232,10 @@
 
 .status-checking { font-size: 13px; }
 .status-found    { color: #006233; font-size: 14px; font-weight: 700; }
-.status-notfound { color: color-mix(in srgb, #B63739 70%, black); font-size: 14px; font-weight: 700; }
 
 .hint-found {
   font-size: 0.78rem;
   color: #006233;
-  margin: 2px 0 0 4px;
-}
-
-.hint-error {
-  font-size: 0.78rem;
-  color: color-mix(in srgb, #B63739 70%, black);
   margin: 2px 0 0 4px;
 }
 
@@ -301,40 +290,6 @@
 .role-section {
   border-top: 1px solid #f0e8e1;
   padding-top: 16px;
-}
-
-.tier-pills {
-  display: flex;
-  gap: 8px;
-}
-
-.tier-pill {
-  flex: 1;
-  padding: 8px 12px;
-  border-radius: 12px;
-  border: 1.5px solid #E3DFD5;
-  background: #FAF9F4;
-  color: var(--muted-foreground);
-  font-family: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  text-align: center;
-}
-
-.tier-pill:hover {
-  border-color: #B63739;
-  color: #B63739;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px -4px rgba(182, 55, 57, 0.2);
-}
-
-.tier-pill-active {
-  background-color: #B63739;
-  border-color: #B63739;
-  color: #ffffff;
-  font-weight: 600;
 }
 
 /* ── Toggle group ── */
