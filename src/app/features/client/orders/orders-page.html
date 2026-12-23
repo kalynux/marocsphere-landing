@@ -1,0 +1,58 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <main class="max-w-4xl mx-auto w-full p-5 lg:p-8 flex flex-col gap-6">
+    <header class="flex flex-col gap-1">
+      <h1 class="text-2xl lg:text-3xl font-heading font-bold">{{ 'ORDERS.MY_ORDERS' | translate }}</h1>
+      <p class="text-sm text-muted-foreground">{{ 'ORDERS.SUBTITLE' | translate }}</p>
+    </header>
+
+    <div class="flex flex-wrap gap-2" role="tablist">
+      @for (f of filters; track f) {
+      <button type="button" role="tab" [attr.aria-selected]="filter() === f" (click)="setFilter(f)"
+        class="px-4 py-2 rounded-full text-xs font-semibold border transition-colors"
+        [class]="filter() === f ? 'bg-primary text-primary-foreground border-primary' : 'border-border hover:border-primary'">
+        {{ (f === 'ALL' ? 'ORDERS.FILTER_ALL' : 'ORDER_STATUS.' + f) | translate }}
+      </button>
+      }
+    </div>
+
+    @if (error()) {
+    <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between" role="alert">
+      {{ 'COMMON.ERROR_GENERIC' | translate }} <button type="button" (click)="load(1)" class="underline font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+    } @else if (!loading() && !items().length) {
+    <div class="p-10 rounded-3xl bg-card border border-border text-center flex flex-col items-center gap-3">
+      <iconify-icon icon="lucide:package-open" class="text-4xl text-muted-foreground"></iconify-icon>
+      <p class="font-semibold">{{ 'ORDERS.EMPTY' | translate }}</p>
+      <a routerLink="/marketplace" [queryParams]="{ tab: 'products' }" class="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold">{{ 'CART.BROWSE' | translate }}</a>
+    </div>
+    }
+
+    <ul class="flex flex-col gap-3">
+      @for (o of items(); track o.id) {
+      <li>
+        <a [routerLink]="['/account/orders', o.id]" class="bg-card border border-border rounded-2xl p-4 flex items-center gap-4 hover:border-primary transition-colors">
+          <span class="flex -space-x-3 rtl:space-x-reverse shrink-0">
+            @for (it of o.items.slice(0, 3); track it.productId) {
+            <img [src]="imageOr(it.imageUrl)" alt="" class="w-11 h-11 rounded-xl object-cover border-2 border-card bg-muted" />
+            }
+          </span>
+          <span class="flex-1 min-w-0 flex flex-col gap-0.5">
+            <span class="font-semibold truncate">{{ o.artisan.firstName }} {{ o.artisan.lastName }}</span>
+            <span class="text-xs text-muted-foreground">{{ 'CART.ITEMS' | translate: { count: itemCount(o) } }} · {{ o.createdAt | msDateTime }}</span>
+            <span class="text-[11px] text-muted-foreground">{{ o.reference }}</span>
+          </span>
+          <span class="flex flex-col items-end gap-1 shrink-0">
+            <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold" [class]="statusClasses(o.status)">{{ 'ORDER_STATUS.' + o.status | translate }}</span>
+            <span class="text-sm font-bold">{{ o.total | mad }}</span>
+          </span>
+        </a>
+      </li>
+      }
+    </ul>
+
+    @if (loading()) { <p class="text-center text-muted-foreground text-sm" role="status">{{ 'COMMON.LOADING' | translate }}</p> }
+    @if (!loading() && page() < pages()) {
+    <button type="button" (click)="more()" class="mx-auto px-5 py-2.5 rounded-xl border border-border text-sm font-semibold hover:border-primary">{{ 'COMMON.LOAD_MORE' | translate }}</button>
+    }
+  </main>
+</div>

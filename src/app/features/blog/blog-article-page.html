@@ -1,0 +1,328 @@
+<div class="art" [class.art--ready]="ready()">
+  <div class="art-progress" aria-hidden="true">
+    <div class="art-progress__fill" [style.width.%]="progress()"></div>
+  </div>
+
+  <a class="art-skip" href="#article-body">Aller au contenu</a>
+
+  @if (article(); as a) {
+    <!-- ── Top bar ─────────────────────────────────────────── -->
+    <header class="art-topbar">
+      <div class="art-container art-topbar__inner">
+        <a routerLink="/" class="art-back">
+          <iconify-icon icon="lucide:arrow-left" aria-hidden="true"></iconify-icon>
+          <span>{{ labels().back }}</span>
+        </a>
+        <span class="art-topbar__cat">{{ a.category }}</span>
+      </div>
+    </header>
+
+    <!-- ── Hero ────────────────────────────────────────────── -->
+    <section class="art-hero">
+      <div class="art-container">
+        <p class="art-eyebrow">{{ a.category }}</p>
+        <h1 class="art-title">{{ a.title }}</h1>
+        <p class="art-excerpt">{{ a.description }}</p>
+        <div class="art-meta">
+          <span class="art-meta__brand">{{ a.author }}</span>
+          <span class="art-meta__dot" aria-hidden="true"></span>
+          <span>{{ readingMinutes() }} {{ labels().readingTime }}</span>
+          <span class="art-meta__dot" aria-hidden="true"></span>
+          <span>{{ a.category }}</span>
+        </div>
+      </div>
+      <figure class="art-hero-media">
+        <img
+          class="art-hero-img"
+          [src]="a.heroImage"
+          [alt]="a.heroAlt"
+          fetchpriority="high"
+        />
+      </figure>
+    </section>
+
+    <!-- ── Reading layout ──────────────────────────────────── -->
+    <div class="art-layout art-container">
+      <!-- Left rail · sticky table of contents (desktop) -->
+      <aside class="art-toc-rail">
+        <nav class="art-toc" [attr.aria-label]="labels().toc">
+          <p class="art-toc__label">{{ labels().toc }}</p>
+          <ol class="art-toc__list">
+            @for (item of tocItems(); track item.id) {
+              <li>
+                <a
+                  href="#{{ item.id }}"
+                  class="art-toc__link"
+                  [class.art-toc__link--active]="activeSectionId() === item.id"
+                  (click)="$event.preventDefault(); goTo(item.id)"
+                >
+                  <span class="art-toc__num">{{ item.num }}</span>
+                  <span class="art-toc__text">{{ item.title }}</span>
+                </a>
+              </li>
+            }
+          </ol>
+        </nav>
+      </aside>
+
+      <!-- Center column · the article -->
+      <main id="article-body" class="art-body">
+        <!-- Compact "On this page" control (mobile / tablet) -->
+        @if (tocItems().length > 0) {
+          <div class="art-toc-mobile">
+            <button
+              type="button"
+              class="art-toc-mobile__toggle"
+              (click)="toggleToc()"
+              [attr.aria-expanded]="tocOpen()"
+              aria-controls="art-toc-mobile-list"
+            >
+              <iconify-icon icon="lucide:list" aria-hidden="true"></iconify-icon>
+              <span>{{ labels().toc }}</span>
+              <iconify-icon
+                icon="lucide:chevron-down"
+                class="art-toc-mobile__chevron"
+                [class.art-toc-mobile__chevron--open]="tocOpen()"
+                aria-hidden="true"
+              ></iconify-icon>
+            </button>
+            @if (tocOpen()) {
+              <ol id="art-toc-mobile-list" class="art-toc-mobile__list">
+                @for (item of tocItems(); track item.id) {
+                  <li>
+                    <a
+                      href="#{{ item.id }}"
+                      [class.art-toc-mobile__link--active]="activeSectionId() === item.id"
+                      (click)="$event.preventDefault(); goTo(item.id)"
+                    >
+                      <span class="art-toc__num">{{ item.num }}</span>
+                      {{ item.title }}
+                    </a>
+                  </li>
+                }
+              </ol>
+            }
+          </div>
+        }
+
+        @for (section of bodySections(); track $index) {
+          <section #sectionEl class="art-section" [attr.id]="section.id || null">
+            @if (section.title) {
+              <header class="art-section-head reveal" #revealEl>
+                <span class="art-section-num">{{ tocItems()[$index - 1]?.num }}</span>
+                <h2 class="art-h2">{{ section.title }}</h2>
+              </header>
+            }
+
+            @for (block of section.blocks; track $index) {
+              @switch (block.kind) {
+                @case ('paragraph') {
+                  <p class="art-p reveal" #revealEl [class.art-p--lead]="block.lead">
+                    {{ block.text }}
+                  </p>
+                }
+                @case ('subheading') {
+                  <h3 class="art-h3 reveal" #revealEl>{{ block.text }}</h3>
+                }
+                @case ('image') {
+                  <figure
+                    class="art-figure reveal"
+                    #revealEl
+                    [class.art-figure--cinematic]="block.ratio === 'cinematic'"
+                    [class.art-figure--standard]="block.ratio === 'standard'"
+                    [class.art-figure--tall]="block.ratio === 'tall'"
+                  >
+                    <div class="art-figure-frame">
+                      <img [src]="block.src" [alt]="block.alt" loading="lazy" decoding="async" />
+                    </div>
+                    @if (block.caption || block.tag) {
+                      <figcaption class="art-caption">
+                        @if (block.caption) {
+                          <span>{{ block.caption }}</span>
+                        }
+                        @if (block.tag) {
+                          <span class="art-caption-tag">{{ block.tag }}</span>
+                        }
+                      </figcaption>
+                    }
+                  </figure>
+                }
+                @case ('imageText') {
+                  <div
+                    class="art-imgtext reveal"
+                    #revealEl
+                    [class.art-imgtext--end]="block.side === 'end'"
+                  >
+                    <figure class="art-imgtext__media">
+                      <img [src]="block.src" [alt]="block.alt" loading="lazy" decoding="async" />
+                    </figure>
+                    <div class="art-imgtext__text">
+                      @for (paragraph of block.paragraphs; track $index) {
+                        <p class="art-p">{{ paragraph }}</p>
+                      }
+                    </div>
+                  </div>
+                }
+                @case ('imagePair') {
+                  <figure class="art-pair reveal" #revealEl>
+                    <div class="art-pair__grid">
+                      @for (img of block.images; track $index) {
+                        <div class="art-pair__frame">
+                          <img [src]="img.src" [alt]="img.alt" loading="lazy" decoding="async" />
+                        </div>
+                      }
+                    </div>
+                    @if (block.caption) {
+                      <figcaption class="art-caption">
+                        <span>{{ block.caption }}</span>
+                      </figcaption>
+                    }
+                  </figure>
+                }
+                @case ('quote') {
+                  <blockquote class="art-quote reveal" #revealEl>
+                    <span class="art-quote__mark" aria-hidden="true">“</span>
+                    <p class="art-quote__text">{{ block.text }}</p>
+                    @if (block.attribution) {
+                      <cite class="art-quote__cite">{{ block.attribution }}</cite>
+                    }
+                  </blockquote>
+                }
+                @case ('highlight') {
+                  <aside
+                    class="art-highlight reveal"
+                    #revealEl
+                    [class.art-highlight--tip]="block.variant === 'tip'"
+                    [class.art-highlight--info]="block.variant === 'info'"
+                    [class.art-highlight--insight]="block.variant === 'insight'"
+                  >
+                    <p class="art-highlight__label">
+                      @switch (block.variant) {
+                        @case ('tip') {
+                          <iconify-icon icon="lucide:lightbulb" aria-hidden="true"></iconify-icon>
+                        }
+                        @case ('info') {
+                          <iconify-icon icon="lucide:info" aria-hidden="true"></iconify-icon>
+                        }
+                        @case ('insight') {
+                          <iconify-icon icon="lucide:sparkles" aria-hidden="true"></iconify-icon>
+                        }
+                      }
+                      <span>{{ block.title || labels().highlights[block.variant] }}</span>
+                    </p>
+                    <p class="art-highlight__text">{{ block.text }}</p>
+                  </aside>
+                }
+              }
+            }
+          </section>
+        }
+
+        <!-- Closing note -->
+        @if (a.closing.length > 0) {
+          <footer class="art-closing reveal" #revealEl>
+            <div class="art-end-rule" aria-hidden="true">
+              <span></span>
+              <iconify-icon icon="lucide:sparkle"></iconify-icon>
+              <span></span>
+            </div>
+            <p class="art-end-eyebrow">{{ labels().endEyebrow }}</p>
+            @for (paragraph of a.closing; track $index) {
+              <p class="art-closing__text">{{ paragraph }}</p>
+            }
+          </footer>
+        }
+      </main>
+
+      <!-- Right rail · contextual facts (wide screens only) -->
+      <aside class="art-side-rail">
+        <div class="art-facts">
+          <dl>
+            <div class="art-facts__row">
+              <dt>{{ labels().source }}</dt>
+              <dd>{{ a.author }}</dd>
+            </div>
+            <div class="art-facts__row">
+              <dt>{{ labels().category }}</dt>
+              <dd>{{ a.category }}</dd>
+            </div>
+            <div class="art-facts__row">
+              <dt>{{ labels().readingTime }}</dt>
+              <dd>{{ readingMinutes() }} min</dd>
+            </div>
+          </dl>
+          <div class="art-facts__share">
+            <p>{{ labels().share }}</p>
+            <div class="art-facts__buttons">
+              <button type="button" (click)="copyLink()" [attr.aria-label]="labels().share">
+                @if (copied()) {
+                  <iconify-icon icon="lucide:check" aria-hidden="true"></iconify-icon>
+                } @else {
+                  <iconify-icon icon="lucide:link" aria-hidden="true"></iconify-icon>
+                }
+              </button>
+              <button type="button" (click)="share()" [attr.aria-label]="labels().share">
+                <iconify-icon icon="lucide:share-2" aria-hidden="true"></iconify-icon>
+              </button>
+            </div>
+            @if (copied()) {
+              <p class="art-facts__copied" role="status">{{ labels().copied }}</p>
+            }
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ── Related stories ─────────────────────────────────── -->
+    <section class="art-related">
+      <div class="art-container">
+        <header class="art-related__head">
+          <p class="art-eyebrow">{{ labels().exploreEyebrow }}</p>
+          <h2 class="art-related__title">{{ labels().exploreTitle }}</h2>
+        </header>
+        <div class="art-related__grid">
+          @for (card of related(); track card.slug) {
+            <a class="art-card" [routerLink]="['/blogs', card.slug]">
+              <figure class="art-card__media">
+                <img [src]="card.image" [alt]="card.title" loading="lazy" decoding="async" />
+              </figure>
+              <div class="art-card__body">
+                <p class="art-card__cat">{{ card.category }} · {{ card.minutes }} min</p>
+                <h3 class="art-card__title">{{ card.title }}</h3>
+                <span class="art-card__more">
+                  {{ labels().readMore }}
+                  <iconify-icon icon="lucide:arrow-right" aria-hidden="true"></iconify-icon>
+                </span>
+              </div>
+            </a>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Footer bar ──────────────────────────────────────── -->
+    <footer class="art-footer">
+      <div class="art-container art-footer__inner">
+        <a routerLink="/" class="art-footer__journal">
+          <iconify-icon icon="lucide:newspaper" aria-hidden="true"></iconify-icon>
+          <span>MarocSphere</span>
+        </a>
+        <button type="button" class="art-footer__top" (click)="scrollTop()">
+          <iconify-icon icon="lucide:arrow-up" aria-hidden="true"></iconify-icon>
+          <span>{{ labels().top }}</span>
+        </button>
+      </div>
+    </footer>
+  } @else {
+    <!-- ── Unknown slug ────────────────────────────────────── -->
+    <section class="art-notfound">
+      <p class="art-eyebrow">404</p>
+      <h1 class="art-notfound__title">{{ labels().notFoundTitle }}</h1>
+      <p class="art-notfound__text">{{ labels().notFoundText }}</p>
+      <a routerLink="/" class="art-notfound__link">
+        <iconify-icon icon="lucide:arrow-left" aria-hidden="true"></iconify-icon>
+        <span>{{ labels().backHome }}</span>
+      </a>
+    </section>
+  }
+</div>

@@ -1,0 +1,123 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <main class="max-w-5xl mx-auto w-full p-5 lg:p-8 flex flex-col gap-6">
+    <a routerLink="/account/orders" class="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 w-fit">
+      <iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon> {{ 'ORDERS.MY_ORDERS' | translate }}
+    </a>
+
+    @if (loading() && !order()) {
+    <p class="text-center text-muted-foreground py-12" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+    } @else if (loadError()) {
+    <div class="p-6 rounded-3xl bg-card border border-border text-center flex flex-col items-center gap-3" role="alert">
+      <p>{{ loadError() | translate }}</p>
+      <button type="button" (click)="load()" class="text-sm underline">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+    } @else if (order(); as o) {
+    <header class="flex flex-wrap items-start justify-between gap-3">
+      <div class="flex flex-col gap-1">
+        <h1 class="text-2xl lg:text-3xl font-heading font-bold">{{ 'ORDERS.ORDER' | translate: { reference: o.reference } }}</h1>
+        <p class="text-xs text-muted-foreground">{{ 'ORDERS.PLACED_ON' | translate: { date: (o.createdAt | msDateTime) } }} ·
+          <a [routerLink]="['/artisans', o.artisan.id]" class="hover:text-primary">{{ o.artisan.firstName }} {{ o.artisan.lastName }}</a></p>
+      </div>
+      <span class="px-3 py-1 rounded-full border text-xs font-bold" [class]="statusClasses(o.status)">{{ 'ORDER_STATUS.' + o.status | translate }}</span>
+    </header>
+
+    @if (stepIndex() >= 0) {
+    <ol class="grid grid-cols-4 gap-2 text-[11px] text-center">
+      @for (s of steps; track s; let i = $index) {
+      <li class="flex flex-col items-center gap-1.5">
+        <span class="w-full h-1.5 rounded-full" [class]="i <= stepIndex() ? 'bg-primary' : 'bg-muted'"></span>
+        <span [class]="i <= stepIndex() ? 'font-semibold' : 'text-muted-foreground'">{{ 'ORDER_STATUS.' + s | translate }}</span>
+      </li>
+      }
+    </ol>
+    }
+
+    <p class="text-sm p-4 rounded-xl bg-muted/50 border border-border">
+      {{ 'ORDER_STATUS_TEXT.' + o.status | translate: { paymentDueBy: (o.paymentDueBy | msDateTime), shipBy: (o.shipBy | msDateTime), deliveredAt: (o.deliveredAt | msDateTime) } }}
+    </p>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+      <section class="lg:col-span-3 flex flex-col gap-4">
+        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-3">
+          <h2 class="font-heading font-bold text-lg">{{ 'ORDERS.ITEMS' | translate }}</h2>
+          @for (it of o.items; track it.productId) {
+          <a [routerLink]="['/products', it.productId]" class="flex items-center gap-3 text-sm hover:text-primary">
+            <img [src]="imageOr(it.imageUrl)" alt="" class="w-14 h-14 rounded-xl object-cover bg-muted" />
+            <span class="flex-1 min-w-0"><span class="block truncate font-semibold">{{ it.name }}</span>
+              <span class="text-xs text-muted-foreground">{{ it.unitPrice | mad }} × {{ it.quantity }}</span></span>
+            <span class="font-semibold">{{ it.lineTotal | mad }}</span>
+          </a>
+          }
+        </div>
+
+        @if (o.tracking; as t) {
+        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-3 text-sm">
+          <h2 class="font-heading font-bold text-lg">{{ 'ORDERS.TRACKING' | translate }}</h2>
+          <p class="text-xs text-muted-foreground">{{ t.carrier }} · {{ t.service }} · {{ 'ORDERS.TRACKING_NUMBER' | translate }} <span class="font-mono text-foreground">{{ t.trackingNumber }}</span></p>
+          @if (events().length) {
+          <ol class="flex flex-col gap-3 border-s-2 border-border ps-4">
+            @for (ev of events(); track ev.at + ev.status) {
+            <li class="relative">
+              <span class="absolute -start-[1.4rem] top-1 w-2.5 h-2.5 rounded-full" [class]="$first ? 'bg-primary' : 'bg-muted-foreground/40'"></span>
+              <p class="font-semibold">{{ 'SHIPMENT_STATUS.' + ev.status | translate }}</p>
+              <p class="text-xs text-muted-foreground">{{ ev.at | msDateTime }}@if (ev.location) { · {{ ev.location }} }</p>
+              @if (ev.description) { <p class="text-xs">{{ ev.description }}</p> }
+            </li>
+            }
+          </ol>
+          } @else {
+          <p class="text-xs text-muted-foreground">{{ 'ORDERS.NO_EVENTS' | translate }}</p>
+          }
+        </div>
+        }
+      </section>
+
+      <aside class="lg:col-span-2 flex flex-col gap-4">
+        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-2 text-sm">
+          <div class="flex justify-between"><span class="text-muted-foreground">{{ 'CHECKOUT.ITEMS_TOTAL' | translate }}</span><span>{{ o.itemsSubtotal | mad }}</span></div>
+          <div class="flex justify-between"><span class="text-muted-foreground">{{ 'CART.SHIPPING' | translate }}</span><span>{{ o.shippingFee | mad }}</span></div>
+          <div class="flex justify-between text-base font-extrabold border-t border-border pt-3"><span>{{ 'CHECKOUT.TOTAL' | translate }}</span><span class="text-primary">{{ o.total | mad }}</span></div>
+          @if (o.refundedAmount > 0) {
+          <div class="flex justify-between text-emerald-700"><span>{{ 'BOOKINGS.REFUNDED' | translate }}</span><span>{{ o.refundedAmount | mad }}</span></div>
+          }
+          @if (o.cancellationReason) { <p class="text-xs text-muted-foreground">{{ 'BOOKINGS.CANCELLATION_REASON' | translate }} : {{ o.cancellationReason }}</p> }
+        </div>
+
+        @if (o.shippingAddress; as a) {
+        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-1 text-sm">
+          <h2 class="font-semibold mb-1">{{ 'CHECKOUT.DELIVERY_ADDRESS' | translate }}</h2>
+          <span>{{ a.fullName }}</span>
+          <span>{{ a.line1 }}</span>
+          @if (a.line2) { <span>{{ a.line2 }}</span> }
+          <span>{{ a.postalCode }} {{ a.city }}</span>
+          <span>{{ countryName(a.countryCode) }}</span>
+          @if (o.shipping; as s) { <span class="text-xs text-muted-foreground mt-2">{{ s.carrier }} · {{ s.service }} · {{ 'CHECKOUT.DAYS' | translate: { count: s.estimatedDays } }}</span> }
+        </div>
+        }
+
+        @if (canPay()) {
+        <a [routerLink]="['/checkout', o.checkoutId]" class="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold text-center">{{ 'ORDERS.PAY_NOW' | translate }}</a>
+        }
+
+        @if (canCancel()) {
+        @if (!cancelOpen()) {
+        <button type="button" (click)="cancelOpen.set(true)" class="w-full py-2.5 rounded-xl border border-red-200 text-red-700 text-sm font-semibold hover:bg-red-50">{{ 'ORDERS.CANCEL' | translate }}</button>
+        } @else {
+        <div class="bg-card border border-red-200 rounded-3xl p-5 flex flex-col gap-3 text-sm">
+          <p class="font-semibold">{{ 'ORDERS.CANCEL_CONFIRM' | translate }}</p>
+          <p class="text-xs text-muted-foreground">{{ (o.status === 'TO_SHIP' ? 'ORDERS.CANCEL_REFUND' : 'BOOKINGS.CANCEL_REFUND_NOTHING_CHARGED') | translate: { amount: (o.total | mad) } }}</p>
+          <textarea rows="2" maxlength="500" class="border border-border rounded-xl px-3 py-2 bg-background resize-none"
+            [placeholder]="'BOOKINGS.CANCEL_REASON_PLACEHOLDER' | translate" [ngModel]="cancelReason()" (ngModelChange)="cancelReason.set($event)"></textarea>
+          @if (cancelError()) { <p class="text-xs text-red-600" role="alert">{{ cancelError() | translate }}</p> }
+          <div class="flex gap-2">
+            <button type="button" (click)="cancel()" [disabled]="cancelling()" class="flex-1 py-2 rounded-xl bg-red-600 text-white font-semibold disabled:opacity-50">{{ 'ORDERS.CANCEL_YES' | translate }}</button>
+            <button type="button" (click)="cancelOpen.set(false)" class="flex-1 py-2 rounded-xl border border-border font-semibold">{{ 'BOOKINGS.CANCEL_NO' | translate }}</button>
+          </div>
+        </div>
+        }
+        }
+      </aside>
+    </div>
+    }
+  </main>
+</div>

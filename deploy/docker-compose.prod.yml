@@ -1,0 +1,108 @@
+# The public site in production: one Angular SSR server, routed by the Traefik that Dokploy runs.
+#
+# Pasted into a Dokploy Compose service (source type Raw), like marocsphere-api. The values it
+# interpolates go in that service's Environment tab: see deploy/README.md.
+#
+# NOTHING IS BUILT HERE: image:, never build:. release.yml builds on GitHub's runners.
+# ⚠ In the Dokploy UI, deploy this WITHOUT --build.
+#
+# One canonical origin, https://www.marocsphere.com (D-69): every canonical tag, the sitemap
+# and Open Graph URLs are built from it (environment.prod.ts → siteUrl). The bare domain and
+# plain HTTP redirect to it in one hop, so there is never a second copy of a page.
+
+name: marocsphere-landing
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+networks:
+  # Created by Dokploy and shared by every routed container on the host. Traefik's docker
+  # provider watches this network only: a container outside it is invisible to Traefik.
+  dokploy-network:
+    external: true
+    name: dokploy-network
+
+services:
+  landing:
+    image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER}/marocsphere-landing:${LANDING_TAG:-production}
+    # `production` MOVES on every release. Without `always`, compose reuses the copy it already
+    # has and the deploy "succeeds" while serving the previous build (measured on wi-mall,
+    # 2026-09-13). To roll back or hold still, pin `LANDING_TAG=sha-xxxxxxx`.
+    pull_policy: always
+
+    # Both ceilings: mem_limit for plain compose, deploy.resources for Swarm. NODE_OPTIONS in
+    # the Dockerfile caps the V8 heap at 256 MB, below this, so V8 collects hard rather than the
+    # kernel killing the process mid-request.
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          memory: 384M
+    mem_limit: 384m
+
+    # Longer than a page render: SIGTERM lets the server finish what it is answering.
+    stop_grace_period: 30s
+
+    environment:
+      # Server-side renders read the API over dokploy-network instead of going out to the
+      # host's public IP and back in through Traefik (that hop timed out on wi-mall,
+      # 2026-09-21). `marocsphere-api` is the API's alias on dokploy-network (its own compose
+      # file). Read at run time; browsers always use the public https://api.marocsphere.com.
+      # Blank it to fall back to the public URL.
+      API_INTERNAL_URL: ${API_INTERNAL_URL-http://marocsphere-api:8080}
+      # The hosts the server answers for. angular.json already allows www, the bare domain and
+      # localhost; this adds any other the Environment tab names (comma-separated).
+      NG_ALLOWED_HOSTS: ${NG_ALLOWED_HOSTS:-www.marocsphere.com,marocsphere.com}
+      # Traefik terminates TLS and says so in X-Forwarded-Proto. Trusting it lets the server
+      # build https:// URLs; nothing else from the outside is trusted.
+      NG_TRUST_PROXY_HEADERS: x-forwarded-proto,x-forwarded-host
+
+    networks: [dokploy-network]
+    logging: *logging
+    restart: unless-stopped
+    # The image's own HEALTHCHECK (/healthz, liveness only) drives restarts.
+
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+
+      # ─── 1. The site, over HTTPS ─────────────────────────────────────────
+      traefik.http.routers.ms-landing.rule: Host(`${SITE_HOST:-www.marocsphere.com}`)
+      traefik.http.routers.ms-landing.entrypoints: websecure
+      traefik.http.routers.ms-landing.tls.certresolver: letsencrypt
+      traefik.http.routers.ms-landing.service: ms-landing
+      traefik.http.services.ms-landing.loadbalancer.server.port: "4000"
+      traefik.http.services.ms-landing.loadbalancer.healthcheck.path: "/healthz"
+      traefik.http.services.ms-landing.loadbalancer.healthcheck.interval: "5s"
+      traefik.http.services.ms-landing.loadbalancer.healthcheck.timeout: "3s"
+
+      # ─── 2. Plain HTTP on www → HTTPS ────────────────────────────────────
+      # There may be no global redirect on the host (there is none on wi-mall's): without this,
+      # every http:// link from a message or a typed address is Traefik's 404.
+      traefik.http.routers.ms-landing-http.rule: Host(`${SITE_HOST:-www.marocsphere.com}`)
+      traefik.http.routers.ms-landing-http.entrypoints: web
+      traefik.http.routers.ms-landing-http.middlewares: ms-landing-https
+      traefik.http.routers.ms-landing-http.service: ms-landing
+      traefik.http.middlewares.ms-landing-https.redirectscheme.scheme: https
+      traefik.http.middlewares.ms-landing-https.redirectscheme.permanent: "true"
+
+      # ─── 3. The bare domain (HTTPS or HTTP) → https://www ────────────────
+      # One regex rewrites scheme and host together, keeping the path, so
+      # http://marocsphere.com/blogs/x reaches https://www.marocsphere.com/blogs/x in one hop.
+      # ⚠ $${1} is not a typo: compose eats a single $ as a variable; $$ is a literal $.
+      # ⚠ Needs a DNS record for the bare domain; its certificate then comes from the resolver.
+      traefik.http.routers.ms-landing-apex.rule: Host(`${SITE_HOST_APEX:-marocsphere.com}`)
+      traefik.http.routers.ms-landing-apex.entrypoints: websecure
+      traefik.http.routers.ms-landing-apex.tls.certresolver: letsencrypt
+      traefik.http.routers.ms-landing-apex.middlewares: ms-landing-www
+      traefik.http.routers.ms-landing-apex.service: ms-landing
+      traefik.http.routers.ms-landing-apex-http.rule: Host(`${SITE_HOST_APEX:-marocsphere.com}`)
+      traefik.http.routers.ms-landing-apex-http.entrypoints: web
+      traefik.http.routers.ms-landing-apex-http.middlewares: ms-landing-www
+      traefik.http.routers.ms-landing-apex-http.service: ms-landing
+      traefik.http.middlewares.ms-landing-www.redirectregex.regex: ^https?://(?:www\.)?([^/]+)(.*)
+      traefik.http.middlewares.ms-landing-www.redirectregex.replacement: https://www.$${1}$${2}
+      traefik.http.middlewares.ms-landing-www.redirectregex.permanent: "true"

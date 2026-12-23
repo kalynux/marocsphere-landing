@@ -1,0 +1,124 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 80;
+}
+
+.sh {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  height: 64px;
+  padding: 0 clamp(1rem, 4vw, 2.5rem);
+  background: rgba(255, 252, 248, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ms-border, #e4d8cc);
+}
+
+.sh__logo {
+  height: 34px;
+  width: auto;
+  display: block;
+}
+
+.sh__nav {
+  display: flex;
+  gap: 1.25rem;
+  flex: 1;
+}
+
+.sh__link {
+  color: var(--ms-text-secondary, #756b64);
+  font-weight: 500;
+  text-decoration: none;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+.sh__link:hover,
+.sh__link--active {
+  color: var(--ms-text, #2b2521);
+  border-bottom-color: var(--ms-terra, #b93a25);
+}
+
+.sh__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sh__cart {
+  position: relative;
+  display: inline-flex;
+  font-size: 1.35rem;
+  color: var(--ms-text, #2b2521);
+}
+
+.sh__badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--ms-terra, #b93a25);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.sh__btn {
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--ms-border, #e4d8cc);
+  color: var(--ms-text, #2b2521);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sh__btn--primary {
+  background: var(--ms-terra, #b93a25);
+  border-color: var(--ms-terra, #b93a25);
+  color: #fff;
+}
+
+.sh__burger {
+  display: none;
+  background: none;
+  border: 0;
+  font-size: 1.5rem;
+  color: var(--ms-text, #2b2521);
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .sh__burger {
+    display: inline-flex;
+  }
+
+  .sh__nav {
+    display: none;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    padding: 1rem 1.5rem;
+    background: var(--ms-card, #fffcf8);
+    border-bottom: 1px solid var(--ms-border, #e4d8cc);
+  }
+
+  .sh__nav--open {
+    display: flex;
+  }
+
+  .sh__btn:not(.sh__btn--primary) {
+    display: none;
+  }
+}

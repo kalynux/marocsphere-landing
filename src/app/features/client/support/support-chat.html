@@ -1,0 +1,61 @@
+<div class="min-h-full w-full bg-background flex flex-col relative text-foreground font-sans">
+  <main class="flex-1 w-full">
+    @if (isLoading()) {
+      <div class="flex items-center justify-center py-20 text-muted-foreground text-sm" role="status">{{ 'SUPPORT.CONNECTING' | translate }}</div>
+    } @else if (loadError()) {
+      <div class="flex flex-col items-center justify-center gap-3 py-20 text-sm" role="alert">
+        <p class="text-red-700">{{ 'COMMON.ERROR_GENERIC' | translate }}</p>
+        <button type="button" (click)="connect()" class="underline font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
+      </div>
+    } @else {
+      <div class="sc-layout">
+        <div class="sc-chat-panel">
+          <div class="sc-chat-header">
+            <div class="sc-chat-header__left">
+              <div class="sc-chat-header__avatar">{{ supportInitials() }}</div>
+              <div>
+                <div class="sc-chat-header__name">{{ supportName() }}</div>
+                <span class="sc-chat-header__status">{{ 'SUPPORT.SERVICE' | translate }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sc-chat-messages" aria-live="polite">
+            @if (thread.hasOlder()) {
+              <button type="button" (click)="thread.older()" class="self-center text-xs underline text-muted-foreground">{{ 'CHAT.OLDER' | translate }}</button>
+            }
+            @if (thread.messages().length === 0 && !thread.loading()) {
+              <div class="sc-chat-welcome">
+                <div class="sc-chat-welcome__icon">
+                  <iconify-icon icon="lucide:headphones"></iconify-icon>
+                </div>
+                <h3>{{ 'SUPPORT.WELCOME_TITLE' | translate }}</h3>
+                <p>{{ 'SUPPORT.WELCOME_DESC' | translate }}</p>
+              </div>
+            }
+            @for (msg of thread.messages(); track msg.id) {
+              <div class="sc-msg" [class.sc-msg--me]="isMyMessage(msg)" [class.sc-msg--them]="!isMyMessage(msg)">
+                <div class="sc-msg__bubble">{{ msg.body }}</div>
+                <span class="sc-msg__time">{{ msg.createdAt | msDateTime }}</span>
+              </div>
+            }
+          </div>
+
+          @if (thread.error()) {
+            <p class="px-4 py-2 text-xs text-red-700" role="alert">{{ thread.error() | translate }}</p>
+          }
+          <div class="sc-chat-composer">
+            <input type="text" class="sc-chat-composer__input" maxlength="4000" [placeholder]="'SUPPORT.MESSAGE_PLACEHOLDER' | translate"
+              [attr.aria-label]="'SUPPORT.MESSAGE_PLACEHOLDER' | translate"
+              [value]="messageInput()" (input)="messageInput.set($any($event.target).value)"
+              (keydown)="onKeydown($event)" />
+            <button class="sc-chat-composer__send" (click)="sendMessage()"
+              [disabled]="!messageInput().trim() || thread.sending()" [attr.aria-label]="'CHAT.SEND' | translate">
+              <iconify-icon icon="lucide:send"></iconify-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </main>
+</div>

@@ -1,0 +1,321 @@
+<div class="min-h-full w-full bg-background flex flex-col relative text-foreground font-sans">
+  @if (errorKey()) {
+  <div class="mx-6 mt-4 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">
+    {{ errorKey() | translate }}
+  </div>
+  }
+
+  <main class="flex-1 max-w-7xl mx-auto w-full p-5 space-y-6">
+    <!-- DESTINATIONS -->
+    <section class="w-full px-4 lg:px-8 py-6 bg-card border-b border-border/60">
+      <div class="max-w-7xl mx-auto">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4 flex items-center gap-2">
+          <iconify-icon icon="lucide:flame" class="text-primary text-sm"></iconify-icon>
+          {{ 'MARKETPLACE.POPULAR_DESTINATIONS' | translate }}
+        </h3>
+        <div class="flex items-center gap-6 overflow-x-auto no-scrollbar pb-2">
+          @for (place of destinations; track place.name) {
+          <button type="button" (click)="pickDestination(place.name)" class="flex flex-col items-center gap-2 group shrink-0">
+            <div class="relative p-1 rounded-full bg-gradient-to-tr from-primary to-secondary group-hover:scale-105 transition-transform duration-300">
+              <div class="p-0.5 bg-card rounded-full">
+                <img [src]="place.image" class="w-16 h-16 rounded-full object-cover" loading="lazy" decoding="async"
+                  [alt]="place.name" style="width:64px;height:64px;" />
+              </div>
+            </div>
+            <span class="text-xs font-medium text-muted-foreground group-hover:text-primary transition-colors"
+              [class.text-primary]="searchQuery() === place.name">{{ place.name }}</span>
+          </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- HERO -->
+    <section class="relative mx-4 lg:mx-8 mt-6 rounded-3xl overflow-hidden shadow-xl border border-border/50">
+      <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('/images/morocco-hero.png');"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-transparent"></div>
+      <div class="absolute inset-0 opacity-5 mix-blend-overlay pointer-events-none bg-[radial-gradient(#A84F2C_1px,transparent_1px)] [background-size:16px_16px]"></div>
+
+      <div class="relative z-10 max-w-3xl px-6 lg:px-12 py-16 lg:py-24 flex flex-col items-start gap-6">
+        <h1 class="text-4xl lg:text-5xl font-heading font-bold text-foreground leading-tight">
+          {{ 'MARKETPLACE.HERO_TITLE_PREFIX' | translate }} <span class="text-primary">{{ 'MARKETPLACE.HERO_TITLE_HIGHLIGHT' | translate }}</span>
+        </h1>
+        <p class="text-base lg:text-lg text-muted-foreground max-w-xl">{{ 'MARKETPLACE.HERO_SUBTITLE' | translate }}</p>
+
+        <div class="flex flex-wrap gap-3">
+          @for (tab of ['experiences', 'guides', 'products']; track tab) {
+          <button type="button" (click)="setActiveTab($any(tab))" [attr.aria-pressed]="activeTab() === tab"
+            [class]="activeTab() === tab
+              ? 'px-6 py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold shadow-md hover:bg-primary/95 hover:-translate-y-0.5 transition-all duration-200'
+              : 'px-6 py-3.5 rounded-xl bg-card border border-border text-foreground font-semibold hover:bg-muted hover:-translate-y-0.5 transition-all duration-200'">
+            {{ (tab === 'experiences' ? 'MARKETPLACE.EXPERIENCES' : tab === 'guides' ? 'MARKETPLACE.GUIDES' : 'MARKETPLACE.PRODUCTS') | translate }}
+          </button>
+          }
+        </div>
+
+        <label class="w-full max-w-xl relative">
+          <span class="sr-only">{{ 'MARKETPLACE.SEARCH_LABEL' | translate }}</span>
+          <iconify-icon icon="lucide:search" class="absolute start-4 top-1/2 -translate-y-1/2 text-muted-foreground"></iconify-icon>
+          <input type="search" [value]="searchQuery()" (input)="onSearchInput($any($event.target).value)" maxlength="100"
+            [placeholder]="(activeTab() === 'guides' ? 'MARKETPLACE.SEARCH_CITY' : 'MARKETPLACE.SEARCH_PLACEHOLDER') | translate"
+            class="w-full ps-11 pe-4 py-3 rounded-xl bg-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" />
+        </label>
+      </div>
+    </section>
+
+    <section class="w-full px-4 lg:px-8 max-w-7xl mx-auto flex flex-col gap-10">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
+        <div>
+          @switch (activeTab()) {
+          @case ('experiences') {
+          <h2 class="text-2xl font-heading font-bold text-foreground">{{ 'MARKETPLACE.EXPERIENCES_HEADING' | translate }}</h2>
+          <p class="text-sm text-muted-foreground mt-1">{{ 'MARKETPLACE.EXPERIENCES_DESC' | translate }}</p>
+          }
+          @case ('guides') {
+          <h2 class="text-2xl font-heading font-bold text-foreground">{{ 'MARKETPLACE.GUIDES_HEADING' | translate }}</h2>
+          <p class="text-sm text-muted-foreground mt-1">{{ 'MARKETPLACE.GUIDES_DESC' | translate }}</p>
+          }
+          @default {
+          <h2 class="text-2xl font-heading font-bold text-foreground">{{ 'MARKETPLACE.PRODUCTS_HEADING' | translate }}</h2>
+          <p class="text-sm text-muted-foreground mt-1">{{ 'MARKETPLACE.PRODUCTS_DESC' | translate }}</p>
+          }
+          }
+        </div>
+        @if (searchQuery()) {
+        <button type="button" (click)="clearSearch()"
+          class="self-start sm:self-auto px-3 py-1.5 rounded-full bg-muted text-xs font-semibold flex items-center gap-1 hover:bg-primary hover:text-primary-foreground transition-all">
+          “{{ searchQuery() }}” <iconify-icon icon="lucide:x"></iconify-icon>
+        </button>
+        }
+      </div>
+
+      @if (isEmpty()) {
+      <div class="text-center py-16 text-muted-foreground text-sm">{{ 'MARKETPLACE.NO_RESULTS' | translate }}</div>
+      }
+
+      <!-- EXPERIENCES -->
+      @if (activeTab() === 'experiences') {
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        @for (exp of experiences(); track exp.id) {
+        <article class="bg-card rounded-3xl overflow-hidden border border-border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col group relative">
+          <button type="button" (click)="toggleFavorite('EXPERIENCE', exp.id)"
+            class="absolute top-4 end-4 z-10 w-10 h-10 rounded-full bg-card/85 backdrop-blur flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all"
+            [class.text-red-500]="isFavorite('EXPERIENCE', exp.id)" [class.text-primary]="!isFavorite('EXPERIENCE', exp.id)"
+            [attr.aria-pressed]="isFavorite('EXPERIENCE', exp.id)" [attr.aria-label]="'MARKETPLACE.ADD_TO_FAVOURITES' | translate">
+            <iconify-icon icon="lucide:heart" class="text-lg"></iconify-icon>
+          </button>
+
+          <a [routerLink]="['/experiences', exp.id]" class="relative aspect-[4/3] overflow-hidden bg-muted block">
+            <img [src]="imageOr(exp.coverUrl)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              [alt]="exp.title" loading="lazy" decoding="async" />
+            <span class="absolute bottom-4 start-4 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-lg">
+              {{ 'CATEGORY.' + exp.category | translate }}
+            </span>
+          </a>
+
+          <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between text-xs text-muted-foreground mb-2">
+                <span class="flex items-center gap-1">
+                  <iconify-icon icon="lucide:map-pin" class="text-primary"></iconify-icon> {{ exp.city || '—' }}
+                </span>
+                <span class="flex items-center gap-1">
+                  <iconify-icon icon="lucide:star" class="text-amber-500"></iconify-icon>
+                  {{ exp.ratingAverage | number: '1.1-1' }} ({{ exp.ratingCount }})
+                </span>
+              </div>
+              <h3 class="font-heading font-bold text-lg text-foreground group-hover:text-primary transition-colors leading-snug mb-2">
+                <a [routerLink]="['/experiences', exp.id]">{{ exp.title }}</a>
+              </h3>
+            </div>
+
+            <div class="flex items-center justify-between border-t border-border/60 pt-4 text-xs">
+              <span class="font-bold text-foreground text-sm">{{ exp.pricePerPerson | mad }}
+                <span class="text-xs font-normal text-muted-foreground">{{ 'MARKETPLACE.PER_PERSON' | translate }}</span></span>
+              <span class="flex items-center gap-1 text-muted-foreground">
+                <iconify-icon icon="lucide:clock"></iconify-icon> {{ formatDuration(exp.durationMinutes) }}
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between border-t border-border/60 pt-4">
+              <a [routerLink]="['/guides', exp.guide.id]" class="text-start">
+                <p class="text-[10px] font-bold text-foreground flex items-center gap-0.5 hover:text-primary">
+                  {{ guideName(exp.guide) }} <iconify-icon icon="lucide:check" class="text-secondary text-[8px]"></iconify-icon>
+                </p>
+                <span class="text-[9px] text-muted-foreground">{{ 'MARKETPLACE.VERIFIED_GUIDE' | translate }}</span>
+              </a>
+              <div class="flex gap-2">
+                <a [routerLink]="['/experiences', exp.id]"
+                  class="px-3.5 py-2 rounded-xl bg-muted text-foreground text-xs font-semibold hover:bg-primary hover:text-primary-foreground transition-all">
+                  {{ 'MARKETPLACE.VIEW_DETAILS' | translate }}
+                </a>
+                <button type="button" (click)="openChatWithGuide(exp.guide.id)"
+                  class="p-2 rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/95 transition-all inline-flex items-center justify-center"
+                  [attr.aria-label]="'MARKETPLACE.CHAT_WITH_GUIDE' | translate" [title]="'MARKETPLACE.CHAT_WITH_GUIDE' | translate">
+                  <iconify-icon icon="lucide:message-circle" class="text-sm"></iconify-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+        }
+      </div>
+      }
+
+      <!-- GUIDES -->
+      @if (activeTab() === 'guides') {
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        @for (guide of guides(); track guide.id) {
+        <article class="bg-card border border-border rounded-3xl p-6 flex flex-col sm:flex-row gap-6 hover:shadow-lg transition-all duration-300 relative">
+          <button type="button" (click)="toggleFavorite('GUIDE', guide.id)"
+            class="absolute top-4 end-4 z-10 w-10 h-10 rounded-full bg-card/85 backdrop-blur flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all"
+            [class.text-red-500]="isFavorite('GUIDE', guide.id)" [class.text-primary]="!isFavorite('GUIDE', guide.id)"
+            [attr.aria-pressed]="isFavorite('GUIDE', guide.id)" [attr.aria-label]="'MARKETPLACE.ADD_TO_FAVOURITES' | translate">
+            <iconify-icon icon="lucide:heart" class="text-base"></iconify-icon>
+          </button>
+
+          <div class="flex flex-col items-center gap-3 shrink-0">
+            <a [routerLink]="['/guides', guide.id]" class="relative">
+              <img [src]="guideAvatar(guide)" [alt]="guideName(guide)"
+                class="w-24 h-24 rounded-full object-cover border-4 border-secondary/20 shadow-md" loading="lazy" decoding="async" />
+              <span class="absolute bottom-1 end-1 w-6 h-6 bg-secondary text-secondary-foreground border-2 border-card rounded-full flex items-center justify-center"
+                [title]="'MARKETPLACE.VERIFIED_GUIDE' | translate">
+                <iconify-icon icon="lucide:check" class="text-xs"></iconify-icon>
+              </span>
+            </a>
+            <div class="flex items-center gap-1 text-xs">
+              <iconify-icon icon="lucide:star" class="text-amber-500"></iconify-icon>
+              <span class="font-bold">{{ guide.ratingAverage | number: '1.1-1' }}</span>
+              <span class="text-muted-foreground">({{ guide.ratingCount }} {{ 'MARKETPLACE.REVIEWS' | translate }})</span>
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1 pe-10">
+                <h3 class="font-heading font-bold text-xl text-foreground"><a [routerLink]="['/guides', guide.id]" class="hover:text-primary">{{ guideName(guide) }}</a></h3>
+                @if (guide.yearsOfExperience) {
+                <span class="px-2.5 py-1 rounded-full bg-secondary/10 text-secondary text-[10px] font-bold whitespace-nowrap">{{ 'MARKETPLACE.YEARS_EXP' | translate: { years: guide.yearsOfExperience } }}</span>
+                }
+              </div>
+              @if (guide.city) {
+              <p class="text-xs text-muted-foreground mb-3 flex items-center gap-1"><iconify-icon icon="lucide:map-pin" class="text-primary"></iconify-icon> {{ guide.city }}</p>
+              }
+              @if (guide.bio) {
+              <p class="text-xs text-muted-foreground leading-relaxed line-clamp-3">{{ guide.bio }}</p>
+              }
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+              @for (lang of guide.languages; track lang) {
+              <span class="px-2 py-1 rounded-lg bg-muted text-foreground">{{ lang }}</span>
+              }
+              @for (spec of guide.specialties; track spec) {
+              <span class="px-2 py-1 rounded-lg bg-primary/10 text-primary">{{ spec }}</span>
+              }
+            </div>
+
+            <div class="flex gap-2 pt-2 border-t border-border/40">
+              @if (guide.privateTour) {
+              <button type="button" (click)="bookGuide(guide)"
+                class="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-sm hover:bg-primary/95 transition-all">
+                {{ 'MARKETPLACE.BOOK_GUIDE' | translate }} · {{ guide.privateTour.pricePerHour | mad }}/h
+              </button>
+              } @else {
+              <a [routerLink]="['/guides', guide.id]"
+                class="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold text-center shadow-sm hover:bg-primary/95 transition-all">
+                {{ 'MARKETPLACE.VIEW_DETAILS' | translate }}
+              </a>
+              }
+              <button type="button" (click)="openChatWithGuide(guide.id)"
+                class="px-4 py-2.5 rounded-xl bg-muted text-foreground text-xs font-semibold hover:bg-secondary hover:text-secondary-foreground transition-all flex items-center gap-1">
+                <iconify-icon icon="lucide:message-circle"></iconify-icon> {{ 'MARKETPLACE.CHAT' | translate }}
+              </button>
+            </div>
+          </div>
+        </article>
+        }
+      </div>
+      }
+
+      <!-- PRODUCTS -->
+      @if (activeTab() === 'products') {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        @for (product of products(); track product.id) {
+        <article class="bg-card border border-border rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col group relative">
+          <button type="button" (click)="toggleFavorite('PRODUCT', product.id)"
+            class="absolute top-4 end-4 z-10 w-10 h-10 rounded-full bg-card/85 backdrop-blur flex items-center justify-center shadow-md hover:scale-110 transition-all"
+            [class.text-red-500]="isFavorite('PRODUCT', product.id)" [class.text-primary]="!isFavorite('PRODUCT', product.id)"
+            [attr.aria-pressed]="isFavorite('PRODUCT', product.id)" [attr.aria-label]="'MARKETPLACE.ADD_TO_FAVOURITES' | translate">
+            <iconify-icon icon="lucide:heart" class="text-lg"></iconify-icon>
+          </button>
+
+          <a [routerLink]="['/products', product.id]" class="relative aspect-[4/3] overflow-hidden bg-muted block">
+            <img [src]="imageOr(product.coverUrl)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              [alt]="product.name" loading="lazy" decoding="async" />
+            <span class="absolute bottom-4 start-4 bg-secondary text-secondary-foreground text-xs font-bold px-3 py-1 rounded-lg">
+              {{ 'CATEGORY.' + product.category | translate }}
+            </span>
+            @if (hasBadge(product.sustainabilityBadge)) {
+            <span class="absolute top-4 start-4 z-10 flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold shadow-md backdrop-blur"
+              [class]="badgeClasses(product.sustainabilityBadge)">
+              <iconify-icon [icon]="badgeIcon(product.sustainabilityBadge)" class="text-sm"></iconify-icon>
+              {{ badgeLabelKey(product.sustainabilityBadge) | translate }}
+            </span>
+            }
+          </a>
+
+          <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="font-heading font-bold text-lg text-foreground group-hover:text-primary transition-colors mb-1">
+                <a [routerLink]="['/products', product.id]">{{ product.name }}</a>
+              </h3>
+              <a [routerLink]="['/artisans', product.artisan.id]" class="text-xs text-muted-foreground hover:text-primary">
+                {{ product.artisan.firstName }} {{ product.artisan.lastName }}@if (product.artisan.city) { · {{ product.artisan.city }} }
+              </a>
+              <div class="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
+                <iconify-icon icon="lucide:star" class="text-amber-500"></iconify-icon>
+                <span class="font-bold text-foreground">{{ product.ratingAverage | number: '1.1-1' }}</span>
+                <span>({{ product.ratingCount }} {{ 'MARKETPLACE.REVIEWS' | translate }})</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between border-t border-border/40 pt-4">
+              <div>
+                @if (product.sale) {
+                <p class="text-sm font-bold text-foreground">{{ product.sale.price | mad }}</p>
+                @if (product.sale.inStock) {
+                <span class="text-[10px] text-emerald-600 font-bold">{{ 'MARKETPLACE.IN_STOCK' | translate: { count: product.sale.stock } }}</span>
+                } @else {
+                <span class="text-[10px] text-amber-600 font-bold">{{ 'MARKETPLACE.OUT_OF_STOCK' | translate }}</span>
+                }
+                } @else if (product.workshop) {
+                <p class="text-sm font-bold text-foreground">{{ product.workshop.pricePerPerson | mad }}
+                  <span class="text-xs font-normal text-muted-foreground">{{ 'MARKETPLACE.PER_PERSON' | translate }}</span></p>
+                <span class="text-[10px] text-secondary font-bold">{{ 'MARKETPLACE.WORKSHOP' | translate }}</span>
+                }
+              </div>
+              <a [routerLink]="['/products', product.id]"
+                class="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/95 transition-all flex items-center gap-1">
+                <iconify-icon icon="lucide:eye"></iconify-icon> {{ 'MARKETPLACE.VIEW_DETAILS' | translate }}
+              </a>
+            </div>
+          </div>
+        </article>
+        }
+      </div>
+      }
+
+      @if (isLoading()) {
+      <div class="p-6 text-center text-muted-foreground" role="status">{{ 'MARKETPLACE.LOADING' | translate }}</div>
+      } @else if (canLoadMore()) {
+      <div class="flex justify-center">
+        <button type="button" (click)="loadMore()"
+          class="px-6 py-3 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted transition-all">
+          {{ 'MARKETPLACE.LOAD_MORE' | translate }}
+        </button>
+      </div>
+      }
+    </section>
+  </main>
+</div>

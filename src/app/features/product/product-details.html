@@ -1,0 +1,531 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans flex flex-col">
+
+  <!-- Sub-Header / Breadcrumbs -->
+  <div class="bg-muted/40 border-b border-border px-6 py-3">
+    <div class="max-w-7xl mx-auto flex items-center gap-2 text-sm text-muted-foreground">
+      <a routerLink="/marketplace" class="hover:text-primary transition-colors flex items-center gap-1">
+        <iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon>
+        {{ 'PRODUCT_DETAILS.MARKETPLACE' | translate }}
+      </a>
+      <iconify-icon icon="lucide:chevron-right" class="text-xs rtl:rotate-180"></iconify-icon>
+      @if (product(); as p) {
+        <span class="text-foreground font-medium truncate">{{ 'CATEGORY.' + p.category | translate }}</span>
+        <iconify-icon icon="lucide:chevron-right" class="text-xs rtl:rotate-180"></iconify-icon>
+        <span class="text-primary font-bold truncate">{{ p.name }}</span>
+      }
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (productRes.isLoading()) {
+  <div class="flex items-center justify-center min-h-[60vh]">
+    <div class="flex flex-col items-center gap-3 text-muted-foreground" role="status">
+      <iconify-icon icon="lucide:loader-2" class="text-4xl animate-spin text-primary"></iconify-icon>
+      <span class="text-sm font-medium">{{ 'PRODUCT_DETAILS.LOADING' | translate }}</span>
+    </div>
+  </div>
+  }
+
+  <!-- Error State -->
+  @if (productRes.error()) {
+  <div class="max-w-4xl mx-auto p-6 mt-8 w-full">
+    <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-3" role="alert">
+      <iconify-icon icon="lucide:alert-triangle" class="text-xl"></iconify-icon>
+      <span class="flex-1">{{ (missing() ? 'PRODUCT_DETAILS.ERROR_NOT_FOUND' : 'MARKETPLACE.ERROR_LOAD') | translate }}</span>
+      @if (!missing()) {
+      <button type="button" (click)="productRes.reload()" class="underline font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- Main Content Area -->
+  @if (product(); as p) {
+  <main class="max-w-7xl mx-auto w-full p-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start flex-1">
+
+    <!-- LEFT COLUMN: Sticky Gallery, Artisan Card & Craftsmanship -->
+    <div class="lg:col-span-5 flex flex-col gap-6 lg:sticky lg:top-24">
+
+      <!-- Product Image Gallery -->
+      <div class="bg-card border border-border rounded-3xl p-4 shadow-sm flex flex-col gap-4">
+        <!-- Main Image -->
+        <div class="relative rounded-2xl overflow-hidden bg-muted aspect-square group cursor-pointer" (click)="openLightbox(selectedImageIndex())">
+          @let images = this.images();
+          <img [src]="images[selectedImageIndex()]" [alt]="p.name" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+
+          <!-- Badge overlay -->
+          @if (eco(); as s) {
+          @if (hasBadge(s.badge)) {
+          <span class="absolute top-4 start-4 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shadow-lg backdrop-blur-md"
+            [class]="badgeClasses(s.badge)">
+            <iconify-icon [icon]="badgeIcon(s.badge)" class="text-base"></iconify-icon>
+            {{ badgeLabelKey(s.badge) | translate }}
+          </span>
+          }
+          }
+
+          <!-- Category overlay -->
+          <span class="absolute bottom-4 start-4 bg-background/80 backdrop-blur text-foreground text-xs font-bold px-3 py-1.5 rounded-xl border border-border/50">
+            {{ 'CATEGORY.' + p.category | translate }}
+          </span>
+
+          <!-- Photo Counter overlay -->
+          @if (images.length > 1) {
+          <span class="absolute bottom-4 end-4 bg-black/60 text-white text-xs font-medium px-2.5 py-1 rounded-lg flex items-center gap-1">
+            <iconify-icon icon="lucide:camera" class="text-xs"></iconify-icon>
+            {{ selectedImageIndex() + 1 }} / {{ images.length }}
+          </span>
+          }
+        </div>
+
+        <!-- Image Thumbnails Strip -->
+        @if (images.length > 1) {
+        <div class="flex gap-3 overflow-x-auto pb-1">
+          @for (img of images; track $index) {
+          <button type="button"
+            class="relative flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-all cursor-pointer hover:opacity-90"
+            [class.border-primary]="$index === selectedImageIndex()"
+            [class.ring-2]="$index === selectedImageIndex()"
+            [class.ring-primary/40]="$index === selectedImageIndex()"
+            [class.border-transparent]="$index !== selectedImageIndex()"
+            (click)="selectImage($index)">
+            <img [src]="img" [alt]="'PRODUCT_DETAILS.THUMBNAIL' | translate" class="w-full h-full object-cover" loading="lazy" decoding="async" />
+          </button>
+          }
+        </div>
+        }
+      </div>
+
+      <!-- Artisan Creator Profile Card -->
+      @if (p.artisan; as a) {
+      <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-700 text-white flex items-center justify-center font-bold text-xl shadow-md">
+            {{ initials(a.firstName + ' ' + a.lastName) }}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-heading font-bold text-lg text-foreground truncate">{{ a.firstName }} {{ a.lastName }}</h3>
+            <p class="text-xs text-primary font-semibold flex items-center gap-1">
+              <iconify-icon icon="lucide:hammer" class="text-xs"></iconify-icon>
+              {{ a.cooperativeName || ('PRODUCT_DETAILS.MASTER_ARTISAN' | translate) }}
+            </p>
+            <p class="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+              <iconify-icon icon="lucide:map-pin" class="text-xs text-secondary"></iconify-icon>
+              {{ a.city || ('PRODUCT_DETAILS.ARTISAN_WORKSHOP' | translate) }}
+            </p>
+          </div>
+        </div>
+
+        <a [routerLink]="['/artisans', a.id]"
+           class="w-full py-2.5 rounded-xl border border-primary/30 text-primary hover:bg-primary hover:text-white font-semibold text-xs transition-all flex items-center justify-center gap-2">
+          <iconify-icon icon="lucide:user" class="text-sm"></iconify-icon>
+          {{ 'PRODUCT_DETAILS.VIEW_ARTISAN_PROFILE' | translate }}
+        </a>
+      </div>
+      }
+
+      <!-- Craftsmanship & Materials Card -->
+      <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+        <h3 class="font-heading font-bold text-base text-foreground flex items-center gap-2 border-b border-border pb-3">
+          <iconify-icon icon="lucide:sparkles" class="text-amber-500 text-lg"></iconify-icon>
+          {{ 'PRODUCT_DETAILS.CRAFTSMANSHIP' | translate }}
+        </h3>
+
+        <div class="flex flex-col gap-3">
+          <div class="bg-muted/50 rounded-2xl p-3.5 border border-border">
+            <h4 class="text-xs font-bold text-foreground mb-1 flex items-center gap-1.5">
+              <iconify-icon icon="lucide:layers" class="text-primary"></iconify-icon>
+              {{ 'PRODUCT_DETAILS.MATERIALS_USED' | translate }}
+            </h4>
+            <p class="text-xs text-muted-foreground leading-relaxed">
+              {{ p.materials.length ? p.materials.join(', ') : ('PRODUCT_DETAILS.MATERIALS_FALLBACK' | translate) }}
+            </p>
+          </div>
+
+          <div class="bg-muted/50 rounded-2xl p-3.5 border border-border">
+            <h4 class="text-xs font-bold text-foreground mb-1 flex items-center gap-1.5">
+              <iconify-icon icon="lucide:settings" class="text-primary"></iconify-icon>
+              {{ 'PRODUCT_DETAILS.MANUFACTURING' | translate }}
+            </h4>
+            <p class="text-xs text-muted-foreground leading-relaxed">
+              {{ p.manufacturingProcess || ('PRODUCT_DETAILS.MANUFACTURING_FALLBACK' | translate) }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Authenticity Badges -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-card border border-border rounded-2xl p-3 text-center flex flex-col items-center gap-1">
+          <iconify-icon icon="lucide:shield-check" class="text-emerald-600 text-xl"></iconify-icon>
+          <span class="text-[10px] font-bold text-foreground">{{ 'PRODUCT_DETAILS.HANDMADE' | translate }}</span>
+        </div>
+        <div class="bg-card border border-border rounded-2xl p-3 text-center flex flex-col items-center gap-1">
+          <iconify-icon icon="lucide:leaf" class="text-secondary text-xl"></iconify-icon>
+          <span class="text-[10px] font-bold text-foreground">{{ 'PRODUCT_DETAILS.ECO_RESPONSIBLE' | translate }}</span>
+        </div>
+        <div class="bg-card border border-border rounded-2xl p-3 text-center flex flex-col items-center gap-1">
+          <iconify-icon icon="lucide:heart-handshake" class="text-amber-600 text-xl"></iconify-icon>
+          <span class="text-[10px] font-bold text-foreground">{{ 'PRODUCT_DETAILS.FAIR_TRADE' | translate }}</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: Product Info, Price, Description & Sustainability breakdown -->
+    <div class="lg:col-span-7 flex flex-col gap-6">
+
+      <!-- Header & Purchase Card -->
+      <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-6">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full">
+              {{ 'CATEGORY.' + p.category | translate }}
+            </span>
+            @if (p.sale) {
+            <span class="text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1"
+              [class]="p.sale.inStock ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
+              <iconify-icon [icon]="p.sale.inStock ? 'lucide:check-circle' : 'lucide:clock'" class="text-xs"></iconify-icon>
+              {{ p.sale.inStock ? ('PRODUCT_DETAILS.IN_STOCK' | translate: { count: p.sale.stock }) : ('MARKETPLACE.OUT_OF_STOCK' | translate) }}
+            </span>
+            }
+            @if (p.workshop) {
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-secondary/10 text-secondary border border-secondary/30 flex items-center gap-1">
+              <iconify-icon icon="lucide:hammer" class="text-xs"></iconify-icon> {{ 'MARKETPLACE.WORKSHOP' | translate }}
+            </span>
+            }
+          </div>
+
+          <h1 class="text-3xl font-heading font-extrabold text-foreground tracking-tight mb-3">{{ p.name }}</h1>
+
+          <div class="flex items-center gap-4 text-sm text-muted-foreground">
+            <div class="flex items-center gap-1 text-amber-500 font-bold">
+              <iconify-icon icon="lucide:star" class="text-lg"></iconify-icon>
+              <span class="text-foreground">{{ p.ratingAverage | number: '1.1-1' }}</span>
+              <span class="text-xs text-muted-foreground font-normal">({{ p.ratingCount }} {{ 'PRODUCT_DETAILS.REVIEWS' | translate }})</span>
+            </div>
+            <span>&middot;</span>
+            <div class="flex items-center gap-1 text-muted-foreground">
+              <iconify-icon icon="lucide:package" class="text-base"></iconify-icon>
+              <span>{{ 'PRODUCT_DETAILS.AUTHENTIC_MOROCCAN' | translate }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pricing & Action Bar -->
+        @if (notice()) {
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm flex items-center justify-between gap-2" role="status">
+          <span>{{ notice() | translate }}</span>
+          <a routerLink="/cart" class="font-semibold underline">{{ 'PRODUCT_DETAILS.VIEW_CART' | translate }}</a>
+        </div>
+        }
+        @if (actionError()) {
+        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ actionError() | translate }}</div>
+        }
+        <div class="bg-muted/40 rounded-2xl p-5 border border-border flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div>
+              @if (p.sale) {
+              <span class="text-xs text-muted-foreground block mb-0.5">{{ 'PRODUCT_DETAILS.PRICE_INC_TAX' | translate }}</span>
+              <span class="text-3xl font-extrabold text-primary">{{ p.sale.price | mad }}</span>
+              } @else {
+              <span class="text-sm text-muted-foreground">{{ 'PRODUCT_DETAILS.NOT_FOR_SALE' | translate }}</span>
+              }
+            </div>
+            @if (eco(); as s) {
+            @if (s.score > 0) {
+            <div class="text-end">
+              <span class="text-xs font-bold text-secondary bg-secondary/15 px-3 py-1.5 rounded-xl border border-secondary/30 flex items-center gap-1">
+                <iconify-icon icon="lucide:leaf" class="text-sm"></iconify-icon>
+                {{ 'PRODUCT_DETAILS.ECO_SCORE' | translate: { score: s.score } }}
+              </span>
+            </div>
+            }
+            }
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-border/60">
+            @if (p.sale?.inStock) {
+            <div class="flex items-center border border-border rounded-xl bg-card" role="group" [attr.aria-label]="'PRODUCT_DETAILS.QUANTITY' | translate">
+              <button type="button" class="w-10 h-10 flex items-center justify-center text-foreground hover:bg-muted rounded-s-xl transition-colors" (click)="decrementQuantity()" [disabled]="quantity() <= 1" aria-label="-">-</button>
+              <span class="w-10 text-center font-bold text-sm text-foreground" aria-live="polite">{{ quantity() }}</span>
+              <button type="button" class="w-10 h-10 flex items-center justify-center text-foreground hover:bg-muted rounded-e-xl transition-colors" (click)="incrementQuantity()" [disabled]="quantity() >= maxQuantity()" aria-label="+">+</button>
+            </div>
+
+            <button type="button" (click)="addToCart()" [disabled]="adding()"
+              class="flex-1 py-3 px-6 rounded-xl bg-primary text-primary-foreground font-bold text-sm shadow-lg hover:bg-primary/90 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60">
+              <iconify-icon icon="lucide:shopping-bag" class="text-lg"></iconify-icon>
+              {{ 'PRODUCT_DETAILS.ADD_TO_CART' | translate }}
+            </button>
+            <button type="button" (click)="addToCart(true)" [disabled]="adding()"
+              class="py-3 px-5 rounded-xl border border-primary text-primary font-bold text-sm hover:bg-primary hover:text-primary-foreground transition-all disabled:opacity-60">
+              {{ 'PRODUCT_DETAILS.BUY_NOW' | translate }}
+            </button>
+            }
+
+            <button type="button" (click)="toggleFavorite()"
+              class="w-12 h-12 rounded-xl border border-border bg-card flex items-center justify-center text-xl transition-colors cursor-pointer"
+              [class.text-red-500]="isFavorite()" [class.text-muted-foreground]="!isFavorite()"
+              [attr.aria-pressed]="isFavorite()" [attr.aria-label]="'MARKETPLACE.ADD_TO_FAVOURITES' | translate">
+              <iconify-icon icon="lucide:heart"></iconify-icon>
+            </button>
+          </div>
+          @if (inCart() > 0) {
+          <p class="text-xs text-muted-foreground">{{ 'PRODUCT_DETAILS.IN_CART' | translate: { count: inCart() } }}</p>
+          }
+        </div>
+
+        @if (p.workshop; as w) {
+        <div class="rounded-2xl p-5 border border-secondary/30 bg-secondary/5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-bold text-foreground flex items-center gap-2">
+                <iconify-icon icon="lucide:hammer" class="text-secondary"></iconify-icon> {{ 'PRODUCT_DETAILS.WORKSHOP_TITLE' | translate }}
+              </p>
+              <p class="text-xs text-muted-foreground mt-1">
+                {{ w.pricePerPerson | mad }} {{ 'MARKETPLACE.PER_PERSON' | translate }}
+                · {{ 'MARKETPLACE.MAX_PARTICIPANTS' | translate: { count: w.maxParticipants } }}
+                @if (w.city) { · {{ w.city }} }
+              </p>
+            </div>
+            <button type="button" (click)="bookWorkshop()"
+              class="py-2.5 px-5 rounded-xl bg-secondary text-secondary-foreground font-bold text-sm shadow hover:bg-secondary/90 transition-all flex items-center gap-2">
+              <iconify-icon icon="lucide:calendar-check"></iconify-icon> {{ 'PRODUCT_DETAILS.BOOK_WORKSHOP' | translate }}
+            </button>
+          </div>
+          @if (w.description) {
+          <p class="text-xs text-muted-foreground leading-relaxed whitespace-pre-line">{{ w.description }}</p>
+          }
+        </div>
+        }
+      </div>
+
+      <!-- Description Card -->
+      <div class="bg-card border border-border rounded-3xl p-6 shadow-sm">
+        <h3 class="font-heading font-bold text-lg text-foreground mb-3 flex items-center gap-2">
+          <iconify-icon icon="lucide:file-text" class="text-primary text-xl"></iconify-icon>
+          {{ 'PRODUCT_DETAILS.PRODUCT_DESCRIPTION' | translate }}
+        </h3>
+        <p class="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+          {{ p.description }}
+        </p>
+      </div>
+
+      <!-- SUSTAINABILITY SECTION -->
+      @if (eco(); as s) {
+      <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-6">
+        <div class="flex items-center gap-2 border-b border-border pb-4">
+          <iconify-icon icon="lucide:leaf" class="text-secondary text-2xl"></iconify-icon>
+          <div>
+            <h3 class="font-heading font-bold text-lg text-foreground">{{ 'PRODUCT_DETAILS.ECO_PROFILE' | translate }}</h3>
+            <p class="text-xs text-muted-foreground">{{ 'PRODUCT_DETAILS.ECO_PROFILE_SUB' | translate }}</p>
+          </div>
+          <span class="ms-auto px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm"
+            [class]="badgeClasses(s.badge)">
+            <iconify-icon [icon]="badgeIcon(s.badge)" class="text-sm me-1.5"></iconify-icon>
+            {{ badgeLabelKey(s.badge) | translate }}
+          </span>
+        </div>
+
+        <!-- Score Bar -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-foreground">{{ 'PRODUCT_DETAILS.ECO_SCORE_LABEL' | translate }}</span>
+            <span class="text-sm font-extrabold text-primary">{{ s.score }}/100</span>
+          </div>
+          <div class="w-full bg-muted rounded-full h-3 overflow-hidden p-0.5 border border-border">
+            <div class="h-full rounded-full transition-all duration-1000"
+              [class]="scoreBarColor(s.score)"
+              [style.width.%]="s.score"></div>
+          </div>
+        </div>
+
+        <!-- Carbon Footprint Breakdown Grid -->
+        <div class="flex flex-col gap-3">
+          <h4 class="text-xs font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wider text-muted-foreground">
+            <iconify-icon icon="lucide:factory" class="text-primary text-sm"></iconify-icon>
+            {{ 'PRODUCT_DETAILS.CARBON_STEPS' | translate }}
+          </h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+              <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.CARBON_MATERIALS' | translate }}</span>
+              <p class="text-base font-extrabold text-foreground">{{ s.materialCo2 }} <span class="text-[10px] font-normal text-muted-foreground">{{ 'PRODUCT_DETAILS.KG_CO2E' | translate }}</span></p>
+            </div>
+            <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+              <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.CARBON_PRODUCTION' | translate }}</span>
+              <p class="text-base font-extrabold text-foreground">{{ s.productionCo2 }} <span class="text-[10px] font-normal text-muted-foreground">{{ 'PRODUCT_DETAILS.KG_CO2E' | translate }}</span></p>
+            </div>
+            <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+              <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.CARBON_TRANSPORT' | translate }}</span>
+              <p class="text-base font-extrabold text-foreground">{{ s.transportCo2 }} <span class="text-[10px] font-normal text-muted-foreground">{{ 'PRODUCT_DETAILS.KG_CO2E' | translate }}</span></p>
+            </div>
+            <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+              <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.CARBON_PACKAGING' | translate }}</span>
+              <p class="text-base font-extrabold text-foreground">{{ s.packagingCo2 }} <span class="text-[10px] font-normal text-muted-foreground">{{ 'PRODUCT_DETAILS.KG_CO2E' | translate }}</span></p>
+            </div>
+          </div>
+          <div class="bg-primary/5 rounded-2xl p-3.5 border border-primary/20 flex items-center justify-between">
+            <span class="text-xs font-bold text-foreground flex items-center gap-1.5">
+              <iconify-icon icon="lucide:cloud" class="text-primary text-base"></iconify-icon>
+              {{ 'PRODUCT_DETAILS.TOTAL_EMISSIONS' | translate }}
+            </span>
+            <span class="text-base font-extrabold text-primary">{{ s.carbonFootprintKg }} <span class="text-xs font-normal text-muted-foreground">{{ 'PRODUCT_DETAILS.KG_CO2E' | translate }}</span></span>
+          </div>
+        </div>
+
+        <!-- Sustainability Indicators Grid -->
+        <div class="flex flex-col gap-3">
+          <h4 class="text-xs font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wider text-muted-foreground">
+            <iconify-icon icon="lucide:gauge" class="text-primary text-sm"></iconify-icon>
+            {{ 'PRODUCT_DETAILS.ECO_INDICATORS' | translate }}
+          </h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+              <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.RECYCLED_MATERIALS' | translate }}</span>
+              <p class="text-sm font-bold text-foreground">{{ s.recycledMaterialPercent ?? 0 }}%</p>
+            </div>
+            <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+              <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.LOCAL_SOURCING' | translate }}</span>
+              <p class="text-sm font-bold text-foreground">{{ s.localSourcingPercent }}%</p>
+            </div>
+            <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+              <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.WATER_USAGE' | translate }}</span>
+              <p class="text-sm font-bold text-foreground">{{ s.waterUsageLiters }} <span class="text-[10px] font-normal text-muted-foreground">{{ 'PRODUCT_DETAILS.LITERS' | translate }}</span></p>
+            </div>
+            <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+              <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.RECYCLED_WASTE' | translate }}</span>
+              <p class="text-sm font-bold text-foreground">{{ s.wasteRecycledPercent }}%</p>
+            </div>
+            <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+              <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.TRANSPORT_DISTANCE' | translate }}</span>
+              <p class="text-sm font-bold text-foreground">{{ s.transportDistanceKm ?? 0 }} <span class="text-[10px] font-normal text-muted-foreground">{{ 'PRODUCT_DETAILS.KM' | translate }}</span></p>
+            </div>
+            <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+              <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.PRODUCTION_TYPE' | translate }}</span>
+              <p class="text-sm font-bold text-foreground">{{ productionKey(s.productionType) | translate }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Eco-Friendly Practices Tags -->
+        <div class="flex flex-col gap-3">
+          <h4 class="text-xs font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wider text-muted-foreground">
+            <iconify-icon icon="lucide:check-circle-2" class="text-primary text-sm"></iconify-icon>
+            {{ 'PRODUCT_DETAILS.ECO_PRACTICES' | translate }}
+          </h4>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1"
+              [class]="s.usesNaturalDyes ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-muted/50 text-muted-foreground border-border'">
+              <iconify-icon icon="lucide:palette" class="text-sm"></iconify-icon>
+              {{ 'PRODUCT_DETAILS.NATURAL_DYES' | translate }} {{ s.usesNaturalDyes ? '✓' : '✗' }}
+            </span>
+            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1"
+              [class]="s.usesRecycledMaterials ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-muted/50 text-muted-foreground border-border'">
+              <iconify-icon icon="lucide:recycle" class="text-sm"></iconify-icon>
+              {{ 'PRODUCT_DETAILS.RECYCLED_MATERIALS' | translate }} {{ s.usesRecycledMaterials ? '✓' : '✗' }}
+            </span>
+            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1"
+              [class]="s.usesOrganicMaterials ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-muted/50 text-muted-foreground border-border'">
+              <iconify-icon icon="lucide:flower-2" class="text-sm"></iconify-icon>
+              {{ 'PRODUCT_DETAILS.ORGANIC_MATERIALS' | translate }} {{ s.usesOrganicMaterials ? '✓' : '✗' }}
+            </span>
+            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1"
+              [class]="s.waterRecycling ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-muted/50 text-muted-foreground border-border'">
+              <iconify-icon icon="lucide:droplets" class="text-sm"></iconify-icon>
+              {{ 'PRODUCT_DETAILS.WATER_RECYCLING' | translate }} {{ s.waterRecycling ? '✓' : '✗' }}
+            </span>
+            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1"
+              [class]="s.usesRenewableEnergy ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-muted/50 text-muted-foreground border-border'">
+              <iconify-icon icon="lucide:sun" class="text-sm"></iconify-icon>
+              {{ 'PRODUCT_DETAILS.RENEWABLE_ENERGY' | translate }} {{ s.usesRenewableEnergy ? '✓' : '✗' }}
+            </span>
+            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1"
+              [class]="s.recyclesWaste ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-muted/50 text-muted-foreground border-border'">
+              <iconify-icon icon="lucide:repeat" class="text-sm"></iconify-icon>
+              {{ 'PRODUCT_DETAILS.WASTE_TREATMENT' | translate }} {{ s.recyclesWaste ? '✓' : '✗' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Sourcing & Energy Specs -->
+        <div class="grid grid-cols-3 gap-3 text-xs pt-2 border-t border-border">
+          <div class="flex flex-col items-center gap-1 text-center p-3 bg-muted/40 rounded-2xl border border-border">
+            <span class="text-muted-foreground">{{ 'PRODUCT_DETAILS.ORIGIN' | translate }}</span>
+            <span class="font-bold text-foreground">{{ sourceKey(s.rawMaterialSource) | translate }}</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 text-center p-3 bg-muted/40 rounded-2xl border border-border">
+            <span class="text-muted-foreground">{{ 'PRODUCT_DETAILS.CARBON_PACKAGING' | translate }}</span>
+            <span class="font-bold text-foreground">{{ packagingKey(s.packagingType) | translate }}</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 text-center p-3 bg-muted/40 rounded-2xl border border-border">
+            <span class="text-muted-foreground">{{ 'PRODUCT_DETAILS.ENERGY_SOURCE' | translate }}</span>
+            <span class="font-bold text-foreground">{{ energyKey(s.energySource) | translate }}</span>
+          </div>
+        </div>
+
+      </div>
+      }
+
+      <!-- ARTISAN SUSTAINABILITY PROFILE SUMMARY -->
+      @if (artisanProfile.hasValue() && artisanProfile.value()?.summary; as ap) { @if (ap.productsAssessed > 0) {
+      <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-5">
+        <div class="flex items-center gap-2 border-b border-border pb-3">
+          <iconify-icon icon="lucide:award" class="text-amber-500 text-xl"></iconify-icon>
+          <h3 class="font-heading font-bold text-lg text-foreground">{{ 'PRODUCT_DETAILS.ARTISAN_IMPACT' | translate }}</h3>
+          <span class="ms-auto px-3 py-1 rounded-xl text-xs font-bold"
+            [class]="badgeClasses(ap.overallBadge)">
+            {{ badgeLabelKey(ap.overallBadge) | translate }}
+          </span>
+        </div>
+
+        <!-- Artisan Impact Stats Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+            <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.PRODUCTS_ASSESSED' | translate }}</span>
+            <p class="text-base font-extrabold text-foreground">{{ ap.productsAssessed }}</p>
+          </div>
+          <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+            <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.AVG_ECO_SCORE' | translate }}</span>
+            <p class="text-base font-extrabold text-primary">{{ ap.averageScore }}/100</p>
+          </div>
+          <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+            <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.LOCAL_MATERIALS' | translate }}</span>
+            <p class="text-base font-extrabold text-foreground">{{ ap.localMaterialPercent }}%</p>
+          </div>
+          <div class="bg-muted/50 rounded-2xl p-3 border border-border">
+            <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.RENEWABLE_ENERGY' | translate }}</span>
+            <p class="text-base font-extrabold text-foreground">{{ ap.renewableEnergyPercent }}%</p>
+          </div>
+        </div>
+      </div>
+      } }
+
+    </div>
+
+  </main>
+  }
+
+  <!-- Lightbox Modal -->
+  @if (showLightbox()) {
+  <div class="fixed inset-0 z-[999] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4" (click)="closeLightbox()">
+    <button type="button" class="absolute top-6 end-6 text-white text-3xl hover:opacity-70 transition-opacity z-10 cursor-pointer" (click)="closeLightbox()">&times;</button>
+    <div class="relative max-w-4xl max-h-[90vh] w-full flex items-center justify-center" (click)="$event.stopPropagation()">
+      @let imgs = images();
+      <img [src]="imgs[selectedImageIndex()]" [alt]="'PRODUCT_DETAILS.FULL_SIZE' | translate" class="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl" loading="lazy" decoding="async" />
+      @if (imgs.length > 1) {
+      <div class="absolute inset-x-0 -bottom-8 flex justify-center gap-2">
+        @for (img of imgs; track $index) {
+        <button type="button"
+          class="w-3 h-3 rounded-full transition-all cursor-pointer"
+          [class.bg-primary]="$index === selectedImageIndex()"
+          [class.scale-125]="$index === selectedImageIndex()"
+          [class.bg-white/40]="$index !== selectedImageIndex()"
+          (click)="selectImage($index)"></button>
+        }
+      </div>
+      }
+    </div>
+  </div>
+  }
+
+</div>

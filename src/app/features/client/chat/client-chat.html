@@ -1,0 +1,104 @@
+<div class="min-h-full w-full bg-background flex flex-col relative text-foreground font-sans">
+  <main class="flex-1 w-full">
+    @if (isLoading()) {
+    <div class="flex items-center justify-center py-20 text-muted-foreground text-sm" role="status">{{ 'CLIENT_CHAT.LOADING' | translate }}</div>
+    } @else if (loadError()) {
+    <div class="flex flex-col items-center justify-center gap-3 py-20 text-sm" role="alert">
+      <p class="text-red-700">{{ 'COMMON.ERROR_GENERIC' | translate }}</p>
+      <button type="button" (click)="loadConversations()" class="underline font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+    } @else {
+    <div class="cc-layout">
+      <aside class="cc-sidebar" [class.cc-sidebar--hidden]="mobileChatOpen() && activeConversationId()">
+        <div class="cc-sidebar__search">
+          <div class="cc-search">
+            <iconify-icon icon="lucide:search"></iconify-icon>
+            <input type="text" [placeholder]="'CLIENT_CHAT.SEARCH_PLACEHOLDER' | translate" [value]="conversationSearch()"
+              [attr.aria-label]="'CLIENT_CHAT.SEARCH_PLACEHOLDER' | translate"
+              (input)="conversationSearch.set($any($event.target).value)" />
+          </div>
+        </div>
+        <div class="cc-sidebar__list">
+          @for (conv of filteredConversations(); track conv.id) {
+          <button type="button" class="cc-conv-item" [class.cc-conv-item--active]="activeConversationId() === conv.id"
+            (click)="selectConversation(conv.id)">
+            <div class="cc-conv-item__avatar">
+              {{ initials(conv.with.name) }}
+              @if (conv.unread > 0) { <span class="cc-conv-item__unread-dot" [attr.aria-label]="conv.unread"></span> }
+            </div>
+            <div class="cc-conv-item__info">
+              <div class="cc-conv-item__top">
+                <span class="cc-conv-item__name">{{ conv.with.name }}</span>
+                <span class="cc-conv-item__time">{{ conv.lastMessageAt ? timeAgo(conv.lastMessageAt) : '' }}</span>
+              </div>
+              <div class="cc-conv-item__preview">{{ conv.lastMessagePreview }}</div>
+            </div>
+          </button>
+          } @empty {
+          <div class="cc-conv-empty">
+            <iconify-icon icon="lucide:message-circle"></iconify-icon>
+            <p>{{ 'CLIENT_CHAT.NO_CONVERSATIONS' | translate }}</p>
+          </div>
+          }
+        </div>
+      </aside>
+
+      <section class="cc-chat-panel" [class.cc-chat-panel--hidden]="!activeConversationId()">
+        @if (activeConversation(); as conv) {
+        <div class="cc-chat-header">
+          <div class="cc-chat-header__left">
+            <button type="button" class="cc-chat-header__back" (click)="backToConversations()">
+              <iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon> {{ 'CLIENT_CHAT.BACK' | translate }}
+            </button>
+            <div class="cc-chat-header__avatar">{{ initials(conv.with.name) }}</div>
+            <div>
+              @if (profileLink(conv); as link) {
+              <a [routerLink]="link" class="cc-chat-header__name hover:underline">{{ conv.with.name }}</a>
+              } @else {
+              <div class="cc-chat-header__name">{{ conv.with.name }}</div>
+              }
+              <span class="cc-chat-header__status">{{ (conv.with.type === 'GUIDE' ? 'CLIENT_CHAT.ROLE_GUIDE' : 'CLIENT_CHAT.ROLE_ARTISAN') | translate }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cc-chat-messages" aria-live="polite">
+          @if (thread.hasOlder()) {
+          <button type="button" (click)="thread.older()" class="self-center text-xs underline text-muted-foreground">{{ 'CHAT.OLDER' | translate }}</button>
+          }
+          @for (msg of thread.messages(); track msg.id) {
+          <div class="cc-msg" [class.cc-msg--me]="isMyMessage(msg)" [class.cc-msg--them]="!isMyMessage(msg)">
+            <div class="cc-msg__bubble">{{ msg.body }}</div>
+            <span class="cc-msg__time">{{ msg.createdAt | msDateTime }}</span>
+          </div>
+          }
+        </div>
+
+        @if (thread.error()) {
+        <p class="px-4 py-2 text-xs text-red-700" role="alert">{{ thread.error() | translate }}</p>
+        }
+        @if (conv.open) {
+        <div class="cc-chat-composer">
+          <input type="text" class="cc-chat-composer__input" maxlength="4000" [placeholder]="'CLIENT_CHAT.MESSAGE_PLACEHOLDER' | translate"
+            [attr.aria-label]="'CLIENT_CHAT.MESSAGE_PLACEHOLDER' | translate"
+            [value]="messageInput()" (input)="messageInput.set($any($event.target).value)" (keydown)="onKeydown($event)" />
+          <button type="button" class="cc-chat-composer__send" (click)="sendMessage()" [disabled]="!messageInput().trim() || thread.sending()"
+            [attr.aria-label]="'CLIENT_CHAT.SEND_MESSAGE' | translate">
+            <iconify-icon icon="lucide:send"></iconify-icon>
+          </button>
+        </div>
+        } @else {
+        <p class="px-4 py-3 text-xs text-muted-foreground border-t border-border">{{ 'CLIENT_CHAT.CLOSED' | translate }}</p>
+        }
+        } @else {
+        <div class="cc-chat-empty">
+          <div class="cc-chat-empty__icon-wrap"><iconify-icon icon="lucide:message-circle"></iconify-icon></div>
+          <h3 class="cc-chat-empty__title">{{ 'CLIENT_CHAT.SELECT_CONVERSATION' | translate }}</h3>
+          <p class="cc-chat-empty__desc">{{ 'CLIENT_CHAT.SELECT_DESC' | translate }}</p>
+        </div>
+        }
+      </section>
+    </div>
+    }
+  </main>
+</div>

@@ -1,0 +1,130 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <main class="max-w-5xl mx-auto w-full p-5 lg:p-8 flex flex-col gap-6">
+    <a routerLink="/account/bookings" class="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 w-fit">
+      <iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon> {{ 'BOOKINGS.TITLE' | translate }}
+    </a>
+
+    @if (loading() && !booking()) {
+    <p class="text-center text-muted-foreground py-12" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+    } @else if (loadError()) {
+    <div class="p-6 rounded-3xl bg-card border border-border text-center flex flex-col items-center gap-3" role="alert">
+      <p>{{ loadError() | translate }}</p>
+      <button type="button" (click)="load()" class="text-sm underline">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+    } @else if (booking(); as b) {
+    <header class="flex flex-wrap items-start justify-between gap-3">
+      <div class="flex flex-col gap-1">
+        <h1 class="text-2xl lg:text-3xl font-heading font-bold">{{ b.title }}</h1>
+        <p class="text-xs text-muted-foreground">{{ 'BOOKINGS.REFERENCE' | translate }} {{ b.reference }} · {{ 'BOOKINGS.BOOKED_ON' | translate: { date: (b.createdAt | msDateTime) } }}</p>
+      </div>
+      <span class="px-3 py-1 rounded-full border text-xs font-bold" [class]="statusClasses(b.status)">{{ 'BOOKING_STATUS.' + b.status | translate }}</span>
+    </header>
+
+    @if (confirming()) {
+    <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-sm flex items-center gap-2" role="status">
+      <iconify-icon icon="lucide:loader-2" class="animate-spin"></iconify-icon> {{ 'PAYMENT.CONFIRMING' | translate }}
+    </div>
+    } @else {
+    <p class="text-sm p-4 rounded-xl bg-muted/50 border border-border">
+      {{ 'BOOKING_STATUS_TEXT.' + b.status | translate: { paymentDueBy: (b.paymentDueBy | msDateTime), confirmBy: (b.confirmBy | msDateTime), provider: b.provider.name } }}
+    </p>
+    }
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+      <section class="lg:col-span-3 flex flex-col gap-4">
+        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.STARTS' | translate }}</span><span class="font-semibold">{{ b.startAt | msDateTime }}</span></div>
+          <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.ENDS' | translate }}</span><span class="font-semibold">{{ b.endAt | msDateTime }}</span></div>
+          <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOK.PARTICIPANTS' | translate }}</span><span class="font-semibold">{{ b.participants }}</span></div>
+          @if (b.hours) {
+          <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOK.HOURS' | translate }}</span><span class="font-semibold">{{ b.hours }}</span></div>
+          } @else if (b.durationMinutes) {
+          <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.DURATION' | translate }}</span><span class="font-semibold">{{ formatDuration(b.durationMinutes) }}</span></div>
+          }
+          <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.WITH' | translate }}</span>
+            @if (providerLink(); as link) { <a [routerLink]="link" class="font-semibold hover:text-primary">{{ b.provider.name }}</a> }
+          </div>
+          @if (b.city) {
+          <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.CITY' | translate }}</span><span class="font-semibold">{{ b.city }}</span></div>
+          }
+          @if (b.meetingPoint || b.meetingAddress) {
+          <div class="flex flex-col gap-0.5 sm:col-span-2"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.MEETING_POINT' | translate }}</span>
+            <span class="font-semibold">{{ b.meetingPoint }}</span>
+            @if (b.meetingAddress) { <span>{{ addressLine(b) }}</span> }
+          </div>
+          } @else if (b.offeringType === 'WORKSHOP' && b.status !== 'CONFIRMED') {
+          <p class="sm:col-span-2 text-xs text-muted-foreground">{{ 'BOOKINGS.ADDRESS_AFTER_CONFIRM' | translate }}</p>
+          }
+          @if (b.message) {
+          <div class="flex flex-col gap-0.5 sm:col-span-2"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.YOUR_MESSAGE' | translate }}</span><span class="whitespace-pre-line">{{ b.message }}</span></div>
+          }
+          @if (b.rejectionReason) {
+          <div class="flex flex-col gap-0.5 sm:col-span-2"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.REJECTION_REASON' | translate }}</span><span>{{ b.rejectionReason }}</span></div>
+          }
+          @if (b.cancellationReason) {
+          <div class="flex flex-col gap-0.5 sm:col-span-2"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.CANCELLATION_REASON' | translate }}</span><span>{{ b.cancellationReason }}</span></div>
+          }
+        </div>
+
+        @if (b.status === 'COMPLETED') {
+        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-3">
+          <h2 class="font-heading font-bold text-lg">{{ (reviewed() ? 'BOOKINGS.YOUR_REVIEW' : 'BOOKINGS.WRITE_REVIEW') | translate: { name: b.provider.name } }}</h2>
+          <div class="flex gap-1" role="radiogroup" [attr.aria-label]="'BOOKINGS.RATING' | translate">
+            @for (s of stars; track s) {
+            <button type="button" role="radio" [attr.aria-checked]="rating() === s" [attr.aria-label]="s" (click)="rating.set(s)" class="text-2xl">
+              <iconify-icon [icon]="s <= rating() ? 'mdi:star' : 'mdi:star-outline'" class="text-amber-500"></iconify-icon>
+            </button>
+            }
+          </div>
+          <textarea rows="3" maxlength="2000" class="border border-border rounded-xl px-3 py-2 bg-background resize-none text-sm"
+            [placeholder]="'BOOKINGS.REVIEW_PLACEHOLDER' | translate" [ngModel]="comment()" (ngModelChange)="comment.set($event)"></textarea>
+          @if (reviewError()) { <p class="text-xs text-red-600" role="alert">{{ reviewError() | translate }}</p> }
+          @if (reviewSaved()) { <p class="text-xs text-emerald-700" role="status">{{ 'BOOKINGS.REVIEW_SAVED' | translate }}</p> }
+          <button type="button" (click)="saveReview()" [disabled]="rating() < 1 || savingReview()" class="self-start px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-50">
+            {{ (reviewed() ? 'BOOKINGS.UPDATE_REVIEW' : 'BOOKINGS.SEND_REVIEW') | translate }}
+          </button>
+        </div>
+        }
+      </section>
+
+      <aside class="lg:col-span-2 flex flex-col gap-4">
+        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-3 text-sm">
+          <div class="flex justify-between">
+            <span class="text-muted-foreground">{{ (b.unit === 'HOUR' ? 'BOOKINGS.PRICE_HOUR' : 'BOOKINGS.PRICE_PERSON') | translate }}</span><span>{{ b.unitPrice | mad }}</span>
+          </div>
+          <div class="flex justify-between text-base font-extrabold border-t border-border pt-3"><span>{{ 'CHECKOUT.TOTAL' | translate }}</span><span class="text-primary">{{ b.amount | mad }}</span></div>
+          @if (b.refundAmount !== null && b.status === 'CANCELLED') {
+          <div class="flex justify-between text-emerald-700"><span>{{ 'BOOKINGS.REFUNDED' | translate }}</span><span>{{ b.refundAmount | mad }}</span></div>
+          }
+          @if (b.freeCancelBy && b.status === 'CONFIRMED') {
+          <p class="text-[11px] text-muted-foreground">{{ 'BOOKINGS.FREE_CANCEL_UNTIL' | translate: { date: (b.freeCancelBy | msDateTime) } }}</p>
+          }
+        </div>
+
+        @if (canPay() && !confirming() && b.payment?.clientSecret) {
+        <app-payment-panel [clientSecret]="b.payment!.clientSecret!" [provider]="provider()" [amount]="b.amount"
+          [returnPath]="'/account/bookings/' + b.id + '?paid=1'" (paid)="onPaid($event)" />
+        }
+
+        @if (canCancel()) {
+        @if (!cancelOpen()) {
+        <button type="button" (click)="cancelOpen.set(true)" class="w-full py-2.5 rounded-xl border border-red-200 text-red-700 text-sm font-semibold hover:bg-red-50">{{ 'BOOKINGS.CANCEL' | translate }}</button>
+        } @else {
+        <div class="bg-card border border-red-200 rounded-3xl p-5 flex flex-col gap-3 text-sm">
+          <p class="font-semibold">{{ 'BOOKINGS.CANCEL_CONFIRM' | translate }}</p>
+          <p class="text-xs text-muted-foreground">{{ 'BOOKINGS.CANCEL_REFUND_' + cancelRefund() | translate: { amount: (b.amount | mad) } }}</p>
+          <textarea rows="2" maxlength="500" class="border border-border rounded-xl px-3 py-2 bg-background resize-none"
+            [placeholder]="'BOOKINGS.CANCEL_REASON_PLACEHOLDER' | translate" [ngModel]="cancelReason()" (ngModelChange)="cancelReason.set($event)"></textarea>
+          @if (cancelError()) { <p class="text-xs text-red-600" role="alert">{{ cancelError() | translate }}</p> }
+          <div class="flex gap-2">
+            <button type="button" (click)="cancel()" [disabled]="cancelling()" class="flex-1 py-2 rounded-xl bg-red-600 text-white font-semibold disabled:opacity-50">{{ 'BOOKINGS.CANCEL_YES' | translate }}</button>
+            <button type="button" (click)="cancelOpen.set(false)" class="flex-1 py-2 rounded-xl border border-border font-semibold">{{ 'BOOKINGS.CANCEL_NO' | translate }}</button>
+          </div>
+        </div>
+        }
+        }
+      </aside>
+    </div>
+    }
+  </main>
+</div>

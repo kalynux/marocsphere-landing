@@ -1,0 +1,487 @@
+import {
+  AfterViewChecked,
+  AfterViewInit,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { forkJoin } from 'rxjs';
+import type * as Leaflet from 'leaflet';
+import { AssistantService } from '@core/services/assistant.service';
+import { BookingsService } from '@core/services/bookings.service';
+import { CatalogService } from '@core/services/catalog.service';
+import { ClientService } from '@core/services/client.service';
+import { Session } from '@core/auth/session';
+import { ApiError } from '@core/api/api-error';
+import { AssistantConversation, AssistantMessage } from '@core/models/engagement';
+import { LandmarkPin } from '@core/models/catalog';
+import { ItinerarySummary } from '@core/models/itinerary';
+import { DashboardUiBridge } from '@shared/ui-bridge';
+import { avatarUrl, formatDate, fullName } from '@shared/utils/display.utils';
+
+interface ChatLine {
+  text: string;
+  isTitle: boolean;
+}
+
+const MARRAKECH: [number, number] = [31.6295, -7.9811];
+
+/** The client's home: the AI travel assistant, saved itineraries, booking counts, the landmark map. */
+@Component({
+  selector: 'app-client-home',
+  imports: [TranslatePipe, RouterLink],
+  templateUrl: './client-home.html',
+  styleUrls: ['./client-home.css'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  host: { '(document:click)': 'onDocumentClick()' },
+})
+export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDestroy {
+  private readonly assistant = inject(AssistantService);
+  private readonly bookings = inject(BookingsService);
+  private readonly catalog = inject(CatalogService);
+  private readonly client = inject(ClientService);
+  private readonly session = inject(Session);
+  private readonly translate = inject(TranslateService);
+  protected readonly uiBridge = inject(DashboardUiBridge);
+
+  @ViewChild('chatContainer') chatContainer?: ElementRef<HTMLDivElement>;
+  @ViewChild('mapContainer') mapContainer?: ElementRef<HTMLDivElement>;
+
+  readonly isLoading = signal(false);
+  readonly errorMessage = signal('');
+  readonly counts = signal({ total: 0, pending: 0, completed: 0 });
+  readonly itineraries = signal<ItinerarySummary[]>([]);
+
+  readonly conversations = signal<AssistantConversation[]>([]);
+  readonly activeConversationId = signal<string | null>(null);
+  readonly chatMessages = signal<AssistantMessage[]>([]);
+  readonly chatInput = signal('');
+  readonly isSending = signal(false);
+  readonly chatError = signal('');
+  readonly savingItinerary = signal<string | null>(null);
+  sidebarOpen = false;
+  readonly openMenuConvId = signal<string | null>(null);
+  readonly renamingConvId = signal<string | null>(null);
+  readonly renameValue = signal('');
+  readonly confirmDeleteConvId = signal<string | null>(null);
+  private shouldScroll = false;
+
+  readonly isMapExpanded = signal(false);
+  readonly landmarks = signal<LandmarkPin[]>([]);
+  readonly selectedCategorie = signal<string | null>(null);
+  readonly selectedZone = signal<string | null>(null);
+  readonly landmarkSearch = signal('');
+  readonly filteredLandmarks = computed(() => {
+    const cat = this.selectedCategorie();
+    const zone = this.selectedZone();
+    const q = this.landmarkSearch().trim().toLowerCase();
+    return this.landmarks().filter(
+      (l) => (!cat || l.category === cat) && (!zone || l.zone === zone) && (!q || l.name.toLowerCase().includes(q)),
+    );
+  });
+  readonly landmarkCategories = computed(() => [...new Set(this.landmarks().map((l) => l.category))].sort());
+  readonly landmarkZones = computed(() =>
+    [...new Set(this.landmarks().map((l) => l.zone).filter((z): z is string => !!z))].sort(),
+  );
+  private L: typeof Leaflet | null = null;
+  private map: Leaflet.Map | null = null;
+  private markers: { pin: LandmarkPin; marker: Leaflet.Marker }[] = [];
+  private mapResizeObserver: ResizeObserver | null = null;
+  private destroyed = false;
+
+  readonly displayName = computed(() => {
+    const u = this.session.user();
+    return u ? fullName(u.firstName, u.lastName) : '';
+  });
+  readonly avatar = computed(() => avatarUrl(this.displayName()));
+  readonly greetingName = computed(() => this.session.user()?.firstName || this.translate.instant('CLIENT.TRAVELER'));
+  readonly formatDate = formatDate;
+
+  constructor() {
+    effect(() => {
+      if (this.uiBridge.historyToggle() > 0) this.toggleSidebar();
+    });
+    effect(() => {
+      if (this.uiBridge.newChat() > 0) this.createNewChat();
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadDashboard();
+    this.loadConversations();
+    this.catalog.landmarkPins().subscribe({
+      next: (pins) => {
+        this.landmarks.set(pins);
+        this.addMarkers(pins);
+      },
+      error: () => undefined,
+    });
+  }
+
+  ngAfterViewInit(): void {
+    void this.initMap();
+  }
+
+  ngAfterViewChecked(): void {
+    if (this.shouldScroll) {
+      this.scrollToBottom();
+      this.shouldScroll = false;
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    this.mapResizeObserver?.disconnect();
+    this.map?.remove();
+    this.map = null;
+  }
+
+  // ---- dashboard ----
+
+  loadDashboard(): void {
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    forkJoin({
+      all: this.bookings.list({ limit: 1 }),
+      awaiting: this.bookings.list({ status: 'AWAITING_CONFIRMATION', limit: 1 }),
+      unpaid: this.bookings.list({ status: 'PENDING_PAYMENT', limit: 1 }),
+      completed: this.bookings.list({ status: 'COMPLETED', limit: 1 }),
+      itineraries: this.client.itineraries({ limit: 3 }),
+    }).subscribe({
+      next: (r) => {
+        this.counts.set({
+          total: r.all.meta.total,
+          pending: r.awaiting.meta.total + r.unpaid.meta.total,
+          completed: r.completed.meta.total,
+        });
+        this.itineraries.set(r.itineraries.items);
+        this.isLoading.set(false);
+      },
+      error: () => {
+        this.isLoading.set(false);
+        this.errorMessage.set(this.translate.instant('CLIENT.LOAD_ERROR_1'));
+      },
+    });
+  }
+
+  // ---- assistant ----
+
+  loadConversations(): void {
+    this.assistant.conversations({ limit: 50 }).subscribe({
+      next: (page) => {
+        this.conversations.set(page.items);
+        if (page.items.length > 0 && this.activeConversationId() === null) this.selectConversation(page.items[0].id);
+      },
+      error: () => undefined,
+    });
+  }
+
+  selectConversation(id: string): void {
+    this.activeConversationId.set(id);
+    this.chatMessages.set([]);
+    this.chatError.set('');
+    this.assistant.messages(id, { limit: 100 }).subscribe({
+      next: (messages) => {
+        if (this.activeConversationId() !== id) return;
+        this.chatMessages.set(messages);
+        this.shouldScroll = true;
+      },
+      error: () => this.chatError.set(this.translate.instant('CLIENT.ASSISTANT_UNAVAILABLE')),
+    });
+  }
+
+  /** A fresh, empty chat: the conversation is created by the first message. */
+  createNewChat(): void {
+    this.activeConversationId.set(null);
+    this.chatMessages.set([]);
+    this.chatError.set('');
+  }
+
+  resetChat(): void {
+    this.createNewChat();
+  }
+
+  sendMessage(): void {
+    const text = this.chatInput().trim();
+    if (!text || this.isSending()) return;
+    const conversationId = this.activeConversationId();
+    const pending: AssistantMessage = {
+      id: `pending-${Date.now()}`,
+      role: 'USER',
+      body: text,
+      sources: [],
+      intent: null,
+      itinerary: null,
+      savedItineraryId: null,
+      createdAt: new Date().toISOString(),
+    };
+    this.chatMessages.update((list) => [...list, pending]);
+    this.chatInput.set('');
+    this.chatError.set('');
+    this.isSending.set(true);
+    this.shouldScroll = true;
+    this.assistant.chat(text, conversationId).subscribe({
+      next: (answer) => {
+        this.isSending.set(false);
+        this.activeConversationId.set(answer.conversation.id);
+        this.chatMessages.update((list) => [...list.filter((m) => m.id !== pending.id), answer.message, answer.reply]);
+        this.conversations.update((list) => [answer.conversation, ...list.filter((c) => c.id !== answer.conversation.id)]);
+        this.shouldScroll = true;
+      },
+      error: (err: unknown) => {
+        this.isSending.set(false);
+        this.chatMessages.update((list) => list.filter((m) => m.id !== pending.id));
+        this.chatInput.set(text);
+        const busy = ApiError.from(err).status === 429;
+        this.chatError.set(this.translate.instant(busy ? 'CLIENT.ASSISTANT_BUSY' : 'CLIENT.ASSISTANT_UNAVAILABLE'));
+        this.shouldScroll = true;
+      },
+    });
+  }
+
+  sendSuggestion(key: string): void {
+    this.chatInput.set(this.translate.instant(key));
+    this.sendMessage();
+  }
+
+  onChatKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      this.sendMessage();
+    }
+  }
+
+  updateChatInput(event: Event): void {
+    this.chatInput.set((event.target as HTMLInputElement).value);
+  }
+
+  saveItinerary(message: AssistantMessage): void {
+    if (this.savingItinerary()) return;
+    this.savingItinerary.set(message.id);
+    this.assistant.saveItinerary(message.id).subscribe({
+      next: (itinerary) => {
+        this.savingItinerary.set(null);
+        this.chatMessages.update((list) => list.map((m) => (m.id === message.id ? { ...m, savedItineraryId: itinerary.id } : m)));
+        this.client.itineraries({ limit: 3 }).subscribe({ next: (p) => this.itineraries.set(p.items) });
+      },
+      error: () => {
+        this.savingItinerary.set(null);
+        this.chatError.set(this.translate.instant('CLIENT.ITINERARY_SAVE_ERROR'));
+      },
+    });
+  }
+
+  toggleConvMenu(id: string, event: Event): void {
+    event.stopPropagation();
+    this.openMenuConvId.update((v) => (v === id ? null : id));
+  }
+
+  startRename(c: AssistantConversation): void {
+    this.renamingConvId.set(c.id);
+    this.renameValue.set(c.title || '');
+    this.openMenuConvId.set(null);
+  }
+
+  saveRename(id: string): void {
+    const title = this.renameValue().trim().slice(0, 120);
+    if (!title) {
+      this.renamingConvId.set(null);
+      return;
+    }
+    this.assistant.rename(id, title).subscribe({
+      next: (updated) => {
+        this.conversations.update((list) => list.map((c) => (c.id === id ? updated : c)));
+        this.renamingConvId.set(null);
+      },
+      error: () => this.renamingConvId.set(null),
+    });
+  }
+
+  cancelRename(): void {
+    this.renamingConvId.set(null);
+  }
+
+  requestDelete(id: string): void {
+    this.confirmDeleteConvId.set(id);
+    this.openMenuConvId.set(null);
+  }
+
+  confirmDelete(): void {
+    const id = this.confirmDeleteConvId();
+    if (id === null) return;
+    this.assistant.remove(id).subscribe({
+      next: () => {
+        this.conversations.update((list) => list.filter((c) => c.id !== id));
+        if (this.activeConversationId() === id) {
+          const next = this.conversations()[0];
+          if (next) this.selectConversation(next.id);
+          else this.createNewChat();
+        }
+        this.confirmDeleteConvId.set(null);
+      },
+      error: () => this.confirmDeleteConvId.set(null),
+    });
+  }
+
+  cancelDelete(): void {
+    this.confirmDeleteConvId.set(null);
+  }
+
+  toggleSidebar(): void {
+    this.sidebarOpen = !this.sidebarOpen;
+  }
+
+  onDocumentClick(): void {
+    this.openMenuConvId.set(null);
+  }
+
+  getConversationTitle(c: AssistantConversation): string {
+    return c.title || this.translate.instant('CLIENT.NEW_CONVERSATION');
+  }
+
+  /** The assistant answers in light Markdown: shown as plain lines, headings in bold. */
+  getChatLines(text: string): ChatLine[] {
+    if (!text) return [];
+    return text
+      .split('\n')
+      .map((raw) => {
+        const heading = /^\s*#{1,6}\s/.test(raw);
+        const cleaned = raw
+          .trim()
+          .replace(/^#{1,6}\s*/, '')
+          .replace(/^[-*•]\s+/, '• ')
+          .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+          .replace(/[*_~`]+/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+        if (!cleaned) return null;
+        return { text: cleaned, isTitle: heading || (cleaned.endsWith(':') && cleaned.length < 60) };
+      })
+      .filter((l): l is ChatLine => l !== null);
+  }
+
+  private scrollToBottom(): void {
+    const el = this.chatContainer?.nativeElement;
+    if (el) el.scrollTop = el.scrollHeight;
+  }
+
+  // ---- map ----
+
+  /** Leaflet is loaded here, in the browser only (it reads `window` when imported). */
+  private async initMap(): Promise<void> {
+    const el = this.mapContainer?.nativeElement;
+    if (!el || this.map) return;
+    if (el.clientWidth === 0 || el.clientHeight === 0) {
+      setTimeout(() => void this.initMap(), 100);
+      return;
+    }
+    const L = (this.L ??= await import('leaflet'));
+    if (this.destroyed || this.map) return;
+    this.map = L.map(el, { center: MARRAKECH, zoom: 11, zoomControl: false, attributionControl: true });
+    L.control.zoom({ position: 'bottomleft' }).addTo(this.map);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap',
+      maxZoom: 18,
+    }).addTo(this.map);
+    this.mapResizeObserver = new ResizeObserver(() => this.map?.invalidateSize());
+    this.mapResizeObserver.observe(el);
+    this.map.invalidateSize();
+    this.addMarkers(this.filteredLandmarks());
+  }
+
+  private addMarkers(pins: LandmarkPin[]): void {
+    const L = this.L;
+    if (!this.map || !L) return;
+    this.markers.forEach((m) => m.marker.remove());
+    this.markers = pins.map((pin) => {
+      const icon = L.divIcon({
+        className: 'landmark-marker',
+        html: '<div class="landmark-marker__pin">📍</div>',
+        iconSize: [32, 40],
+        iconAnchor: [16, 40],
+        popupAnchor: [0, -42],
+      });
+      const popup = [
+        `<strong>${escapeHtml(pin.name)}</strong>`,
+        escapeHtml([this.categoryLabel(pin.category), pin.zone].filter(Boolean).join(' · ')),
+        escapeHtml(this.priceLabel(pin.priceCategory)),
+      ].join('<br/>');
+      const marker = L.marker([pin.latitude, pin.longitude], { icon }).addTo(this.map!).bindPopup(popup, { maxWidth: 260 });
+      return { pin, marker };
+    });
+  }
+
+  private refit(): void {
+    const pins = this.filteredLandmarks();
+    this.addMarkers(pins);
+    if (pins.length > 0 && this.map && this.L) {
+      const bounds = this.L.latLngBounds(pins.map((l) => [l.latitude, l.longitude] as [number, number]));
+      this.map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
+    }
+  }
+
+  filterByCategorie(category: string | null): void {
+    this.selectedCategorie.set(category);
+    this.refit();
+  }
+
+  filterByZone(zone: string | null): void {
+    this.selectedZone.set(zone);
+    this.refit();
+  }
+
+  flyToLandmark(pin: LandmarkPin): void {
+    if (!this.map) return;
+    this.map.flyTo([pin.latitude, pin.longitude], 14, { duration: 1.2 });
+    this.markers.find((m) => m.pin.id === pin.id)?.marker.openPopup();
+  }
+
+  centerOnUserLocation(): void {
+    const map = this.map;
+    const L = this.L;
+    if (!map || !L) return;
+    if (!navigator.geolocation) {
+      map.flyTo(MARRAKECH, 11, { duration: 1 });
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        map.flyTo([pos.coords.latitude, pos.coords.longitude], 12, { duration: 1.2 });
+        L.marker([pos.coords.latitude, pos.coords.longitude], {
+          icon: L.divIcon({ className: 'user-location-marker', html: '<div class="user-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }),
+        })
+          .addTo(map)
+          .bindPopup(escapeHtml(this.translate.instant('CLIENT.YOU_ARE_HERE')))
+          .openPopup();
+      },
+      () => map.flyTo(MARRAKECH, 11, { duration: 1 }),
+    );
+  }
+
+  toggleMapExpand(): void {
+    this.isMapExpanded.update((v) => !v);
+  }
+
+  categoryLabel(category: string): string {
+    const key = `LANDMARK_CATEGORY.${category}`;
+    const label = this.translate.instant(key) as string;
+    return label === key ? category : label;
+  }
+
+  priceLabel(priceCategory: string): string {
+    return this.translate.instant(`LANDMARK_PRICE.${priceCategory}`) as string;
+  }
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+}

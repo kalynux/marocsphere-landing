@@ -1,0 +1,310 @@
+/* =====================================================
+   Login Page : New Design
+   ===================================================== */
+
+/* Page wrapper: full viewport, centered, br.png background */
+.login-page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: url('/images/br.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
+  overflow: hidden;
+  font-family: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
+}
+
+/* Overlay to keep the card readable */
+.login-page-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(245, 232, 218, 0.55);
+  z-index: 0;
+}
+
+/* ── Decorative blobs : hidden (background image used instead) ── */
+.blob { display: none; }
+
+/* ── Main card ── */
+.login-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: min(900px, 95vw);
+  min-height: 500px;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px -12px rgba(100, 40, 20, 0.18), 0 8px 32px -8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+/* ── Left: form panel ── */
+.form-panel {
+  flex: 0 0 46%;
+  padding: 52px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: #ffffff;
+}
+
+/* Logo */
+.logo-area {
+  margin-bottom: 28px;
+}
+
+.login-logo {
+  height: 56px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Title */
+.welcome-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #030303;
+  margin: 0 0 32px 0;
+  line-height: 1.2;
+  font-family: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
+}
+
+/* Error banner */
+.error-banner {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #F2EFE6;
+  border: 1px solid #E3DFD5;
+  color: color-mix(in srgb, #B63739 65%, black);
+  font-size: 0.875rem;
+}
+
+/* Form */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Input group : underline style */
+.input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.login-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid #E3DFD5;
+  border-radius: 0;
+  padding-block: 10px;
+  padding-inline: 4px 40px;
+  font-size: 0.925rem;
+  color: #030303;
+  font-family: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
+  outline: none;
+  transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.login-input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.login-input:focus {
+  border-bottom-color: #B63739;
+}
+
+.input-icon {
+  position: absolute;
+  inset-inline-end: 6px;
+  color: var(--muted-foreground);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+/* Remember me + Forgot password row */
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -4px;
+}
+
+.remember-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  user-select: none;
+}
+
+.remember-checkbox {
+  width: 15px;
+  height: 15px;
+  accent-color: #B63739;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.forgot-link {
+  font-size: 0.875rem;
+  color: #B63739;
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.forgot-link:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+}
+
+/* Login button */
+.login-btn {
+  width: 100%;
+  padding: 13px 24px;
+  background-color: #B63739;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-top: 4px;
+}
+
+.login-btn:hover:not(:disabled) {
+  background-color: #B63739;
+  transform: translateY(-1px) scale(1.01);
+  box-shadow: 0 8px 24px -6px rgba(182, 55, 57, 0.35);
+}
+
+.login-btn:active:not(:disabled) {
+  transform: translateY(0) scale(1);
+}
+
+.login-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Sign-up prompt */
+.signup-prompt {
+  margin-top: 20px;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.signup-link {
+  color: #B63739;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.signup-link:hover {
+  text-decoration: underline;
+  opacity: 0.8;
+}
+
+/* ── Right: photo panel ── */
+.photo-panel {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-start-start-radius: 0;
+  border-start-end-radius: 24px;
+  border-end-end-radius: 24px;
+  border-end-start-radius: 0;
+}
+
+.riad-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Caption overlay */
+.photo-caption {
+  position: absolute;
+  bottom: 28px;
+  inset-inline-start: 28px;
+  inset-inline-end: 28px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.45);
+  font-family: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ── Responsive ── */
+@media (max-width: 680px) {
+  .photo-panel {
+    display: none;
+  }
+
+  .form-panel {
+    flex: 1;
+    padding: 40px 32px;
+  }
+
+  .login-card {
+    border-radius: 20px;
+    min-height: auto;
+  }
+
+  .welcome-title {
+    font-size: 1.65rem;
+    margin-bottom: 24px;
+  }
+
+  .login-form {
+    gap: 16px;
+  }
+
+  .blob-top-left {
+    width: 240px;
+    height: 220px;
+  }
+
+  .blob-bottom-right {
+    width: 260px;
+    height: 240px;
+  }
+}
+
+@media (max-width: 400px) {
+  .form-panel {
+    padding: 32px 20px;
+  }
+
+  .welcome-title {
+    font-size: 1.45rem;
+    margin-bottom: 20px;
+  }
+
+  .login-logo {
+    height: 44px;
+  }
+
+  .form-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

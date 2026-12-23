@@ -1,0 +1,128 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <main class="max-w-5xl mx-auto w-full p-5 lg:p-8 flex flex-col gap-6">
+    <a [routerLink]="backLink()" class="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 w-fit">
+      <iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon> {{ 'COMMON.BACK' | translate }}
+    </a>
+
+    @if (stage() === 'invalid') {
+    <p class="text-center text-muted-foreground py-12">{{ 'BOOK.NOT_FOUND' | translate }}</p>
+    } @else if (loading() && !slots()) {
+    <p class="text-center text-muted-foreground py-12" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+    } @else if (loadError()) {
+    <div class="p-6 rounded-3xl bg-card border border-border text-center flex flex-col items-center gap-3" role="alert">
+      <p>{{ loadError() | translate }}</p>
+      <a routerLink="/marketplace" class="text-sm underline">{{ 'CART.BROWSE' | translate }}</a>
+    </div>
+    } @else if (slots(); as s) {
+    <header class="flex flex-col gap-1">
+      <h1 class="text-2xl lg:text-3xl font-heading font-bold">{{ 'BOOK.TITLE' | translate }}</h1>
+      <p class="text-sm text-muted-foreground">
+        {{ s.title }} ·
+        @if (hourly()) { {{ 'BOOK.PER_HOUR' | translate: { price: (s.unitPrice | mad) } }} }
+        @else { {{ 'BOOK.PER_PERSON' | translate: { price: (s.unitPrice | mad) } }} @if (s.durationMinutes) { · {{ formatDuration(s.durationMinutes) }} } }
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+      @if (stage() === 'choose') {
+      <section class="lg:col-span-3 bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-5">
+        @if (hourly()) {
+        <label class="flex flex-col gap-1.5 text-sm">
+          <span class="font-semibold">{{ 'BOOK.HOURS' | translate }}</span>
+          <select class="border border-border rounded-xl px-3 py-2 bg-background w-40" [ngModel]="hours()" (ngModelChange)="setHours($event)">
+            @for (h of hourChoices(); track h) { <option [ngValue]="h">{{ 'BOOK.HOURS_N' | translate: { count: h } }}</option> }
+          </select>
+        </label>
+        }
+
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-sm">{{ 'BOOK.DATE' | translate }}</h2>
+            <div class="flex gap-1">
+              <button type="button" (click)="earlier()" [disabled]="from() <= today() || loading()" class="p-1.5 rounded-lg border border-border disabled:opacity-40" [attr.aria-label]="'BOOK.EARLIER' | translate">
+                <iconify-icon icon="lucide:chevron-left" class="rtl:rotate-180"></iconify-icon>
+              </button>
+              <button type="button" (click)="later()" [disabled]="loading()" class="p-1.5 rounded-lg border border-border disabled:opacity-40" [attr.aria-label]="'BOOK.LATER' | translate">
+                <iconify-icon icon="lucide:chevron-right" class="rtl:rotate-180"></iconify-icon>
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5" role="listbox" [attr.aria-label]="'BOOK.DATE' | translate">
+            @for (d of days(); track d.date) {
+            @let label = dayLabel(d.date);
+            <button type="button" role="option" [attr.aria-selected]="day() === d.date" [disabled]="!d.open" (click)="pickDay(d.date)"
+              class="flex flex-col items-center py-2 rounded-xl border text-xs transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              [class]="day() === d.date ? 'bg-primary text-primary-foreground border-primary' : 'border-border hover:border-primary'">
+              <span class="uppercase text-[10px]">{{ label.weekday }}</span>
+              <span class="text-base font-bold">{{ label.day }}</span>
+              <span class="text-[10px]">{{ label.month }}</span>
+            </button>
+            }
+          </div>
+          @if (!loading() && !starts().length) { <p class="text-xs text-muted-foreground">{{ 'BOOK.NO_TIMES' | translate }}</p> }
+        </div>
+
+        @if (day()) {
+        <div class="flex flex-col gap-2">
+          <h2 class="font-semibold text-sm">{{ 'BOOK.TIME' | translate }}</h2>
+          <div class="flex flex-wrap gap-2">
+            @for (c of startsOfDay(); track c.startAt) {
+            <button type="button" (click)="pickStart(c)" [attr.aria-pressed]="start()?.startAt === c.startAt"
+              class="px-3 py-2 rounded-xl border text-xs font-semibold transition-colors"
+              [class]="start()?.startAt === c.startAt ? 'bg-primary text-primary-foreground border-primary' : 'border-border hover:border-primary'">
+              {{ time(c.startAt) }} – {{ time(c.endAt) }}
+              @if (c.seatsLeft !== null) { <span class="block text-[10px] font-normal opacity-80">{{ 'BOOK.SEATS_LEFT' | translate: { count: c.seatsLeft } }}</span> }
+            </button>
+            }
+          </div>
+        </div>
+        }
+
+        <label class="flex flex-col gap-1.5 text-sm">
+          <span class="font-semibold">{{ 'BOOK.PARTICIPANTS' | translate }}</span>
+          <select class="border border-border rounded-xl px-3 py-2 bg-background w-40" [ngModel]="participants()" (ngModelChange)="participants.set(+$event)">
+            @for (p of participantChoices(); track p) { <option [ngValue]="p">{{ p }}</option> }
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-1.5 text-sm">
+          <span class="font-semibold">{{ 'BOOK.MESSAGE' | translate }} <span class="font-normal text-muted-foreground">({{ 'COMMON.OPTIONAL' | translate }})</span></span>
+          <textarea rows="3" maxlength="1000" class="border border-border rounded-xl px-3 py-2 bg-background resize-none"
+            [placeholder]="'BOOK.MESSAGE_PLACEHOLDER' | translate" [ngModel]="message()" (ngModelChange)="message.set($event)"></textarea>
+        </label>
+      </section>
+      }
+
+      <aside class="lg:col-span-2 flex flex-col gap-4">
+        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-3 text-sm">
+          <h2 class="font-heading font-bold text-lg">{{ 'BOOK.SUMMARY' | translate }}</h2>
+          @if (start(); as c) {
+          <div class="flex justify-between"><span class="text-muted-foreground">{{ 'BOOK.DATE' | translate }}</span><span>{{ day() }}</span></div>
+          <div class="flex justify-between"><span class="text-muted-foreground">{{ 'BOOK.TIME' | translate }}</span><span>{{ time(c.startAt) }} – {{ time(c.endAt) }}</span></div>
+          } @else {
+          <p class="text-xs text-muted-foreground">{{ 'BOOK.PICK_TIME' | translate }}</p>
+          }
+          <div class="flex justify-between"><span class="text-muted-foreground">{{ 'BOOK.PARTICIPANTS' | translate }}</span><span>{{ participants() }}</span></div>
+          @if (hourly()) { <div class="flex justify-between"><span class="text-muted-foreground">{{ 'BOOK.HOURS' | translate }}</span><span>{{ hours() }}</span></div> }
+          <div class="flex justify-between text-base font-extrabold border-t border-border pt-3"><span>{{ 'CHECKOUT.TOTAL' | translate }}</span><span class="text-primary">{{ total() | mad }}</span></div>
+          @if (stage() === 'choose') {
+          @if (error()) { <p class="text-xs text-red-600" role="alert">{{ error() | translate }}</p> }
+          <button type="button" (click)="book()" [disabled]="!start() || booking()"
+            class="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold disabled:opacity-50">
+            {{ (booking() ? 'BOOK.BOOKING' : 'BOOK.BOOK_AND_PAY') | translate }}
+          </button>
+          <p class="text-[11px] text-muted-foreground">{{ 'BOOK.HOLD_NOTE' | translate }}</p>
+          }
+        </div>
+        @if (created(); as c) {
+        @if (c.payment.clientSecret) {
+        <app-payment-panel [clientSecret]="c.payment.clientSecret" [provider]="provider()" [amount]="c.reservation.amount"
+          [returnPath]="'/account/bookings/' + c.reservation.id + '?paid=1'" (paid)="onPaid($event)" />
+        }
+        <a [routerLink]="['/account/bookings', c.reservation.id]" class="text-xs underline text-center">{{ 'BOOKINGS.SEE_BOOKING' | translate }}</a>
+        }
+      </aside>
+    </div>
+    }
+  </main>
+</div>

@@ -1,0 +1,259 @@
+<div data-page="multi-role-authentication" class="signup-page-wrapper">
+
+  <!-- Decorative blob shapes -->
+  <div class="blob blob-top-left"></div>
+  <div class="blob blob-bottom-right"></div>
+
+  <!-- Centered card -->
+  <div class="signup-card">
+
+    <!-- Left: Form panel -->
+    <div class="form-panel">
+
+      <!-- Logo -->
+      <div class="logo-area">
+        <a routerLink="/">
+          <img src="/pics/LOGOPRINCIPALE.png" [alt]="'COMMON.BRAND_ALT' | translate" class="signup-logo" />
+        </a>
+      </div>
+
+      <h1 class="signup-title">{{ 'SIGNUP.TITLE' | translate }}</h1>
+      <p class="signup-subtitle">{{ 'SIGNUP.SUBTITLE' | translate }}</p>
+
+      <!-- Error / Success messages -->
+      @if (errorMessage()) {
+        <div class="error-banner">{{ errorMessage() }}</div>
+      }
+      @if (successMessage()) {
+        <div class="success-banner">{{ successMessage() }}</div>
+      }
+
+      <!-- Role selector -->
+      <div class="role-selector">
+        @for (role of roles; track role) {
+          <button
+            type="button"
+            (click)="selectRole(role)"
+            class="role-btn"
+            [class.role-btn-active]="selectedRole() === role"
+          >
+            @if (role === 'CLIENT') {
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M3 21a9 9 0 0 1 18 0"/></svg>
+            } @else {
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17.2l-6.2 4.1 2.4-7.4L2 9.4h7.6z"/></svg>
+            }
+            {{ role === 'CLIENT' ? ('SIGNUP.ROLE_CLIENT' | translate) : ('SIGNUP.ROLE_ARTISAN' | translate) }}
+          </button>
+        }
+      </div>
+
+      <!-- Registration form -->
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="signup-form">
+
+        <!-- Row 1: First name + Last name -->
+        <div class="form-row-two">
+          <div class="input-group">
+            <input
+              type="text"
+              formControlName="firstName"
+              [placeholder]="'SIGNUP.FIRST_NAME' | translate"
+              class="signup-input"
+            />
+            <span class="input-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M3 21a9 9 0 0 1 18 0"/></svg>
+            </span>
+          </div>
+          <div class="input-group">
+            <input
+              type="text"
+              formControlName="lastName"
+              [placeholder]="'SIGNUP.LAST_NAME' | translate"
+              class="signup-input"
+            />
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="input-group">
+          <input
+            type="email"
+            formControlName="email"
+            [placeholder]="'SIGNUP.EMAIL' | translate"
+            class="signup-input"
+            autocomplete="email"
+          />
+          <span class="input-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </span>
+        </div>
+
+        <!-- Password -->
+        <div class="input-group">
+          <input
+            type="password"
+            formControlName="password"
+            [placeholder]="'SIGNUP.PASSWORD' | translate"
+            class="signup-input"
+            autocomplete="new-password"
+          />
+          <span class="input-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+        </div>
+
+        <!-- Row 2: Phone + Nationality -->
+        <div class="form-row-two">
+          <div class="input-group">
+            <input
+              type="tel"
+              formControlName="phone"
+              [placeholder]="'SIGNUP.PHONE' | translate"
+              class="signup-input"
+            />
+            <span class="input-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.13 1 .38 1.98.74 2.91a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.13 6.13l1.21-1.21a2 2 0 0 1 2.11-.45c.93.36 1.91.61 2.91.74a2 2 0 0 1 1.72 2.03z"/></svg>
+            </span>
+          </div>
+          <div class="input-group">
+            <input
+              type="text"
+              formControlName="nationality"
+              [placeholder]="'SIGNUP.NATIONALITY' | translate"
+              class="signup-input"
+            />
+          </div>
+        </div>
+
+        <!-- Language preference -->
+        <div class="lang-section">
+          <p class="field-label">{{ 'SIGNUP.PREFERRED_LANGUAGE' | translate }}</p>
+          <div class="lang-pills">
+            @for (lang of languages; track lang.code) {
+              <button
+                type="button"
+                (click)="selectLanguage(lang.code)"
+                class="lang-pill"
+                [class.lang-pill-active]="selectedLanguage() === lang.code"
+              >{{ lang.name }}</button>
+            }
+          </div>
+        </div>
+
+
+        <!-- ARTISAN-specific fields -->
+        @if (selectedRole() === 'ARTISAN') {
+          <div class="role-section">
+
+            <!-- Category -->
+            <div class="input-group">
+              <select formControlName="craftCategory" class="signup-select">
+                <option value="" disabled>{{ 'SIGNUP.CRAFT_CATEGORY' | translate }}</option>
+                @for (cat of craftCategories; track cat) {
+                  <option [value]="cat">{{ cat }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="input-group" style="margin-top: 12px;">
+              <input type="text" formControlName="city" [placeholder]="'SIGNUP.CITY' | translate" class="signup-input" />
+            </div>
+
+            <!-- Eligible for export + Independent -->
+            <div class="form-row-two" style="margin-top: 12px;">
+              <div>
+                <p class="field-label">{{ 'SIGNUP.EXPORT_ELIGIBLE' | translate }}</p>
+                <div class="toggle-group">
+                  <button type="button"
+                    (click)="form.patchValue({ exportEligible: true })"
+                    class="toggle-btn"
+                    [class.toggle-btn-active]="form.get('exportEligible')!.value === true">{{ 'SIGNUP.YES' | translate }}</button>
+                  <button type="button"
+                    (click)="form.patchValue({ exportEligible: false })"
+                    class="toggle-btn"
+                    [class.toggle-btn-active]="form.get('exportEligible')!.value === false">{{ 'SIGNUP.NO' | translate }}</button>
+                </div>
+              </div>
+              <div>
+                <p class="field-label">{{ 'SIGNUP.STATUS' | translate }}</p>
+                <div class="toggle-group">
+                  <button type="button"
+                    (click)="form.patchValue({ independant: true })"
+                    class="toggle-btn"
+                    [class.toggle-btn-active]="form.get('independant')!.value === true">{{ 'SIGNUP.INDEPENDENT' | translate }}</button>
+                  <button type="button"
+                    (click)="form.patchValue({ independant: false })"
+                    class="toggle-btn"
+                    [class.toggle-btn-active]="form.get('independant')!.value === false">{{ 'SIGNUP.COOPERATIVE' | translate }}</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cooperative name -->
+            @if (!isIndependant) {
+              <div class="input-group" style="margin-top: 12px;">
+                <input
+                  type="text"
+                  formControlName="cooperativeName"
+                  [placeholder]="'SIGNUP.COOPERATIVE_NAME' | translate"
+                  class="signup-input"
+                  [class.input-found]="cooperativeCheckStatus() === 'found'"
+
+                />
+                <span class="input-icon">
+                  @if (cooperativeCheckStatus() === 'checking') {
+                    <span class="status-checking">⏳</span>
+                  }
+                  @if (cooperativeCheckStatus() === 'found') {
+                    <span class="status-found">✓</span>
+                  }
+                  @if (cooperativeCheckStatus() === 'new') {
+                    <span class="status-checking">＋</span>
+                  }
+                </span>
+              </div>
+              @if (cooperativeCheckStatus() === 'found') {
+                <p class="hint-found">{{ 'SIGNUP.COOPERATIVE_FOUND' | translate }} <strong>{{ cooperativeFoundName() }}</strong></p>
+              }
+              @if (cooperativeCheckStatus() === 'new') {
+                <p class="hint-found">{{ 'SIGNUP.COOPERATIVE_NEW' | translate }}</p>
+              }
+            }
+
+          </div>
+        }
+
+        <!-- Submit -->
+        <button
+          type="submit"
+          [disabled]="isLoading()"
+          class="signup-btn"
+        >
+          @if (isLoading()) {
+            {{ 'SIGNUP.CREATING' | translate }}
+          } @else {
+            {{ 'SIGNUP.SUBMIT' | translate }} &nbsp;→
+          }
+        </button>
+
+      </form>
+
+      <!-- Login link -->
+      <p class="login-prompt">
+        {{ 'SIGNUP.HAVE_ACCOUNT' | translate }}&nbsp;
+        <a routerLink="/login" class="login-link">{{ 'SIGNUP.LOGIN_LINK' | translate }}</a>
+      </p>
+
+    </div>
+
+    <!-- Right: Moroccan photo -->
+    <div class="photo-panel">
+      <img
+        src="/images/marrakech2.png"
+        alt="Morocco"
+        class="signup-photo"
+      />
+      <div class="photo-caption">{{ 'SIGNUP.PHOTO_CAPTION' | translate }}</div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,409 @@
+<div class="dashboard-root">
+  @if (isLoading()) {
+    <div class="dashboard-loading">{{ 'CLIENT.LOADING' | translate }}</div>
+  }
+  @if (errorMessage()) {
+    <div class="dashboard-error" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <!-- Sidebar backdrop (mobile) -->
+  @if (sidebarOpen) {
+    <div class="sidebar-backdrop active" (click)="toggleSidebar()"></div>
+  }
+
+  <div class="dashboard-body">
+    <!-- Mobile conversations toggle -->
+    @if (!sidebarOpen) {
+      <button class="sidebar-fab" (click)="toggleSidebar()">
+        <iconify-icon icon="lucide:message-circle"></iconify-icon>
+      </button>
+    }
+
+    <!-- Chat History Overlay (when expanded) -->
+    @if (sidebarOpen) {
+      <div class="chat-history-overlay" (click)="toggleSidebar()">
+        <div class="chat-history-panel" (click)="$event.stopPropagation()">
+          <div class="chat-history-header">
+            <h3 class="chat-history-title">{{ 'CLIENT.CONVERSATIONS' | translate }}</h3>
+            <button class="chat-history-close" (click)="toggleSidebar()">
+              <iconify-icon icon="lucide:x"></iconify-icon>
+            </button>
+          </div>
+
+          <div class="chat-history-list">
+            @for (conversation of conversations(); track conversation.id) {
+              <div class="chat-history-item" [class.active]="activeConversationId() === conversation.id">
+                <button class="chat-history-button" (click)="selectConversation(conversation.id)">
+                  <iconify-icon icon="lucide:message-circle" class="chat-history-icon"></iconify-icon>
+                  @if (renamingConvId() === conversation.id) {
+                    <input
+                      class="chat-history-rename"
+                      [value]="renameValue()"
+                      (input)="renameValue.set($any($event.target).value)"
+                      (keydown.enter)="saveRename(conversation.id)"
+                      (keydown.escape)="cancelRename()"
+                      (click)="$event.stopPropagation()"
+                      (blur)="saveRename(conversation.id)"
+                      autofocus
+                    />
+                  } @else {
+                    <span class="chat-history-text">{{ getConversationTitle(conversation) }}</span>
+                  }
+                </button>
+
+                <div class="chat-history-menu">
+                  <button class="chat-history-menu-btn" (click)="toggleConvMenu(conversation.id, $event)">
+                    <iconify-icon icon="lucide:more-vertical"></iconify-icon>
+                  </button>
+                  @if (openMenuConvId() === conversation.id) {
+                    <div class="chat-history-dropdown">
+                      <button class="chat-history-dropdown-item" (click)="startRename(conversation)">
+                        <iconify-icon icon="lucide:pencil"></iconify-icon>
+                        {{ 'CLIENT.RENAME' | translate }}
+                      </button>
+                      <button class="chat-history-dropdown-item chat-history-dropdown-item--danger" (click)="requestDelete(conversation.id)">
+                        <iconify-icon icon="lucide:trash-2"></iconify-icon>
+                        {{ 'CLIENT.DELETE' | translate }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Main Content: Chat + Map -->
+    <main class="main-content">
+      <div class="content-grid">
+        <!-- AI Chat Card -->
+        <section class="chat-card">
+          <!-- Chat Header -->
+          <div class="chat-header">
+            <div class="chat-header-left">
+              <div class="chat-info">
+                <div class="chat-kicker">
+                  <span class="chat-status-badge">{{ 'CLIENT.AI_GUIDE' | translate }} · {{ 'CLIENT.ONLINE' | translate }}</span>
+                </div>
+                <h1 class="chat-title">{{ 'CLIENT.COCKPIT_HEADING' | translate:{ name: greetingName() } }}</h1>
+                <p class="chat-subtitle">{{ 'CLIENT.COCKPIT_INTRO' | translate }}</p>
+              </div>
+            </div>
+            <button class="chat-header-action" (click)="resetChat()" [attr.aria-label]="'Reset chat'">
+              <iconify-icon icon="lucide:refresh-cw"></iconify-icon>
+            </button>
+          </div>
+
+          <!-- Chat Messages -->
+          <div #chatContainer class="chat-messages">
+            @if (chatMessages().length === 0) {
+              <!-- Empty State -->
+              <div class="chat-empty-state">
+                <div class="chat-empty-icon">
+                  <iconify-icon icon="lucide:message-circle"></iconify-icon>
+                </div>
+                <p class="chat-empty-text">
+                  {{ 'CLIENT.GREETING' | translate:{ name: greetingName() } }}
+                </p>
+                <div class="chat-empty-suggestions">
+                  <button class="empty-suggestion-chip" (click)="sendSuggestion('CLIENT.CHIP_1')">
+                    <iconify-icon icon="lucide:map"></iconify-icon>
+                    {{ 'CLIENT.CHIP_1' | translate }}
+                  </button>
+                  <button class="empty-suggestion-chip" (click)="sendSuggestion('CLIENT.CHIP_2')">
+                    <iconify-icon icon="lucide:utensils"></iconify-icon>
+                    {{ 'CLIENT.CHIP_2' | translate }}
+                  </button>
+                  <button class="empty-suggestion-chip" (click)="sendSuggestion('CLIENT.CHIP_3')">
+                    <iconify-icon icon="lucide:mountain"></iconify-icon>
+                    {{ 'CLIENT.CHIP_3' | translate }}
+                  </button>
+                  <button class="empty-suggestion-chip" (click)="sendSuggestion('CLIENT.CHIP_4')">
+                    <iconify-icon icon="lucide:route"></iconify-icon>
+                    {{ 'CLIENT.CHIP_4' | translate }}
+                  </button>
+                </div>
+              </div>
+            }
+            @for (msg of chatMessages(); track msg.id) {
+              @if (msg.role === 'ASSISTANT') {
+                <div class="message message--ai">
+                  <div class="message-avatar">M</div>
+                  <div class="message-content">
+                    @for (line of getChatLines(msg.body); track $index) {
+                      <p class="message-text" [class.message-title]="line.isTitle">{{ line.text }}</p>
+                    }
+                    @if (msg.sources.length) {
+                      <p class="message-text text-[11px] opacity-70">{{ 'CLIENT.SOURCES' | translate }} : {{ msg.sources.join(', ') }}</p>
+                    }
+                    @if (msg.itinerary) {
+                      @if (msg.savedItineraryId) {
+                        <p class="message-text text-[11px] font-semibold text-emerald-700">✓ {{ 'CLIENT.ITINERARY_SAVED' | translate }}</p>
+                      } @else {
+                        <button type="button" (click)="saveItinerary(msg)" [disabled]="savingItinerary() === msg.id"
+                          class="mt-2 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-60">
+                          <iconify-icon icon="lucide:bookmark-plus"></iconify-icon> {{ 'CLIENT.SAVE_ITINERARY' | translate }}
+                        </button>
+                      }
+                    }
+                  </div>
+                </div>
+              } @else {
+                <div class="message message--user">
+                  <div class="message-content">
+                    <p class="message-text">{{ msg.body }}</p>
+                  </div>
+                  <img [src]="avatar()" [alt]="displayName()" class="message-avatar message-avatar--user" />
+                </div>
+              }
+            }
+            @if (isSending()) {
+              <div class="message message--ai">
+                <div class="message-avatar">M</div>
+                <div class="message-content">
+                  <p class="message-text message-text--loading">{{ 'CLIENT.TYPING' | translate }}</p>
+                </div>
+              </div>
+            }
+            @if (chatError()) {
+              <div class="message message--ai">
+                <div class="message-avatar">M</div>
+                <div class="message-content">
+                  <p class="message-text message-text--error">{{ chatError() }}</p>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Chat Input -->
+          <div class="chat-input-area">
+            <div class="chat-input-container">
+              <button class="chat-input-action" (click)="resetChat()">
+                <iconify-icon icon="lucide:refresh-cw"></iconify-icon>
+              </button>
+              <input
+                type="text"
+                [placeholder]="'CLIENT.CHAT_PLACEHOLDER' | translate"
+                class="chat-input"
+                [value]="chatInput()"
+                (input)="updateChatInput($event)"
+                (keydown)="onChatKeydown($event)" />
+              <button
+                class="chat-send-btn"
+                (click)="sendMessage()"
+                [disabled]="isSending() || !chatInput().trim()">
+                <iconify-icon icon="lucide:send"></iconify-icon>
+              </button>
+            </div>
+            <div class="chat-suggestions">
+              <span class="suggestions-label">{{ 'CLIENT.TRY_ASKING' | translate }}</span>
+              <button class="suggestion-btn" (click)="sendSuggestion('CLIENT.SUGGESTION_1')">
+                {{ 'CLIENT.SUGGESTION_1' | translate }}
+              </button>
+              <span class="suggestions-separator">•</span>
+              <button class="suggestion-btn" (click)="sendSuggestion('CLIENT.SUGGESTION_2')">
+                {{ 'CLIENT.SUGGESTION_2' | translate }}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Column: Map + Reservations -->
+        <aside class="map-column" [class.map-column--expanded]="isMapExpanded()">
+          <!-- Map Card -->
+          <div class="map-card" [class.map-card--expanded]="isMapExpanded()">
+            <!-- Map Header -->
+            <div class="map-card__header">
+              <div class="map-card__header-left">
+                <div class="map-card__icon">
+                  <iconify-icon icon="lucide:map-pin"></iconify-icon>
+                </div>
+                <div>
+                  <h3 class="map-card__title">{{ 'CLIENT.LANDMARKS' | translate }}</h3>
+                  <p class="map-card__subtitle">{{ 'CLIENT.POINTS_OF_INTEREST' | translate:{ count: filteredLandmarks().length } }}</p>
+                </div>
+              </div>
+              <div class="map-card__header-right">
+                <span class="live-badge">{{ 'CLIENT.LIVE' | translate }}</span>
+                <button class="map-icon-btn" (click)="toggleMapExpand()" [attr.title]="isMapExpanded() ? ('CLIENT.CLOSE_FULLSCREEN' | translate) : ('CLIENT.EXPAND_MAP' | translate)">
+                  <iconify-icon [icon]="isMapExpanded() ? 'lucide:minimize-2' : 'lucide:maximize-2'"></iconify-icon>
+                </button>
+              </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="map-card__filters">
+              <div class="filter-group">
+                <span class="filter-label">{{ 'CLIENT.FILTER_CATEGORY' | translate }}</span>
+                <div class="filter-pills">
+                  <button class="filter-pill"
+                    [class.filter-pill--active]="selectedCategorie() === null"
+                    (click)="filterByCategorie(null)">{{ 'CLIENT.FILTER_ALL' | translate }}</button>
+                  @for (cat of landmarkCategories(); track cat) {
+                  <button class="filter-pill"
+                    [class.filter-pill--active]="selectedCategorie() === cat"
+                    (click)="filterByCategorie(cat)">{{ categoryLabel(cat) }}</button>
+                  }
+                </div>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">{{ 'CLIENT.FILTER_ZONE' | translate }}</span>
+                <div class="filter-pills">
+                  <button class="filter-pill"
+                    [class.filter-pill--active]="selectedZone() === null"
+                    (click)="filterByZone(null)">{{ 'CLIENT.FILTER_ALL' | translate }}</button>
+                  @for (zone of landmarkZones(); track zone) {
+                  <button class="filter-pill"
+                    [class.filter-pill--active]="selectedZone() === zone"
+                    (click)="filterByZone(zone)">{{ zone }}</button>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Map + List Body -->
+            <div class="map-card__body" [class.map-card__body--expanded]="isMapExpanded()">
+              <!-- Map Area -->
+              <div class="map-area" [class.map-area--expanded]="isMapExpanded()">
+                <div #mapContainer class="map-container"
+                  [class.map-container--normal]="!isMapExpanded()"
+                  [class.map-container--expanded]="isMapExpanded()"></div>
+                <button class="map-locate-btn" (click)="centerOnUserLocation()" [title]="'CLIENT.MY_LOCATION' | translate">
+                  <iconify-icon icon="lucide:crosshair"></iconify-icon>
+                </button>
+              </div>
+
+              <!-- Expanded landmarks panel -->
+              @if (isMapExpanded()) {
+              <div class="map-list-panel">
+                <div class="map-list-panel__header">
+                  <span class="map-list-panel__title">{{ 'CLIENT.LANDMARKS' | translate }}</span>
+                  <div class="map-list-panel__search">
+                    <iconify-icon icon="lucide:search" class="text-sm"></iconify-icon>
+                    <input type="text" [placeholder]="'CLIENT.SEARCH_LANDMARKS' | translate" [attr.aria-label]="'CLIENT.SEARCH_LANDMARKS' | translate"
+                      [value]="landmarkSearch()" (input)="landmarkSearch.set($any($event.target).value)" />
+                  </div>
+                </div>
+                <div class="map-list-panel__list">
+                  @for (l of filteredLandmarks(); track l.id) {
+                  <button class="landmark-card" (click)="flyToLandmark(l)">
+                    <div class="landmark-card__icon">
+                      <iconify-icon icon="lucide:landmark"></iconify-icon>
+                    </div>
+                    <div class="landmark-card__info">
+                      <div class="landmark-card__top">
+                        <span class="landmark-card__name">{{ l.name }}</span>
+                        <span class="landmark-card__tag">{{ categoryLabel(l.category) }}</span>
+                      </div>
+                      <span class="landmark-card__zone">{{ l.zone }}</span>
+                      <div class="landmark-card__bottom">
+                        <span class="landmark-card__price">{{ priceLabel(l.priceCategory) }}</span>
+                        @if (l.unesco) {
+                        <span class="landmark-card__badge">{{ 'CLIENT.UNESCO' | translate }}</span>
+                        }
+                      </div>
+                    </div>
+                  </button>
+                  }
+                  @if (filteredLandmarks().length === 0) {
+                  <div class="map-card__empty">{{ 'CLIENT.NO_LANDMARKS' | translate }}</div>
+                  }
+                </div>
+              </div>
+              }
+            </div>
+
+            <!-- Normal mode landmarks list -->
+            @if (!isMapExpanded()) {
+            <div class="map-card__list">
+              @for (l of filteredLandmarks(); track l.id) {
+              <button class="landmark-row" (click)="flyToLandmark(l)">
+                <div class="landmark-row__icon">📍</div>
+                <div class="landmark-row__info">
+                  <div class="landmark-row__top">
+                    <span class="landmark-row__name">{{ l.name }}</span>
+                    <span class="landmark-row__tag">{{ categoryLabel(l.category) }}</span>
+                  </div>
+                  <span class="landmark-row__zone">{{ l.zone }}</span>
+                  <div class="landmark-row__bottom">
+                    <span class="landmark-row__price">{{ priceLabel(l.priceCategory) }}</span>
+                    @if (l.unesco) {
+                    <span class="landmark-row__badge">{{ 'CLIENT.UNESCO' | translate }}</span>
+                    }
+                  </div>
+                </div>
+              </button>
+              }
+              @if (filteredLandmarks().length === 0) {
+              <div class="map-card__empty">{{ 'CLIENT.NO_LANDMARKS' | translate }}</div>
+              }
+            </div>
+            }
+          </div>
+
+          <!-- Reservations Summary -->
+          @if (!isMapExpanded()) {
+          <div class="reservation-card">
+            <div class="reservation-card__header">
+              <span class="reservation-card__icon">
+                <iconify-icon icon="lucide:calendar-check"></iconify-icon>
+              </span>
+              <span class="reservation-card__header-text">{{ 'CLIENT.RESERVATIONS' | translate }}</span>
+              <a routerLink="/account/bookings" class="ms-auto text-xs font-semibold underline">{{ 'CLIENT.SEE_ALL' | translate }}</a>
+            </div>
+            <div class="reservation-card__stats">
+              <div class="reservation-stat">
+                <span class="reservation-stat__value">{{ counts().total }}</span>
+                <span class="reservation-stat__label">{{ 'CLIENT.TOTAL' | translate }}</span>
+              </div>
+              <div class="reservation-stat">
+                <span class="reservation-stat__value reservation-stat__value--pending">{{ counts().pending }}</span>
+                <span class="reservation-stat__label">{{ 'CLIENT.PENDING' | translate }}</span>
+              </div>
+              <div class="reservation-stat">
+                <span class="reservation-stat__value reservation-stat__value--completed">{{ counts().completed }}</span>
+                <span class="reservation-stat__label">{{ 'CLIENT.COMPLETED' | translate }}</span>
+              </div>
+            </div>
+          </div>
+          @if (itineraries().length) {
+          <div class="reservation-card">
+            <div class="reservation-card__header">
+              <span class="reservation-card__icon"><iconify-icon icon="lucide:map"></iconify-icon></span>
+              <span class="reservation-card__header-text">{{ 'CLIENT.MY_ITINERARIES' | translate }}</span>
+            </div>
+            <ul class="flex flex-col gap-2 text-sm">
+              @for (it of itineraries(); track it.id) {
+              <li class="flex items-center justify-between gap-2">
+                <span class="font-semibold truncate">{{ it.title }}</span>
+                <span class="text-xs text-muted-foreground whitespace-nowrap">{{ 'CLIENT.DAYS' | translate: { count: it.dayCount } }}</span>
+              </li>
+              }
+            </ul>
+          </div>
+          }
+          }
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  @if (confirmDeleteConvId() !== null) {
+    <div class="confirm-overlay" (click)="cancelDelete()">
+      <div class="confirm-dialog" (click)="$event.stopPropagation()">
+        <p class="confirm-title">{{ 'CLIENT.DELETE_CONV_TITLE' | translate }}</p>
+        <p class="confirm-message">
+          {{ 'CLIENT.DELETE_CONV_MESSAGE' | translate }}
+        </p>
+        <div class="confirm-actions">
+          <button class="confirm-btn confirm-btn--cancel" (click)="cancelDelete()">{{ 'CLIENT.CANCEL' | translate }}</button>
+          <button class="confirm-btn confirm-btn--delete" (click)="confirmDelete()">{{ 'CLIENT.DELETE_CONFIRM' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

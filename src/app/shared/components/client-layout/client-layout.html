@@ -1,0 +1,15 @@
+@if (isClient()) {
+  <div class="cl-root">
+    <app-client-header />
+    <div class="cl-body">
+      <router-outlet />
+    </div>
+  </div>
+} @else {
+  <div class="cl-root cl-root--public">
+    <app-site-header />
+    <div class="cl-body cl-body--public">
+      <router-outlet />
+    </div>
+  </div>
+}

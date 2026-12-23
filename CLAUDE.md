@@ -1,0 +1,82 @@
+# marocsphere-landing: working notes
+
+Angular 22 SSR · Tailwind 4 · ngx-translate (fr, en, ar; fallback fr) · Node 24. The public site,
+the blog, sign-in and sign-up, and the client area of MarocSphere. It talks only to
+[marocsphere-api](https://github.com/kalynux/marocsphere-api), whose `api-doc/` describes every
+endpoint this app calls.
+
+It was ported from the legacy `MarocSphereIntellegent` frontend at Step 4.1 of the restructure.
+The plan, decisions (D-n, this app's are D-69) and progress log live in the API repo:
+`docs/restructure/RESTRUCTURE-PLAN.md`. Ambiguity stops the work: an unclear business rule goes
+to the plan's Open questions, not into a guess.
+
+## Commands
+
+```sh
+npm ci
+npm start                    # ng serve on :4200, against the API on :8080 (environment.ts)
+npm test                     # unit tests (Vitest)
+npm run typecheck
+npm run check:i18n           # the three languages agree, and every key the code names exists
+npx ng build                 # production build (environment.prod.ts), prerenders / and the blog
+npm run serve:ssr            # runs the built server on :4000
+npm run seo                  # regenerates public/sitemap.xml, llms.txt, llms-full.txt from the blog
+```
+
+The local API: in marocsphere-api, `docker compose -f docker-compose.dev.yml up -d`, then
+`run --rm api migrate up` and `run --rm api seed` (needs `SEED_PASSWORD` in its `.env`).
+
+## Layout
+
+```
+src/app/
+├── core/
+│   ├── api/        Api (envelope → data, pages → { items, meta }), ApiError (error envelope),
+│   │               API_ORIGIN (internal origin on the server), credentials interceptor
+│   ├── auth/       Session (GET /api/account/me), guards, ClientGate (sign-in prompts for visitors)
+│   ├── i18n/       LanguageService (fr/en/ar, rtl), BundledTranslateLoader (the server reads the files)
+│   ├── models/     the API's shapes: account, catalog, commerce, engagement, itinerary
+│   ├── payments/   PaymentsService: Stripe Payment Element or the fake provider
+│   ├── seo/        SeoService (title, meta, canonical, JSON-LD), injectNotFound (404 on the server)
+│   └── services/   one per API area: catalog, cart, orders, bookings, client, favorites,
+│                   reviews, messaging, notifications, assistant
+├── features/       pages: home, blog, auth, marketplace, product, experience, artisan, guide,
+│                   cart, checkout, booking, client/ (home, bookings, orders, favourites, chat,
+│                   notifications, support, profile), not-found
+└── shared/         components (site and client headers, payment panel, address form, …), pipes
+                    (mad, msDateTime), utils (labels, badges, chat thread, polling, status colours)
+```
+
+## Rules
+
+- **Money is integer centimes of MAD.** Show it with the `mad` pipe, never divide by hand.
+- **Rendering** (D-69, `app.routes.server.ts`): the landing page and the blog are prerendered;
+  the marketplace, products, artisans, guides and experiences render on the server per request;
+  everything else (forms, cart, checkout, the client area) renders in the browser only. A page
+  that renders on the server must not touch `window`, `document` or `localStorage` outside
+  `isPlatformBrowser` or `afterNextRender`, and answers 404 through `injectNotFound()` when its
+  item is missing.
+- **The session is an httpOnly cookie** (`ms_session`) the page cannot read. The truth is
+  `GET /api/account/me`; every request goes `withCredentials`.
+- **Errors**: read `ApiError.from(err).code` and map it to a translation key; never show the
+  API's English message to a visitor.
+- **Translations**: every visible string is a key in `public/assets/i18n/{fr,en,ar}.json`.
+  Keys built at run time (`'ORDER_STATUS.' + status`) are listed in `scripts/check-i18n.mjs`
+  (DYNAMIC), so the check sees them: add a new status there too. CI and the Dockerfile run
+  the check.
+- **Notifications** are translated here from their `kind` and `data` (`NOTIF_KIND.*`); the API's
+  stored French text is the fallback for an unknown kind.
+- **Real data only.** No stand-in reviews, figures or profiles: an empty section is hidden.
+- **No secret in this repo, which is public.** `src/environments/*.ts` ship to every browser:
+  the API URL, the site URL, the dashboard URLs and the Stripe *publishable* key, nothing else.
+  No `.env` file. No local paths or machine names in committed files.
+- **Third parties**: no new hot-linked images or CDNs. Avatars are a local SVG (no name leaves
+  the site); Swiper, Leaflet and Iconify are npm packages; images live in `public/images`.
+  Fonts are npm `@fontsource` packages imported in `styles.css` (Inter, JetBrains Mono, Tajawal).
+
+## Deploy
+
+`Dockerfile` (multi-stage, non-root, `HEALTHCHECK /healthz`), `deploy/docker-compose.prod.yml`
+(Traefik, `www.marocsphere.com` canonical, the bare domain redirects) and `deploy/README.md`.
+`release.yml` pushes `ghcr.io/<owner>/marocsphere-landing` (`test` from main, `production` and
+`latest` from production, `sha-xxxxxxx` always).

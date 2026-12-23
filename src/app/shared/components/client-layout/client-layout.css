@@ -1,0 +1,146 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CLIENT DESIGN TOKENS : Home Client (dashClient) is the reference
+   Applied on .cl-root so every routed client page inherits them,
+   including the Tailwind theme variables used across pages.
+   ═══════════════════════════════════════════════════════════════ */
+
+.cl-root {
+  /* ── MarocSphere client palette ── */
+  --ms-terra:         #B93A25;
+  --ms-terra-soft:    #F7E3DE;
+  --ms-bg:            #F7F3ED;
+  --ms-card:          #FFFCF8;
+  --ms-card-soft:     #F3EDE5;
+  --ms-warm:          #F2ECE4;
+  --ms-border:        #E4D8CC;
+  --ms-border-light:  #EDE5DB;
+  --ms-text:          #2B2521;
+  --ms-text-secondary:#756B64;
+  --ms-text-muted:    #9B918A;
+  --ms-green:         #1E6752;
+  --ms-green-soft:    #E5F0EA;
+  --ms-gold:          #C99635;
+  --ms-gold-soft:     #FBF1DC;
+  --ms-radius:        14px;
+  --ms-radius-lg:     18px;
+  --ms-radius-sm:     10px;
+  --ms-shadow-sm:     0 1px 3px rgba(43, 37, 33, 0.06);
+  --ms-shadow:        0 2px 8px rgba(43, 37, 33, 0.08);
+  --ms-shadow-lg:     0 4px 16px rgba(43, 37, 33, 0.1);
+
+  /* ── Shell metrics (keep in sync with client-header cockpit) ── */
+  --cockpit-sidebar-w: 192px;
+
+  /* Vertical offset of the mobile top bar (52px) : 0 on desktop */
+  --cl-offset: 0px;
+
+  /* ── Remap Tailwind theme tokens to the client palette ── */
+  --background: #F7F3ED;
+  --foreground: #2B2521;
+  --card: #FFFCF8;
+  --card-foreground: #2B2521;
+  --primary: #B93A25;
+  --primary-foreground: #FFFCF8;
+  --secondary: #1E6752;
+  --secondary-foreground: #FFFCF8;
+  --tertiary: #C99635;
+  --muted: #F3EDE5;
+  --muted-foreground: #756B64;
+  --accent: #C99635;
+  --accent-foreground: #2B2521;
+  --border: #E4D8CC;
+  --input: #E0D5C8;
+  --ring: #B93A25;
+
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ms-bg);
+  color: var(--ms-text);
+}
+
+/* ≥1100px: navigation cockpit lives in the left column */
+@media (min-width: 1100px) {
+  .cl-root {
+    display: grid;
+    grid-template-columns: var(--cockpit-sidebar-w) minmax(0, 1fr);
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  app-client-header {
+    display: block;
+    min-width: 0;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .cl-body {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--ms-bg);
+    scrollbar-width: thin;
+    scrollbar-color: var(--ms-border) transparent;
+  }
+}
+
+@media (max-width: 1099px) {
+  .cl-root {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  app-client-header {
+    position: sticky;
+    top: 0;
+    z-index: 80;
+  }
+
+  .cl-body {
+    flex: 1;
+    width: 100%;
+    height: calc(100dvh - 52px);
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--ms-bg);
+    scrollbar-width: thin;
+    scrollbar-color: var(--ms-border) transparent;
+  }
+
+  .cl-root {
+    --cl-offset: 52px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PUBLIC SHELL: visitors (and other roles) browsing the marketplace.
+   A plain page that scrolls as a whole, under the site header.
+   ═══════════════════════════════════════════════════════════════ */
+.cl-root.cl-root--public {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  --cl-offset: 64px;
+}
+
+.cl-root--public .cl-body.cl-body--public {
+  flex: 1;
+  height: auto;
+  overflow: visible;
+}

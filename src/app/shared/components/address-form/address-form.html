@@ -1,0 +1,35 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-muted/40 border border-border" novalidate>
+  <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.ADDRESS_NAME' | translate }}
+    <input formControlName="fullName" autocomplete="name" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" [class.border-red-400]="invalid('fullName')" />
+  </label>
+  <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.PHONE' | translate }}
+    <input formControlName="phone" type="tel" autocomplete="tel" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" [class.border-red-400]="invalid('phone')" />
+  </label>
+  <label class="sm:col-span-2 flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.ADDRESS_LINE1' | translate }}
+    <input formControlName="line1" autocomplete="address-line1" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" [class.border-red-400]="invalid('line1')" />
+  </label>
+  <label class="sm:col-span-2 flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.ADDRESS_LINE2' | translate }}
+    <input formControlName="line2" autocomplete="address-line2" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" />
+  </label>
+  <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.CITY' | translate }}
+    <input formControlName="city" autocomplete="address-level2" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" [class.border-red-400]="invalid('city')" />
+  </label>
+  <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.POSTAL_CODE' | translate }}
+    <input formControlName="postalCode" autocomplete="postal-code" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" />
+  </label>
+  <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.COUNTRY' | translate }}
+    <select formControlName="countryCode" autocomplete="country" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal">
+      @for (c of countryCodes; track c) { <option [value]="c">{{ countryName(c) }}</option> }
+    </select>
+  </label>
+  <label class="flex items-center gap-2 text-xs font-semibold self-end py-2.5">
+    <input type="checkbox" formControlName="isDefault" /> {{ 'CLIENT_PROFILE.DEFAULT_ADDRESS' | translate }}
+  </label>
+  @if (error()) {
+  <p class="sm:col-span-2 text-xs text-red-700" role="alert">{{ error() | translate }}</p>
+  }
+  <div class="sm:col-span-2 flex justify-end gap-2">
+    <button type="button" (click)="cancelled.emit()" class="px-5 py-2.5 rounded-xl border border-border text-sm font-semibold">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="submit" [disabled]="saving()" class="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-60">{{ 'COMMON.SAVE' | translate }}</button>
+  </div>
+</form>

@@ -1,0 +1,39 @@
+<header class="sh">
+  <a class="sh__brand" routerLink="/">
+    <img src="/pics/LOGONOIR.png" [alt]="'COMMON.BRAND_ALT' | translate" class="sh__logo" />
+  </a>
+
+  <nav class="sh__nav" [class.sh__nav--open]="menuOpen()" [attr.aria-label]="'CLIENT_HEADER.MENU' | translate">
+    <a routerLink="/marketplace" routerLinkActive="sh__link--active" class="sh__link" (click)="menuOpen.set(false)">
+      {{ 'CLIENT_HEADER.MARKETPLACE' | translate }}
+    </a>
+    <a routerLink="/" fragment="blog" class="sh__link" (click)="menuOpen.set(false)">
+      {{ 'SITE_HEADER.BLOG' | translate }}
+    </a>
+  </nav>
+
+  <div class="sh__actions">
+    <app-language-switcher />
+    <a routerLink="/cart" class="sh__cart" [attr.aria-label]="'CART.TITLE' | translate">
+      <iconify-icon icon="lucide:shopping-bag"></iconify-icon>
+      @if (cartCount() > 0) {
+        <span class="sh__badge">{{ cartCount() }}</span>
+      }
+    </a>
+    @if (dashboard(); as url) {
+      <a [href]="url" class="sh__btn sh__btn--primary">{{ 'SITE_HEADER.MY_DASHBOARD' | translate }}</a>
+    } @else if (signedOut()) {
+      <a routerLink="/login" class="sh__btn">{{ 'SITE_HEADER.LOG_IN' | translate }}</a>
+      <a routerLink="/sign-up" class="sh__btn sh__btn--primary">{{ 'SITE_HEADER.SIGN_UP' | translate }}</a>
+    }
+    <button
+      type="button"
+      class="sh__burger"
+      [attr.aria-expanded]="menuOpen()"
+      [attr.aria-label]="'CLIENT_HEADER.MENU' | translate"
+      (click)="menuOpen.update((o) => !o)"
+    >
+      <iconify-icon [icon]="menuOpen() ? 'lucide:x' : 'lucide:menu'"></iconify-icon>
+    </button>
+  </div>
+</header>

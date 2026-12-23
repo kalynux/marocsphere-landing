@@ -1,0 +1,36 @@
+# MarocSphere
+
+> MarocSphere est la plateforme marocaine dédiée aux guides certifiés, artisans, expériences authentiques, hébergements (hôtels & riads) et circuits personnalisés. Elle connecte les voyageurs aux acteurs locaux du Maroc.
+>
+> Pages principales (contenu public et indexable).
+
+Langue principale : fr
+
+## Pages principales
+
+- [Accueil : MarocSphere](https://www.marocsphere.com/) : présentation de la plateforme, expériences phares, artisanat, guides, témoignages et blog.
+- [Marketplace](https://www.marocsphere.com/marketplace) : expériences, guides locaux et créations d'artisans, à réserver ou à commander.
+
+## Guide de voyage (articles publics)
+
+- [Le Guide Ultime du Voyage au Maroc](https://www.marocsphere.com/blogs/guide-ultime-voyage-maroc)
+- [Les Meilleurs Sites Touristiques à Découvrir au Maroc](https://www.marocsphere.com/blogs/meilleurs-sites-touristiques-maroc)
+- [Comment Choisir la Meilleure Agence de Voyage au Maroc](https://www.marocsphere.com/blogs/choisir-agence-voyage-maroc)
+- [Circuits Personnalisés : L'Art du Voyage sur Mesure](https://www.marocsphere.com/blogs/circuits-personnalises-maroc)
+- [Voyager au Maroc avec un Budget Serré](https://www.marocsphere.com/blogs/voyage-maroc-budget)
+- [Voyage au Maroc en Famille](https://www.marocsphere.com/blogs/voyage-maroc-famille)
+- [Voyage de Noces au Maroc](https://www.marocsphere.com/blogs/voyage-noces-maroc)
+- [Road Trip au Maroc : Itinéraires et Conseils](https://www.marocsphere.com/blogs/road-trip-maroc)
+- [Location de Voiture au Maroc : Guide Pratique](https://www.marocsphere.com/blogs/location-voiture-maroc)
+- [Voyager en Train au Maroc (ONCF)](https://www.marocsphere.com/blogs/train-maroc)
+- [Meilleurs Hôtels et Riads au Maroc](https://www.marocsphere.com/blogs/meilleurs-hotels-riads-maroc)
+- [Hébergement Insolite au Maroc](https://www.marocsphere.com/blogs/hebergement-insolite-maroc)
+- [Gastronomie Marocaine : Plats et Restaurants](https://www.marocsphere.com/blogs/gastronomie-marocaine)
+- [Médina de Marrakech : Shopping et Souks](https://www.marocsphere.com/blogs/medina-marrakech-shopping)
+- [Randonnées et Trekking dans l'Atlas Marocain](https://www.marocsphere.com/blogs/randonnee-trekking-atlas)
+- [Séjour au Sahara : Merzouga et Erg Chebbi](https://www.marocsphere.com/blogs/sejour-sahara-merzouga)
+- [Villes Impériales du Maroc](https://www.marocsphere.com/blogs/villes-imperiales-maroc)
+- [Traditions et Culture Marocaine](https://www.marocsphere.com/blogs/traditions-culture-maroc)
+- [Sécurité au Maroc : Conseils aux Voyageurs](https://www.marocsphere.com/blogs/securite-maroc)
+- [Voyager en Solo au Maroc : Conseils pour les Indépendants](https://www.marocsphere.com/blogs/voyage-solo-maroc)
+- [The Hidden Soul of Marrakech](https://www.marocsphere.com/blogs/hiddensoulofmarrakech)

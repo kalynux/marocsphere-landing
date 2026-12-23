@@ -1,0 +1,164 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <main class="max-w-7xl mx-auto w-full p-5 lg:p-8 space-y-6">
+    <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-primary">{{ 'FAVOURITES.YOUR_COLLECTION' | translate }}</span>
+        <h1 class="text-3xl font-heading font-bold text-foreground">{{ 'FAVOURITES.TITLE' | translate }}</h1>
+        <p class="text-sm text-muted-foreground mt-1">{{ 'FAVOURITES.DESCRIPTION' | translate }}</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <label class="relative">
+          <span class="sr-only">{{ 'FAVOURITES.SEARCH_PLACEHOLDER' | translate }}</span>
+          <iconify-icon icon="lucide:search" class="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground"></iconify-icon>
+          <input type="search" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)"
+            [placeholder]="'FAVOURITES.SEARCH_PLACEHOLDER' | translate"
+            class="w-full sm:w-64 ps-9 pe-3 py-2.5 rounded-xl bg-card border border-border text-sm" />
+        </label>
+        <label class="flex items-center gap-2 text-xs text-muted-foreground">
+          {{ 'FAVOURITES.SORT' | translate }}
+          <select (change)="onSortChange($any($event.target).value)" class="px-3 py-2.5 rounded-xl bg-card border border-border text-sm text-foreground">
+            <option value="date">{{ 'FAVOURITES.SORT_DATE' | translate }}</option>
+            <option value="price-asc">{{ 'FAVOURITES.SORT_PRICE_LOW' | translate }}</option>
+            <option value="price-desc">{{ 'FAVOURITES.SORT_PRICE_HIGH' | translate }}</option>
+            <option value="rating">{{ 'FAVOURITES.SORT_RATED' | translate }}</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <nav class="flex gap-2 overflow-x-auto no-scrollbar border-b border-border" role="tablist">
+      @for (tab of tabs; track tab.type) {
+      <button type="button" role="tab" [attr.aria-selected]="activeTab() === tab.type" (click)="setActiveTab(tab.type)"
+        class="px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors"
+        [class.border-primary]="activeTab() === tab.type" [class.text-primary]="activeTab() === tab.type"
+        [class.border-transparent]="activeTab() !== tab.type" [class.text-muted-foreground]="activeTab() !== tab.type">
+        {{ tab.key | translate }}
+        @if (activeTab() === tab.type && meta()) {
+        <span class="ms-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px]">{{ meta()!.total }}</span>
+        }
+      </button>
+      }
+    </nav>
+
+    @if (error()) {
+    <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ error() | translate }}</div>
+    }
+
+    @if (isLoading() && items().length === 0) {
+    <p class="text-center text-muted-foreground py-12" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+    } @else if (visible().length === 0) {
+    <favourites-empty-state [title]="'FAVOURITES.EMPTY_TITLE' | translate" [message]="'FAVOURITES.EMPTY_TEXT' | translate" />
+    } @else {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (f of visible(); track f.id) {
+      <article class="bg-card border border-border rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col relative group">
+        <button type="button" (click)="remove(f)"
+          class="absolute top-3 end-3 z-10 w-9 h-9 rounded-full bg-card/90 backdrop-blur flex items-center justify-center text-red-500 shadow hover:scale-110 transition-all"
+          [attr.aria-label]="'FAVOURITES.REMOVE' | translate" [title]="'FAVOURITES.REMOVE' | translate">
+          <iconify-icon icon="lucide:heart"></iconify-icon>
+        </button>
+
+        @if (!f.available) {
+        <div class="p-6 flex-1 flex flex-col justify-center items-center gap-2 text-center text-muted-foreground min-h-48">
+          <iconify-icon icon="lucide:eye-off" class="text-2xl"></iconify-icon>
+          <p class="text-sm">{{ 'FAVOURITES.UNAVAILABLE' | translate }}</p>
+        </div>
+        } @else if (exp(f); as e) {
+        <a [routerLink]="['/experiences', e.id]" class="aspect-[4/3] bg-muted overflow-hidden block">
+          <img [src]="imageOr(e.coverUrl)" [alt]="e.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
+        </a>
+        <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <p class="text-[10px] font-bold uppercase text-primary">{{ 'CATEGORY.' + e.category | translate }}@if (e.city) { · {{ e.city }} }</p>
+            <h2 class="font-heading font-bold text-base text-foreground">{{ e.title }}</h2>
+            <p class="text-xs text-muted-foreground flex items-center gap-1"><iconify-icon icon="lucide:star" class="text-amber-500"></iconify-icon> {{ e.ratingAverage | number: '1.1-1' }} ({{ e.ratingCount }})</p>
+          </div>
+          <div class="flex items-center justify-between text-xs border-t border-border/60 pt-3">
+            <span class="font-bold text-sm">{{ e.pricePerPerson | mad }} <span class="font-normal text-muted-foreground">{{ 'FAVOURITES.PER_PERSON' | translate }}</span></span>
+            <span class="text-muted-foreground">{{ formatDuration(e.durationMinutes) }}</span>
+          </div>
+          <div class="flex gap-2">
+            <a [routerLink]="['/book/experience', e.id]" class="flex-1 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold text-center">{{ 'FAVOURITES.BOOK_NOW' | translate }}</a>
+            <a [routerLink]="['/experiences', e.id]" class="flex-1 py-2 rounded-xl bg-muted text-foreground text-xs font-semibold text-center">{{ 'FAVOURITES.VIEW_DETAILS' | translate }}</a>
+          </div>
+        </div>
+        } @else if (prod(f); as p) {
+        <a [routerLink]="['/products', p.id]" class="aspect-[4/3] bg-muted overflow-hidden block">
+          <img [src]="imageOr(p.coverUrl)" [alt]="p.name" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
+        </a>
+        <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <p class="text-[10px] font-bold uppercase text-secondary">{{ 'CATEGORY.' + p.category | translate }}</p>
+            <h2 class="font-heading font-bold text-base text-foreground">{{ p.name }}</h2>
+            <p class="text-xs text-muted-foreground">{{ p.artisan.firstName }} {{ p.artisan.lastName }}</p>
+          </div>
+          <div class="flex items-center justify-between border-t border-border/60 pt-3">
+            @if (p.sale) {
+            <div>
+              <p class="text-sm font-bold">{{ p.sale.price | mad }}</p>
+              <span class="text-[10px] font-bold" [class.text-emerald-600]="p.sale.inStock" [class.text-amber-600]="!p.sale.inStock">
+                {{ p.sale.inStock ? ('MARKETPLACE.IN_STOCK' | translate: { count: p.sale.stock }) : ('MARKETPLACE.OUT_OF_STOCK' | translate) }}
+              </span>
+            </div>
+            } @else if (p.workshop) {
+            <p class="text-xs font-bold text-secondary">{{ 'MARKETPLACE.WORKSHOP' | translate }} · {{ p.workshop.pricePerPerson | mad }}</p>
+            }
+            <a [routerLink]="['/products', p.id]" class="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold">{{ 'FAVOURITES.VIEW_DETAILS' | translate }}</a>
+          </div>
+        </div>
+        } @else if (guide(f); as g) {
+        <div class="p-5 flex-1 flex flex-col gap-3">
+          <div class="flex items-center gap-3 pe-10">
+            <img [src]="avatarUrl(g.firstName + ' ' + g.lastName)" alt="" class="w-14 h-14 rounded-full" />
+            <div>
+              <h2 class="font-heading font-bold text-base text-foreground">{{ g.firstName }} {{ g.lastName }}</h2>
+              <p class="text-xs text-muted-foreground flex items-center gap-1"><iconify-icon icon="lucide:star" class="text-amber-500"></iconify-icon> {{ g.ratingAverage | number: '1.1-1' }} ({{ g.ratingCount }})@if (g.city) { · {{ g.city }} }</p>
+            </div>
+          </div>
+          @if (g.bio) { <p class="text-xs text-muted-foreground line-clamp-3">{{ g.bio }}</p> }
+          <div class="flex flex-wrap gap-1.5 text-[10px]">
+            @for (l of g.languages; track l) { <span class="px-2 py-0.5 rounded-lg bg-muted">{{ l }}</span> }
+          </div>
+          <div class="flex gap-2 mt-auto">
+            <a [routerLink]="['/guides', g.id]" class="flex-1 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold text-center">{{ 'FAVOURITES.VIEW_DETAILS' | translate }}</a>
+            <button type="button" (click)="chatWith('GUIDE', g.id)" class="px-3 py-2 rounded-xl bg-secondary text-secondary-foreground text-xs font-semibold" [attr.aria-label]="'MARKETPLACE.CHAT_WITH_GUIDE' | translate">
+              <iconify-icon icon="lucide:message-circle"></iconify-icon>
+            </button>
+          </div>
+        </div>
+        } @else if (artisan(f); as a) {
+        <div class="p-5 flex-1 flex flex-col gap-3">
+          <div class="flex items-center gap-3 pe-10">
+            <img [src]="avatarUrl(a.firstName + ' ' + a.lastName)" alt="" class="w-14 h-14 rounded-2xl" />
+            <div>
+              <h2 class="font-heading font-bold text-base text-foreground">{{ a.firstName }} {{ a.lastName }}</h2>
+              <p class="text-xs text-primary font-semibold">{{ craftLabelKey(a.craftCategory) | translate }}</p>
+              <p class="text-xs text-muted-foreground">@if (a.city) { {{ a.city }} · }<iconify-icon icon="lucide:star" class="text-amber-500"></iconify-icon> {{ a.ratingAverage | number: '1.1-1' }}</p>
+            </div>
+          </div>
+          @if (a.bio) { <p class="text-xs text-muted-foreground line-clamp-3">{{ a.bio }}</p> }
+          <div class="flex gap-2 mt-auto">
+            <a [routerLink]="['/artisans', a.id]" class="flex-1 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold text-center">{{ 'FAVOURITES.VIEW_DETAILS' | translate }}</a>
+            <button type="button" (click)="chatWith('ARTISAN', a.id)" class="px-3 py-2 rounded-xl bg-secondary text-secondary-foreground text-xs font-semibold" [attr.aria-label]="'ARTISAN_PROFILE.CHAT' | translate">
+              <iconify-icon icon="lucide:message-circle"></iconify-icon>
+            </button>
+          </div>
+        </div>
+        }
+      </article>
+      }
+    </div>
+    @if (meta(); as m) {
+    @if (m.page < m.pages) {
+    <div class="flex justify-center"><button type="button" (click)="loadMore()" class="px-6 py-3 rounded-xl bg-card border border-border text-sm font-semibold">{{ 'COMMON.LOAD_MORE' | translate }}</button></div>
+    }
+    }
+    }
+
+    @if (toast()) {
+    <div class="fixed bottom-6 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-foreground text-background text-xs font-bold shadow-lg" role="status">
+      {{ toast() | translate }}
+    </div>
+    }
+  </main>
+</div>

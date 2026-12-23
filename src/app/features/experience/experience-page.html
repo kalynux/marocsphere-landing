@@ -1,0 +1,148 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <div class="max-w-6xl mx-auto px-4 lg:px-8 py-8 flex flex-col gap-6">
+    <a routerLink="/marketplace" class="text-xs text-muted-foreground hover:text-primary flex items-center gap-1 w-fit">
+      <iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon> {{ 'MARKETPLACE.MARKETPLACE' | translate }}
+    </a>
+
+    @if (experience.isLoading()) {
+    <p class="p-6 text-center text-muted-foreground" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+    } @else if (missing()) {
+    <p class="p-6 text-center text-muted-foreground">{{ 'MARKETPLACE.NOT_FOUND' | translate }}</p>
+    } @else if (experience.error()) {
+    <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between" role="alert">
+      {{ 'MARKETPLACE.ERROR_LOAD' | translate }}
+      <button type="button" (click)="experience.reload()" class="underline font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+    } @else if (experience.hasValue()) { @let exp = experience.value();
+    @if (actionError()) {
+    <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ actionError() | translate }}</div>
+    }
+    <header class="flex flex-col gap-2">
+      <span class="text-xs font-bold uppercase tracking-wider text-primary">{{ 'CATEGORY.' + exp.category | translate }}</span>
+      <div class="flex items-start justify-between gap-4">
+        <h1 class="text-3xl lg:text-4xl font-heading font-bold text-foreground">{{ exp.title }}</h1>
+        <button type="button" (click)="toggleFavorite()"
+          class="shrink-0 w-11 h-11 rounded-full bg-card border border-border flex items-center justify-center shadow-sm hover:scale-110 transition-all"
+          [class.text-red-500]="isFavorite()" [class.text-primary]="!isFavorite()" [attr.aria-pressed]="isFavorite()"
+          [attr.aria-label]="'MARKETPLACE.ADD_TO_FAVOURITES' | translate">
+          <iconify-icon icon="lucide:heart" class="text-lg"></iconify-icon>
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+        @if (exp.city) {
+        <span class="flex items-center gap-1"><iconify-icon icon="lucide:map-pin" class="text-primary"></iconify-icon> {{ exp.city }}</span>
+        }
+        <span class="flex items-center gap-1"><iconify-icon icon="lucide:star" class="text-amber-500"></iconify-icon>
+          {{ exp.ratingAverage | number: '1.1-1' }} ({{ exp.ratingCount }} {{ 'MARKETPLACE.REVIEWS' | translate }})</span>
+        <span class="flex items-center gap-1"><iconify-icon icon="lucide:clock" class="text-secondary"></iconify-icon> {{ formatDuration(exp.durationMinutes) }}</span>
+        <span class="flex items-center gap-1"><iconify-icon icon="lucide:users"></iconify-icon> {{ 'MARKETPLACE.MAX_PARTICIPANTS' | translate: { count: exp.maxParticipants } }}</span>
+        @if (exp.bookingsCount) {
+        <span>{{ 'MARKETPLACE.BOOKINGS_COUNT' | translate: { count: exp.bookingsCount } }}</span>
+        }
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-2 flex flex-col gap-6">
+        <div class="grid grid-cols-3 gap-3 rounded-2xl overflow-hidden">
+          <div class="col-span-3 h-72 bg-muted">
+            <img [src]="images()[0]" class="w-full h-full object-cover" [alt]="exp.title" decoding="async" />
+          </div>
+          @for (url of images().slice(1, 4); track url) {
+          <div class="h-24 bg-muted"><img [src]="url" class="w-full h-full object-cover" alt="" loading="lazy" decoding="async" /></div>
+          }
+        </div>
+
+        @if (exp.description) {
+        <section>
+          <h2 class="font-heading font-bold text-lg text-foreground mb-2">{{ 'MARKETPLACE.ABOUT' | translate }}</h2>
+          <p class="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{{ exp.description }}</p>
+        </section>
+        }
+
+        @if (programSteps().length) {
+        <section>
+          <h2 class="font-heading font-bold text-lg text-foreground mb-3">{{ 'MARKETPLACE.ITINERARY' | translate }}</h2>
+          <ol class="flex flex-col gap-3 border-s-2 border-primary/30 ps-4 ms-2">
+            @for (step of programSteps(); track $index) {
+            <li class="relative">
+              <span class="absolute -start-[22px] top-1 w-2.5 h-2.5 rounded-full bg-primary"></span>
+              <p class="text-sm text-foreground">{{ step }}</p>
+            </li>
+            }
+          </ol>
+        </section>
+        }
+
+        @if (exp.included.length || exp.notIncluded.length) {
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-muted/50 p-4 rounded-2xl border border-border">
+          @if (exp.included.length) {
+          <div>
+            <p class="text-xs font-bold text-secondary flex items-center gap-1 mb-2"><iconify-icon icon="lucide:check" class="text-sm"></iconify-icon> {{ 'MARKETPLACE.INCLUDED' | translate }}</p>
+            <ul class="text-xs text-muted-foreground flex flex-col gap-1.5">
+              @for (item of exp.included; track $index) { <li>• {{ item }}</li> }
+            </ul>
+          </div>
+          }
+          @if (exp.notIncluded.length) {
+          <div>
+            <p class="text-xs font-bold text-destructive flex items-center gap-1 mb-2"><iconify-icon icon="lucide:x" class="text-sm"></iconify-icon> {{ 'MARKETPLACE.NOT_INCLUDED' | translate }}</p>
+            <ul class="text-xs text-muted-foreground flex flex-col gap-1.5">
+              @for (item of exp.notIncluded; track $index) { <li>• {{ item }}</li> }
+            </ul>
+          </div>
+          }
+        </section>
+        }
+      </div>
+
+      <aside class="flex flex-col gap-6">
+        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4 lg:sticky lg:top-24">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-muted-foreground">{{ 'MARKETPLACE.FROM' | translate }}</span>
+            <p class="text-xl font-bold text-primary">{{ exp.pricePerPerson | mad }}
+              <span class="text-xs font-normal text-muted-foreground">{{ 'MARKETPLACE.PER_PERSON' | translate }}</span></p>
+          </div>
+          @if (exp.meetingPoint) {
+          <div class="text-xs">
+            <p class="font-bold text-foreground">{{ 'MARKETPLACE.MEETING_POINT' | translate }}</p>
+            <p class="text-muted-foreground">{{ exp.meetingPoint }}</p>
+          </div>
+          }
+          @if (exp.languages.length) {
+          <div class="text-xs">
+            <p class="font-bold text-foreground">{{ 'MARKETPLACE.LANGUAGES' | translate }}</p>
+            <p class="text-muted-foreground">{{ exp.languages.join(', ') }}</p>
+          </div>
+          }
+          @if (exp.minNoticeHours) {
+          <p class="text-[11px] text-muted-foreground">{{ 'MARKETPLACE.MIN_NOTICE' | translate: { hours: exp.minNoticeHours } }}</p>
+          }
+          <button type="button" (click)="book()"
+            class="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-md hover:bg-primary/95 transition-all">
+            {{ 'MARKETPLACE.BOOK_EXPERIENCE' | translate }}
+          </button>
+          <p class="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
+            <iconify-icon icon="lucide:shield" class="text-secondary"></iconify-icon> {{ 'MARKETPLACE.SECURE_PAYMENT' | translate }}
+          </p>
+        </div>
+
+        <div class="bg-card border border-border rounded-3xl p-4 flex items-center gap-3">
+          <a [routerLink]="['/guides', exp.guide.id]" class="flex items-center gap-3 flex-1 min-w-0 hover:text-primary">
+            <img [src]="avatarUrl(fullName(exp.guide.firstName, exp.guide.lastName))" alt="" class="w-12 h-12 rounded-full" />
+            <div class="min-w-0">
+              <p class="text-[10px] text-muted-foreground">{{ 'MARKETPLACE.GUIDED_BY' | translate }}</p>
+              <p class="text-sm font-bold truncate">{{ fullName(exp.guide.firstName, exp.guide.lastName) }}</p>
+            </div>
+          </a>
+          <button type="button" (click)="chat(exp.guide.id)"
+            class="p-2.5 rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/95 transition-all"
+            [attr.aria-label]="'MARKETPLACE.CHAT_WITH_GUIDE' | translate" [title]="'MARKETPLACE.CHAT_WITH_GUIDE' | translate">
+            <iconify-icon icon="lucide:message-circle"></iconify-icon>
+          </button>
+        </div>
+      </aside>
+    </div>
+    }
+  </div>
+</div>

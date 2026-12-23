@@ -1,0 +1,128 @@
+    @import "tailwindcss";
+    @theme inline {
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-tertiary: var(--tertiary);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-accent: var(--accent);
+        --color-destructive: var(--destructive);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-ring: var(--ring);
+        --radius-sm: calc(var(--radius) - 4px);
+        --radius-md: calc(var(--radius) - 2px);
+        --radius-lg: var(--radius);
+        --font-family-sans: var(--font-sans);
+        --font-family-heading: var(--font-heading);
+        --font-family-mono: var(--font-mono);
+    }
+    :root { --background: #FAF9F4;
+        --foreground: #030303;
+        --primary: #B63739;
+        --primary-foreground: #FAF9F4;
+        --secondary: #006233;
+        --secondary-foreground: #FAF9F4;
+        --tertiary: #B63739;
+        --muted: #F2EFE6;
+        --muted-foreground: #5A5C5E;
+        --accent: #C19344;
+        --accent-foreground: #030303;
+        --card: #FFFFFF;
+        --card-foreground: #030303;
+        --destructive: #EF4444;
+        --border: #E3DFD5;
+        --input: #E3DFD5;
+        --ring: #006233;
+        --radius: 0.75rem;
+        --font-sans: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
+        --font-heading: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
+        --font-mono: JetBrains Mono, monospace;
+        --shadow-offset-x: 0;
+        --shadow-offset-y: 10;
+        --shadow-blur: 30;
+        --shadow-spread: -8;
+        --shadow-color: rgba(15, 23, 42, 0.12); 
+    }
+    .brand-gradient { background-image: linear-gradient(135deg, var(--primary), var(--accent)); }
+    .shadow-theme {
+        box-shadow:
+          calc(var(--shadow-offset-x, 0) * 1px) calc(var(--shadow-offset-y, 10) * 1px)
+          calc(var(--shadow-blur, 30) * 1px) calc(var(--shadow-spread, -8) * 1px)
+          var(--shadow-color, rgba(15, 23, 42, 0.12));
+    }
+
+    @keyframes tabPanelEnter {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tab-content-container {
+      position: relative;
+    }
+
+    .tab-panel {
+      animation: tabPanelEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .logo {
+      height: 50px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    /* ── Header Icon Button ─── */
+    .gc-header__icon-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--muted); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted-foreground); font-size: 1.1rem;
+      cursor: pointer; transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); position: relative;
+    }
+    .gc-header__icon-btn:hover { background: var(--accent); border-color: var(--primary); color: var(--primary); }
+
+    /* ── Avatar Dropdown ─── */
+    .gc-header__avatar-wrap { position: relative; }
+    .gc-header__avatar {
+      position: relative; width: 38px; height: 38px; border-radius: 10px;
+      background: var(--primary); color: var(--primary-foreground);
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em;
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .gc-header__avatar:hover { opacity: 0.85; transform: translateY(-2px); }
+
+    .gc-header__dropdown {
+      display: none; position: absolute; top: calc(100% + 10px); inset-inline-end: 0;
+      width: 220px; background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 0.4rem; z-index: 200;
+      box-shadow: 0 12px 40px rgba(3,3,3,0.12);
+    }
+    .gc-header__avatar-wrap:hover .gc-header__dropdown { display: flex; flex-direction: column; }
+    .gc-dropdown__info { padding: 0.75rem 0.875rem 0.5rem; }
+    .gc-dropdown__name { font-weight: 700; font-size: 0.875rem; color: var(--foreground); display: block; }
+    .gc-dropdown__role { font-size: 0.7rem; color: var(--muted-foreground); margin-top: 2px; display: block; }
+    .gc-dropdown__sep { border: none; border-top: 1px solid var(--border); margin: 0.35rem 0; }
+    .gc-dropdown__item {
+      display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.875rem;
+      border-radius: 10px; background: none; border: none;
+      color: var(--foreground); font-family: inherit; font-size: 0.85rem; font-weight: 500;
+      cursor: pointer; text-align: start; width: 100%; transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      text-decoration: none;
+    }
+    .gc-dropdown__item:hover { background: var(--muted); }
+    .gc-dropdown__item--danger { color: var(--destructive); }
+    .gc-dropdown__item--danger:hover { background: rgba(239,68,68,0.08); }

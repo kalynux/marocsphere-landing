@@ -1,0 +1,193 @@
+<aside class="gc-cockpit" [class.gc-cockpit--mobile-open]="mobileOpen()">
+  <div class="gc-cockpit__brand-row">
+    <a class="gc-cockpit__brand" routerLink="/" (click)="closeMobileMenu()">
+      <img
+        src="/pics/LOGONOIR.png"
+        [alt]="'COMMON.BRAND_ALT' | translate"
+        class="gc-cockpit__logo"
+      />
+    </a>
+    <button
+      type="button"
+      class="gc-cockpit__mobile-trigger"
+      [attr.aria-label]="'CLIENT_HEADER.MENU' | translate"
+      [attr.aria-expanded]="mobileOpen()"
+      (click)="toggleMobileMenu($event)"
+    >
+      <iconify-icon [icon]="mobileOpen() ? 'lucide:x' : 'lucide:menu'"></iconify-icon>
+    </button>
+  </div>
+
+  <div class="gc-cockpit__content" #mobileWrap>
+    <nav class="gc-cockpit__nav" [attr.aria-label]="'CLIENT_HEADER.MENU' | translate">
+      <a
+        routerLink="/account"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'dashboard'"
+        [attr.aria-current]="cockpitActive() === 'dashboard' ? 'page' : null"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:sparkles"></iconify-icon>
+        <span>{{ 'CLIENT.AI_GUIDE' | translate }}</span>
+      </a>
+      @if (showChatTools()) {
+        <button
+          type="button"
+          class="gc-cockpit__nav-item"
+          (click)="
+            dashboardBridge.requestHistoryToggle(); closeMobileMenu()
+          "
+        >
+          <iconify-icon icon="lucide:messages-square"></iconify-icon>
+          <span>{{ 'CLIENT.CONVERSATIONS' | translate }}</span>
+        </button>
+      }
+      <a
+        routerLink="/marketplace"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'marketplace'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:compass"></iconify-icon>
+        <span>{{ 'CLIENT_HEADER.MARKETPLACE' | translate }}</span>
+      </a>
+      <a
+        routerLink="/account/favourites"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'favourites'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:heart"></iconify-icon>
+        <span>{{ 'CLIENT_HEADER.MY_FAVOURITES' | translate }}</span>
+      </a>
+      <a
+        routerLink="/cart"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'cart'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:shopping-bag"></iconify-icon>
+        <span>{{ 'CART.TITLE' | translate }}</span>
+        @if (cartCount() > 0) {
+          <span class="gc-cockpit__count">{{ cartCount() }}</span>
+        }
+      </a>
+      <a
+        routerLink="/account/orders"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'orders'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:package"></iconify-icon>
+        <span>{{ 'ORDERS.TITLE' | translate }}</span>
+      </a>
+      <a
+        routerLink="/account/bookings"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'bookings'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:calendar-check"></iconify-icon>
+        <span>{{ 'BOOKINGS.TITLE' | translate }}</span>
+      </a>
+      <a
+        routerLink="/account/messages"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'chat'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:message-circle"></iconify-icon>
+        <span>{{ 'CLIENT_HEADER.CHAT' | translate }}</span>
+      </a>
+      <a
+        routerLink="/account/notifications"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'notifications'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:bell"></iconify-icon>
+        <span>{{ 'CLIENT_HEADER.NOTIFICATIONS' | translate }}</span>
+        @if (unreadCount() > 0) {
+          <span class="gc-cockpit__count">{{ unreadCount() }}</span>
+        }
+      </a>
+      <a
+        routerLink="/account/support"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'support'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:headphones"></iconify-icon>
+        <span>{{ 'CLIENT_HEADER.SUPPORT' | translate }}</span>
+      </a>
+    </nav>
+
+    @if (showChatTools()) {
+      <button
+        type="button"
+        class="gc-cockpit__new-chat"
+        (click)="dashboardBridge.requestNewChat(); closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:plus"></iconify-icon>
+        {{ 'CLIENT.NEW_CHAT' | translate }}
+      </button>
+    }
+
+    <div class="gc-cockpit__spacer"></div>
+
+    <div class="gc-cockpit__utility-row">
+      <app-language-switcher [openUp]="true" />
+      <a
+        routerLink="/account/notifications"
+        class="gc-cockpit__utility"
+        [attr.aria-label]="'CLIENT_HEADER.NOTIFICATIONS' | translate"
+      >
+        <iconify-icon icon="lucide:bell"></iconify-icon>
+        @if (unreadCount() > 0) {
+          <span class="gc-cockpit__utility-badge">{{ unreadCount() }}</span>
+        }
+      </a>
+    </div>
+
+    <div class="gc-cockpit__user" #userMenuWrap>
+      <button
+        type="button"
+        class="gc-cockpit__profile"
+        [attr.aria-label]="'CLIENT_HEADER.ACCOUNT_MENU' | translate"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="userMenuOpen()"
+        (click)="toggleUserMenu()"
+      >
+        <span class="gc-cockpit__avatar">{{ clientInitials() }}</span>
+        <span class="gc-cockpit__profile-copy">
+          <strong>{{ displayName() }}</strong>
+          <small>{{ 'CLIENT_HEADER.ROLE_CLIENT' | translate }}</small>
+        </span>
+        <iconify-icon icon="lucide:ellipsis" class="gc-cockpit__profile-more"></iconify-icon>
+      </button>
+
+      @if (userMenuOpen()) {
+        <div class="gc-header__user-menu gc-header__user-menu--cockpit" role="menu">
+          <a
+            class="gc-dropdown__item"
+            role="menuitem"
+            routerLink="/account/profile"
+            (click)="closeUserMenu()"
+          >
+            <iconify-icon icon="lucide:user"></iconify-icon>
+            {{ 'CLIENT_HEADER.PROFILE' | translate }}
+          </a>
+          <hr class="gc-dropdown__sep" />
+          <button
+            class="gc-dropdown__item gc-dropdown__item--danger"
+            role="menuitem"
+            (click)="logout()"
+          >
+            <iconify-icon icon="lucide:log-out"></iconify-icon>
+            {{ 'CLIENT_HEADER.LOG_OUT' | translate }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</aside>

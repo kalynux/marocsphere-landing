@@ -1,0 +1,17 @@
+# MarocSphere: robots.txt
+# https://www.marocsphere.com
+#
+# One group for every crawler, AI agents included: the public pages are open, the account area,
+# the forms and the cart are not. A crawler with no group of its own follows this one.
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+Disallow: /book/
+Disallow: /login
+Disallow: /sign-up
+
+Sitemap: https://www.marocsphere.com/sitemap.xml

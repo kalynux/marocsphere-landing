@@ -1,0 +1,497 @@
+/* Fonts served from this site (npm @fontsource), not Google: no visitor's address goes to a third
+   party, and the build needs no internet. Inter and JetBrains Mono for Latin text, Tajawal for Arabic. */
+@import '@fontsource/inter/300.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/inter/800.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/600.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource/tajawal/300.css';
+@import '@fontsource/tajawal/400.css';
+@import '@fontsource/tajawal/500.css';
+@import '@fontsource/tajawal/700.css';
+@import '@fontsource/tajawal/800.css';
+
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-tertiary: var(--tertiary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-destructive: var(--destructive);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --font-family-sans: var(--font-sans);
+  --font-family-heading: var(--font-heading);
+  --font-family-mono: var(--font-mono);
+}
+
+:root {
+  --background: #FAF9F4;
+  --foreground: #030303;
+  --primary: #B63739;
+  --primary-foreground: #FAF9F4;
+  --secondary: #006233;
+  --secondary-foreground: #FAF9F4;
+  --tertiary: #B63739;
+  --muted: #F2EFE6;
+  --muted-foreground: #5A5C5E;
+  --accent: #C19344;
+  --accent-foreground: #030303;
+  --card: #FFFFFF;
+  --card-foreground: #030303;
+  --destructive: #EF4444;
+  --border: #E3DFD5;
+  --input: #E3DFD5;
+  --ring: #006233;
+  --saumon:#F2E8D8;
+  --radius: 0.75rem;
+  --font-sans: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
+  --font-heading: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: JetBrains Mono, monospace;
+  --shadow-offset-x: 0;
+  --shadow-offset-y: 10;
+  --shadow-blur: 30;
+  --shadow-spread: -8;
+  --shadow-color: rgba(3, 3, 3, 0.10);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+
+}
+
+
+body {
+  margin: 0;
+  font-family: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
+  color: var(--foreground);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Brand utility classes */
+.brand-gradient {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+}
+
+.shadow-theme {
+  box-shadow:
+    calc(var(--shadow-offset-x, 0) * 1px) calc(var(--shadow-offset-y, 10) * 1px)
+    calc(var(--shadow-blur, 30) * 1px) calc(var(--shadow-spread, -8) * 1px)
+    var(--shadow-color, rgba(3, 3, 3, 0.10));
+}
+
+.logo {
+  height: 50px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Card premium */
+.card-premium {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 20px -2px rgba(3, 3, 3, 0.03), 0 2px 8px -1px rgba(3, 3, 3, 0.02);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-premium:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -10px rgba(3, 3, 3, 0.06), 0 8px 16px -4px rgba(3, 3, 3, 0.04);
+  border-color: rgba(182, 55, 57, 0.3);
+}
+
+/* Button styles */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+}
+
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--primary) 85%, black);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(182, 55, 57, 0.35);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--foreground);
+  border: 1.5px solid var(--border);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+}
+
+.btn-secondary:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-2px);
+}
+
+/* Input styles */
+.input-brand {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--input);
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.input-brand:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(182, 55, 57, 0.1);
+}
+
+.input-brand::placeholder {
+  color: var(--muted-foreground);
+}
+
+/* Badge styles */
+.badge-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.625rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.badge-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.625rem;
+  border-radius: 999px;
+  background: rgba(193, 147, 68, 0.12);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.badge-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.625rem;
+  border-radius: 999px;
+  background: rgba(0, 98, 51, 0.1);
+  color: var(--secondary);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+/* Section wrapper */
+.section-brand {
+  padding: 5rem 0;
+}
+
+@media (max-width: 767px) {
+  .section-brand {
+    padding: 3rem 0;
+  }
+}
+
+/* Transition utilities */
+.transition-brand {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hover underline effect */
+.hover-underline {
+  position: relative;
+}
+
+.hover-underline::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  transform: scaleX(0);
+  height: 1.5px;
+  bottom: -2px;
+  inset-inline-start: 0;
+  background-color: var(--primary);
+  transform-origin: bottom right;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hover-underline:hover::after {
+  transform: scaleX(1);
+  transform-origin: bottom left;
+}
+
+html[dir="rtl"] .hover-underline::after {
+  transform-origin: bottom left;
+}
+
+html[dir="rtl"] .hover-underline:hover::after {
+  transform-origin: bottom right;
+}
+
+/* Scroll reveal */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-on-scroll.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Grain overlay */
+.fine-grain-overlay {
+  position: fixed;
+  top: 0;
+  inset-inline-start: 0;
+  width: 100vw;
+  height: 100vh;
+  content: '';
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 9999;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* Typography classes */
+.display-brand {
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, 5vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+}
+
+.heading-brand {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 2.6vw, 2.625rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.text-brand {
+  font-family: var(--font-sans);
+  font-size: clamp(0.75rem, 1vw, 1rem);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+
+/* Heart animation */
+@keyframes heartPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.heart-pulse {
+  animation: heartPulse 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Zellige pattern */
+.zellige-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 0l5.878 18.09h19.024l-15.39 11.18 5.878 18.09-15.39-11.18-15.39 11.18 5.878-18.09-15.39-11.18h19.024z' fill='%23B63739' fill-opacity='0.035'/%3E%3C/svg%3E");
+}
+
+/* ─── Right-to-Left (Arabic) overrides ───────────────────────────── */
+html[dir="rtl"] {
+  --font-sans: Tajawal, 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
+  --font-heading: Tajawal, 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] body {
+  font-family: var(--font-sans);
+}
+
+/* Landing page: reverse the blog carousel track, edge fades, parallax, hero fade */
+/* and hover nudges so directionally-flipped icons also move toward the "next" side. */
+html[dir="rtl"] .blog-carousel__track {
+  transform: translateX(calc(var(--slide-index, 0) * (var(--blog-card-w) + 30px)));
+}
+
+html[dir="rtl"] .blog-carousel__viewport::before {
+  background: linear-gradient(to left, hsl(var(--background)), transparent);
+}
+
+html[dir="rtl"] .blog-carousel__viewport::after {
+  background: linear-gradient(to right, hsl(var(--background)), transparent);
+}
+
+html[dir="rtl"] .blog-carousel__slide:not(.blog-carousel__slide--active) .blog-card-image {
+  transform: scale(1.06) translateX(-8px);
+}
+
+/* ───────────────────────────────────────────────────────────────
+   HERO RTL : global overrides (no Angular encapsulation needed)
+   ─────────────────────────────────────────────────────────────── */
+
+/*
+ * Root cause of "half screen empty": margin-inline-start:auto on a
+ * flex child in an RTL flex row absorbs ALL free space on the
+ * start (right) side, pushing the child to the LEFT edge.
+ * The default flex-start already places .hero-copy on the right
+ * in RTL (direction:rtl flips the main axis). We only need
+ * text-align for the inline content inside.
+ */
+html[dir="rtl"] .hero-copy {
+  text-align: right;
+}
+
+/* Fade gradient: in RTL the image is on the LEFT side, so the
+   ivory→transparent gradient must go from RIGHT→LEFT (to left). */
+html[dir="rtl"] .hero-image-bleed__fade {
+  background: linear-gradient(
+    to left,
+    #FAF9F4 0%,
+    rgba(250, 249, 244, 0.88) 6%,
+    rgba(250, 249, 244, 0.45) 18%,
+    rgba(250, 249, 244, 0.10) 36%,
+    transparent 56%
+  );
+}
+
+/* Stats values: bidi-isolate numbers so + / . don't reorder */
+html[dir="rtl"] .hero-proof__value {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+
+/* Arabic needs slightly taller line-height for diacritics */
+html[dir="rtl"] .hero-description {
+  line-height: 1.85;
+}
+
+/* CTA arrow: flip horizontal so it points left in RTL */
+html[dir="rtl"] .hero-cta-primary iconify-icon {
+  transform: scaleX(-1);
+}
+html[dir="rtl"] .hero-cta-primary:hover iconify-icon {
+  transform: scaleX(-1) translateX(-4px);
+}
+
+/* Ken-burns drift mirrors for RTL composition */
+@keyframes hero-img-drift-rtl {
+  from { transform: scale(1.00) translate(0, 0);       }
+  to   { transform: scale(1.04) translate(0.8%, 0.5%); }
+}
+html[dir="rtl"] .hero-image-bleed__img {
+  animation-name: hero-img-drift-rtl;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Other RTL overrides
+   ═══════════════════════════════════════════════════════════════ */
+
+html[dir="rtl"] .service-card.service-card--active .service-card__shine {
+  animation-name: service-shine-sweep-rtl;
+}
+
+/* ===========================================================
+   GLOBAL RESPONSIVE UTILITIES
+   =========================================================== */
+
+/* Mobile: prevent horizontal overflow from fixed elements */
+@media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden;
+  }
+
+  /* Tables: horizontal scroll */
+  table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Reduce heading sizes */
+  .display-brand {
+    font-size: clamp(2rem, 6vw, 3rem);
+  }
+  .heading-brand {
+    font-size: clamp(1.25rem, 4vw, 2rem);
+  }
+}
+
+/* Tablet */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .section-brand {
+    padding: 3.5rem 0;
+  }
+}

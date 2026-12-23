@@ -1,0 +1,158 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <div class="max-w-6xl mx-auto px-4 lg:px-8 py-8 flex flex-col gap-6">
+    <a routerLink="/marketplace" [queryParams]="{ tab: 'guides' }" class="text-xs text-muted-foreground hover:text-primary flex items-center gap-1 w-fit">
+      <iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon> {{ 'GUIDE_PROFILE.BACK_TO_MARKETPLACE' | translate }}
+    </a>
+
+    @if (guideRes.isLoading()) {
+    <p class="p-6 text-center text-muted-foreground" role="status">{{ 'GUIDE_PROFILE.LOADING' | translate }}</p>
+    }
+    @if (guideRes.error()) {
+    <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between" role="alert">
+      {{ (missing() ? 'GUIDE_PROFILE.GUIDE_NOT_FOUND' : 'MARKETPLACE.ERROR_LOAD') | translate }}
+      @if (!missing()) {
+      <button type="button" (click)="guideRes.reload()" class="underline font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
+      }
+    </div>
+    }
+
+    @if (guide(); as g) {
+    @if (actionError()) {
+    <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ actionError() | translate }}</div>
+    }
+
+    <section class="bg-card border border-border rounded-3xl p-6 lg:p-8 shadow-sm flex flex-col md:flex-row gap-6 items-center md:items-start">
+      <div class="relative shrink-0">
+        <img [src]="avatarUrl(displayName())" [alt]="displayName()" class="w-32 h-32 rounded-full border-4 border-secondary/20 shadow-md" />
+        <span class="absolute bottom-1 end-1 w-8 h-8 bg-secondary text-secondary-foreground border-2 border-card rounded-full flex items-center justify-center"
+          [title]="'MARKETPLACE.VERIFIED_GUIDE' | translate">
+          <iconify-icon icon="lucide:check"></iconify-icon>
+        </span>
+      </div>
+      <div class="flex-1 text-center md:text-start space-y-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-primary">{{ 'GUIDE_PROFILE.TITLE' | translate }}</span>
+          <h1 class="text-3xl font-heading font-extrabold text-foreground">{{ displayName() }}</h1>
+        </div>
+        <div class="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-muted-foreground">
+          @if (g.city) {
+          <span class="flex items-center gap-1"><iconify-icon icon="lucide:map-pin" class="text-primary"></iconify-icon> {{ g.city }}</span>
+          }
+          <span class="flex items-center gap-1" [attr.aria-label]="'GUIDE_PROFILE.STARS_ARIA' | translate: { rating: (g.ratingAverage | number: '1.1-1'), count: g.ratingCount }">
+            <iconify-icon icon="lucide:star" class="text-amber-500"></iconify-icon>
+            <strong class="text-foreground">{{ g.ratingAverage | number: '1.1-1' }}</strong> ({{ g.ratingCount }} {{ 'GUIDE_PROFILE.REVIEWS' | translate }})
+          </span>
+          @if (g.yearsOfExperience) {
+          <span class="flex items-center gap-1"><iconify-icon icon="lucide:briefcase"></iconify-icon> {{ 'MARKETPLACE.YEARS_EXP' | translate: { years: g.yearsOfExperience } }}</span>
+          }
+        </div>
+        @if (g.languages.length) {
+        <div class="flex flex-wrap justify-center md:justify-start gap-2 text-[11px]">
+          <span class="text-muted-foreground font-semibold">{{ 'GUIDE_PROFILE.SPOKEN_LANGUAGES' | translate }}:</span>
+          @for (lang of g.languages; track lang) { <span class="px-2 py-0.5 rounded-lg bg-muted text-foreground">{{ lang }}</span> }
+        </div>
+        }
+        @if (g.specialties.length) {
+        <div class="flex flex-wrap justify-center md:justify-start gap-2 text-[11px]">
+          <span class="text-muted-foreground font-semibold">{{ 'GUIDE_PROFILE.SPECIALTIES' | translate }}:</span>
+          @for (spec of g.specialties; track spec) { <span class="px-2 py-0.5 rounded-lg bg-primary/10 text-primary">{{ spec }}</span> }
+        </div>
+        }
+      </div>
+      <div class="flex md:flex-col gap-2 shrink-0">
+        <button type="button" (click)="chat()" class="px-4 py-2.5 rounded-xl bg-secondary text-secondary-foreground text-sm font-semibold flex items-center gap-2 hover:bg-secondary/90">
+          <iconify-icon icon="lucide:message-circle"></iconify-icon> {{ 'GUIDE_PROFILE.CONTACT_GUIDE' | translate }}
+        </button>
+        <button type="button" (click)="toggleFavorite()" class="px-4 py-2.5 rounded-xl border border-border bg-card text-sm font-semibold flex items-center gap-2"
+          [class.text-red-500]="isFavorite()" [attr.aria-pressed]="isFavorite()">
+          <iconify-icon icon="lucide:heart"></iconify-icon> {{ 'MARKETPLACE.ADD_TO_FAVOURITES' | translate }}
+        </button>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 flex flex-col gap-6">
+        @if (g.bio) {
+        <section class="bg-card border border-border rounded-3xl p-6 shadow-sm">
+          <h2 class="font-heading font-bold text-lg text-foreground mb-2">{{ 'GUIDE_PROFILE.ABOUT' | translate }}</h2>
+          <p class="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{{ g.bio }}</p>
+        </section>
+        }
+
+        <section class="flex flex-col gap-4">
+          <h2 class="font-heading font-bold text-xl text-foreground">{{ 'GUIDE_PROFILE.OFFERED_EXPERIENCES' | translate }}</h2>
+          @if (experiences().length === 0 && !experiencesRes.isLoading()) {
+          <p class="text-sm text-muted-foreground">{{ 'GUIDE_PROFILE.NO_EXPERIENCES' | translate }}</p>
+          }
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            @for (exp of experiences(); track exp.id) {
+            <a [routerLink]="['/experiences', exp.id]" class="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-lg transition-all group">
+              <div class="aspect-[16/9] bg-muted overflow-hidden">
+                <img [src]="imageOr(exp.coverUrl)" [alt]="exp.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
+              </div>
+              <div class="p-4 space-y-1">
+                <span class="text-[10px] font-bold uppercase text-primary">{{ 'CATEGORY.' + exp.category | translate }}</span>
+                <h3 class="font-bold text-sm text-foreground group-hover:text-primary">{{ exp.title }}</h3>
+                <p class="text-xs text-muted-foreground flex items-center justify-between">
+                  <span>{{ exp.pricePerPerson | mad }} {{ 'MARKETPLACE.PER_PERSON' | translate }}</span>
+                  <span>{{ formatDuration(exp.durationMinutes) }}</span>
+                </p>
+              </div>
+            </a>
+            }
+          </div>
+        </section>
+
+        <section class="flex flex-col gap-4">
+          <h2 class="font-heading font-bold text-xl text-foreground">{{ 'GUIDE_PROFILE.CLIENT_REVIEWS' | translate }}</h2>
+          @if (reviews().length === 0) {
+          <p class="text-sm text-muted-foreground">{{ 'ARTISAN_PROFILE.REVIEWS_EMPTY' | translate }}</p>
+          }
+          @for (r of reviews(); track r.id) {
+          <article class="bg-card border border-border rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img [src]="avatarUrl(r.authorName)" alt="" class="w-9 h-9 rounded-full" />
+                <div>
+                  <p class="text-sm font-bold text-foreground">{{ r.authorName }}</p>
+                  <span class="text-[10px] text-muted-foreground">{{ formatDate(r.createdAt) }}</span>
+                </div>
+              </div>
+              <span class="flex text-amber-500" [attr.aria-label]="r.rating + '/5'">
+                @for (s of stars(r.rating); track $index) {
+                <iconify-icon icon="lucide:star" [class.opacity-30]="s === 'empty'"></iconify-icon>
+                }
+              </span>
+            </div>
+            @if (r.comment) {
+            <p class="text-sm text-muted-foreground">“{{ r.comment }}”</p>
+            }
+          </article>
+          }
+          @if (reviewsMeta(); as m) {
+          @if (m.page < m.pages) {
+          <button type="button" (click)="moreReviews()" class="self-center px-6 py-3 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted">{{ 'COMMON.LOAD_MORE' | translate }}</button>
+          }
+          }
+        </section>
+      </div>
+
+      <aside class="flex flex-col gap-4">
+        @if (g.privateTour; as tour) {
+        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-3 lg:sticky lg:top-24">
+          <h2 class="font-heading font-bold text-lg text-foreground">{{ 'GUIDE_PROFILE.PRIVATE_TOUR' | translate }}</h2>
+          <p class="text-2xl font-extrabold text-primary">{{ tour.pricePerHour | mad }} <span class="text-xs font-normal text-muted-foreground">/ h</span></p>
+          <p class="text-xs text-muted-foreground">{{ 'GUIDE_PROFILE.PRIVATE_TOUR_HOURS' | translate: { min: tour.minHours, max: tour.maxHours } }}</p>
+          @if (tour.minNoticeHours) {
+          <p class="text-[11px] text-muted-foreground">{{ 'MARKETPLACE.MIN_NOTICE' | translate: { hours: tour.minNoticeHours } }}</p>
+          }
+          <button type="button" (click)="bookPrivateTour()" class="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-md hover:bg-primary/95">
+            {{ 'MARKETPLACE.BOOK_GUIDE' | translate }}
+          </button>
+        </div>
+        }
+      </aside>
+    </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,338 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans flex flex-col">
+  @if (artisanRes.isLoading()) {
+  <div class="flex items-center justify-center min-h-[60vh]">
+    <div class="flex flex-col items-center gap-3 text-muted-foreground" role="status">
+      <iconify-icon icon="lucide:loader-2" class="text-4xl animate-spin text-primary"></iconify-icon>
+      <span class="text-sm font-medium">{{ 'ARTISAN_PROFILE.LOADING' | translate }}</span>
+    </div>
+  </div>
+  }
+
+  @if (artisanRes.error()) {
+  <div class="max-w-xl mx-auto p-6 mt-12 w-full">
+    <div class="p-6 rounded-3xl bg-red-50 border border-red-200 text-red-700 flex flex-col items-center gap-4 text-center" role="alert">
+      <iconify-icon icon="lucide:user-x" class="text-4xl"></iconify-icon>
+      <p class="font-bold text-base">{{ (missing() ? 'ARTISAN_PROFILE.ERROR_NOT_FOUND' : 'MARKETPLACE.ERROR_LOAD') | translate }}</p>
+      <div class="flex gap-2">
+        @if (!missing()) {
+        <button type="button" (click)="artisanRes.reload()" class="px-5 py-2.5 bg-card border border-red-300 rounded-xl text-xs font-bold">{{ 'COMMON.RETRY' | translate }}</button>
+        }
+        <a routerLink="/marketplace" class="px-5 py-2.5 bg-red-600 text-white rounded-xl text-xs font-bold shadow hover:bg-red-700 transition-all">
+          {{ 'ARTISAN_PROFILE.BACK_TO_MARKETPLACE' | translate }}
+        </a>
+      </div>
+    </div>
+  </div>
+  }
+
+  @if (artisan(); as a) {
+  <main class="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
+    @if (actionError()) {
+    <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ actionError() | translate }}</div>
+    }
+
+    <!-- HERO -->
+    <section class="relative bg-card border border-border rounded-3xl overflow-hidden shadow-md">
+      <div class="h-44 sm:h-64 w-full bg-gradient-to-r from-amber-900 via-primary to-amber-700 relative overflow-hidden">
+        <span class="absolute top-4 end-4 bg-black/40 backdrop-blur text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-white/20">
+          <iconify-icon icon="lucide:check-circle-2" class="text-emerald-400 text-sm"></iconify-icon>
+          {{ 'ARTISAN_PROFILE.VERIFIED_BADGE' | translate }}
+        </span>
+      </div>
+
+      <div class="px-6 pb-6 pt-0 relative flex flex-col md:flex-row items-center md:items-end gap-6 -mt-20 sm:-mt-24">
+        <div class="relative flex-shrink-0">
+          <img [src]="avatarUrl(displayName())" [alt]="displayName()"
+            class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl object-cover border-4 border-card shadow-2xl bg-card" />
+          @if (eco(); as e) {
+          @if (hasBadge(e.overallBadge)) {
+          <span class="absolute -bottom-2 end-2 p-2 rounded-2xl shadow-lg border-2 border-card flex items-center justify-center"
+            [class]="badgeClasses(e.overallBadge)" [title]="badgeLabelKey(e.overallBadge) | translate">
+            <iconify-icon [icon]="badgeIcon(e.overallBadge)" class="text-lg"></iconify-icon>
+          </span>
+          }
+          }
+        </div>
+
+        <div class="flex-1 text-center md:text-start space-y-2">
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+            <span class="px-3 py-1 rounded-xl text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 border border-primary/20">
+              {{ craftLabelKey(a.craftCategory) | translate }}
+            </span>
+            @if (a.city) {
+            <span class="px-3 py-1 rounded-xl text-xs font-semibold text-muted-foreground bg-muted flex items-center gap-1 border border-border">
+              <iconify-icon icon="lucide:map-pin" class="text-secondary"></iconify-icon> {{ a.city }}
+            </span>
+            }
+            @if (a.cooperative) {
+            <span class="px-3 py-1 rounded-xl text-xs font-semibold text-muted-foreground bg-muted flex items-center gap-1 border border-border">
+              <iconify-icon icon="lucide:users"></iconify-icon> {{ a.cooperative.name }}
+            </span>
+            }
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-heading font-extrabold text-foreground tracking-tight">{{ displayName() }}</h1>
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200 flex items-center gap-1">
+              <iconify-icon icon="lucide:shield-check" class="text-xs"></iconify-icon> {{ 'ARTISAN_PROFILE.HANDMADE_BADGE' | translate }}
+            </span>
+            @if (a.exportEligible) {
+            <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-semibold border border-sky-200 flex items-center gap-1">
+              <iconify-icon icon="lucide:globe" class="text-xs"></iconify-icon> {{ 'ARTISAN_PROFILE.SHIPS_ABROAD' | translate }}
+            </span>
+            }
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" (click)="setActiveTab('products')"
+            class="px-5 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold shadow-md hover:bg-primary/90 transition-all flex items-center gap-2">
+            <iconify-icon icon="lucide:shopping-bag"></iconify-icon>
+            {{ 'ARTISAN_PROFILE.SEE_SHOP' | translate: { count: productsMeta()?.total ?? products().length } }}
+          </button>
+          <button type="button" (click)="chat()" class="p-3 rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/90 transition-all"
+            [attr.aria-label]="'ARTISAN_PROFILE.CHAT' | translate" [title]="'ARTISAN_PROFILE.CHAT' | translate">
+            <iconify-icon icon="lucide:message-circle"></iconify-icon>
+          </button>
+          <button type="button" (click)="toggleFavorite()" class="p-3 rounded-xl border border-border bg-card transition-all"
+            [class.text-red-500]="isFavorite()" [class.text-muted-foreground]="!isFavorite()" [attr.aria-pressed]="isFavorite()"
+            [attr.aria-label]="'MARKETPLACE.ADD_TO_FAVOURITES' | translate">
+            <iconify-icon icon="lucide:heart"></iconify-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 border-t border-border divide-x divide-border rtl:divide-x-reverse text-center">
+        <div class="p-4">
+          <span class="text-xs text-muted-foreground font-medium block mb-0.5">{{ 'ARTISAN_PROFILE.METRIC_RATING' | translate }}</span>
+          <span class="font-extrabold text-foreground text-base flex items-center justify-center gap-1">
+            <iconify-icon icon="lucide:star" class="text-amber-500"></iconify-icon> {{ a.ratingAverage | number: '1.1-1' }}
+            <span class="text-xs text-muted-foreground font-normal">({{ a.ratingCount }} {{ 'ARTISAN_PROFILE.METRIC_REVIEWS' | translate }})</span>
+          </span>
+        </div>
+        <div class="p-4">
+          <span class="text-xs text-muted-foreground font-medium block mb-0.5">{{ 'ARTISAN_PROFILE.METRIC_CREATIONS' | translate }}</span>
+          <span class="font-extrabold text-primary text-base">{{ 'ARTISAN_PROFILE.OBJECTS' | translate: { count: productsMeta()?.total ?? products().length } }}</span>
+        </div>
+        @if (eco(); as e) {
+        <div class="p-4 hidden sm:block">
+          <span class="text-xs text-muted-foreground font-medium block mb-0.5">{{ 'ARTISAN_PROFILE.SUSTAINABILITY_SCORE_LABEL' | translate }}</span>
+          <span class="font-extrabold text-secondary text-base">{{ e.averageScore }}/100</span>
+        </div>
+        }
+      </div>
+    </section>
+
+    <!-- TABS -->
+    <nav class="flex gap-2 overflow-x-auto no-scrollbar border-b border-border" role="tablist">
+      @for (tab of ['story', 'products', 'sustainability', 'reviews']; track tab) {
+      <button type="button" role="tab" [attr.aria-selected]="activeTab() === tab" (click)="setActiveTab($any(tab))"
+        class="px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors"
+        [class.border-primary]="activeTab() === tab" [class.text-primary]="activeTab() === tab"
+        [class.border-transparent]="activeTab() !== tab" [class.text-muted-foreground]="activeTab() !== tab">
+        @switch (tab) {
+        @case ('story') { {{ 'ARTISAN_PROFILE.TAB_STORY' | translate }} }
+        @case ('products') { {{ 'ARTISAN_PROFILE.TAB_PRODUCTS' | translate: { count: productsMeta()?.total ?? products().length } }} }
+        @case ('sustainability') { {{ 'ARTISAN_PROFILE.TAB_SUSTAINABILITY' | translate }} }
+        @default { {{ 'ARTISAN_PROFILE.TAB_REVIEWS' | translate: { count: a.ratingCount } }} }
+        }
+      </button>
+      }
+    </nav>
+
+    @if (activeTab() === 'story') {
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 bg-card border border-border rounded-3xl p-6 shadow-sm space-y-4">
+        <h2 class="font-heading font-bold text-xl text-foreground flex items-center gap-2">
+          <iconify-icon icon="lucide:book-open" class="text-primary"></iconify-icon> {{ 'ARTISAN_PROFILE.STORY_TITLE' | translate }}
+        </h2>
+        @if (a.bio) {
+        <p class="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{{ a.bio }}</p>
+        } @else {
+        <p class="text-sm text-muted-foreground leading-relaxed">{{ 'ARTISAN_PROFILE.STORY_P2' | translate }}</p>
+        <p class="text-sm text-muted-foreground leading-relaxed">{{ 'ARTISAN_PROFILE.STORY_P3' | translate }}</p>
+        }
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div class="bg-muted/50 rounded-2xl p-4 border border-border">
+            <h3 class="font-bold text-sm text-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_HANDMADE_TITLE' | translate }}</h3>
+            <p class="text-xs text-muted-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_HANDMADE_TEXT' | translate }}</p>
+          </div>
+          <div class="bg-muted/50 rounded-2xl p-4 border border-border">
+            <h3 class="font-bold text-sm text-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_FAIR_TITLE' | translate }}</h3>
+            <p class="text-xs text-muted-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_FAIR_TEXT' | translate }}</p>
+          </div>
+          <div class="bg-muted/50 rounded-2xl p-4 border border-border">
+            <h3 class="font-bold text-sm text-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_SHIPPING_TITLE' | translate }}</h3>
+            <p class="text-xs text-muted-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_SHIPPING_TEXT' | translate }}</p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="bg-card border border-border rounded-3xl p-6 shadow-sm space-y-3 text-xs">
+        <h2 class="font-heading font-bold text-base text-foreground">{{ 'ARTISAN_PROFILE.CRAFT_TITLE' | translate }}</h2>
+        <div class="flex justify-between gap-3 border-b border-border/60 pb-2">
+          <span class="text-muted-foreground font-medium">{{ 'ARTISAN_PROFILE.CRAFT_SPECIALTY' | translate }}</span>
+          <span class="font-bold text-foreground text-end">{{ craftLabelKey(a.craftCategory) | translate }}</span>
+        </div>
+        @if (a.city) {
+        <div class="flex justify-between gap-3 border-b border-border/60 pb-2">
+          <span class="text-muted-foreground font-medium">{{ 'ARTISAN_PROFILE.CRAFT_MAIN_WORKSHOP' | translate }}</span>
+          <span class="font-bold text-foreground text-end">{{ a.city }}</span>
+        </div>
+        }
+        @if (a.cooperative) {
+        <div class="flex justify-between gap-3 border-b border-border/60 pb-2">
+          <span class="text-muted-foreground font-medium">{{ 'ARTISAN_PROFILE.CRAFT_COOPERATIVE' | translate }}</span>
+          <span class="font-bold text-foreground text-end">{{ a.cooperative.name }}@if (a.cooperative.city) { ({{ a.cooperative.city }}) }</span>
+        </div>
+        }
+        <div class="flex justify-between gap-3">
+          <span class="text-muted-foreground font-medium">{{ 'ARTISAN_PROFILE.CRAFT_SHIPPING' | translate }}</span>
+          <span class="font-bold text-foreground text-end">{{ (a.exportEligible ? 'ARTISAN_PROFILE.SHIPS_ABROAD' : 'ARTISAN_PROFILE.SHIPS_MOROCCO') | translate }}</span>
+        </div>
+      </aside>
+    </section>
+    }
+
+    @if (activeTab() === 'products') {
+    <section class="space-y-6">
+      <div>
+        <h2 class="font-heading font-extrabold text-2xl text-foreground">{{ 'ARTISAN_PROFILE.PRODUCTS_TITLE' | translate }}</h2>
+        <p class="text-xs text-muted-foreground">{{ 'ARTISAN_PROFILE.PRODUCTS_SUBTITLE' | translate }}</p>
+      </div>
+      @if (products().length === 0 && !loadingList()) {
+      <div class="bg-card border border-dashed border-border rounded-3xl p-10 text-center">
+        <h3 class="font-bold text-base text-foreground">{{ 'ARTISAN_PROFILE.PRODUCTS_EMPTY_TITLE' | translate }}</h3>
+        <p class="text-xs text-muted-foreground">{{ 'ARTISAN_PROFILE.PRODUCTS_EMPTY_TEXT' | translate }}</p>
+      </div>
+      }
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (p of products(); track p.id) {
+        <article class="bg-card border border-border rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col group">
+          <a [routerLink]="['/products', p.id]" class="relative aspect-[4/3] overflow-hidden bg-muted block">
+            <img [src]="imageOr(p.coverUrl)" [alt]="p.name" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" decoding="async" />
+            <span class="absolute bottom-3 start-3 bg-secondary text-secondary-foreground text-[10px] font-bold px-2.5 py-1 rounded-lg">{{ 'CATEGORY.' + p.category | translate }}</span>
+            @if (hasBadge(p.sustainabilityBadge)) {
+            <span class="absolute top-3 start-3 flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold" [class]="badgeClasses(p.sustainabilityBadge)">
+              <iconify-icon [icon]="badgeIcon(p.sustainabilityBadge)"></iconify-icon> {{ badgeLabelKey(p.sustainabilityBadge) | translate }}
+            </span>
+            }
+          </a>
+          <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+            <h3 class="font-bold text-base text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+              <a [routerLink]="['/products', p.id]">{{ p.name }}</a>
+            </h3>
+            <div class="flex items-end justify-between">
+              <div>
+                <span class="text-[10px] text-muted-foreground block">{{ 'ARTISAN_PROFILE.PRODUCT_PRICE' | translate }}</span>
+                @if (p.sale) {
+                <span class="text-lg font-extrabold text-primary">{{ p.sale.price | mad }}</span>
+                } @else if (p.workshop) {
+                <span class="text-sm font-bold text-secondary">{{ 'MARKETPLACE.WORKSHOP' | translate }} · {{ p.workshop.pricePerPerson | mad }}</span>
+                }
+              </div>
+              <a [routerLink]="['/products', p.id]" class="px-4 py-2 rounded-xl bg-primary/10 text-primary text-xs font-bold hover:bg-primary hover:text-primary-foreground transition-all">
+                {{ 'ARTISAN_PROFILE.PRODUCT_SEE' | translate }}
+              </a>
+            </div>
+          </div>
+        </article>
+        }
+      </div>
+      @if (productsMeta(); as m) {
+      @if (m.page < m.pages) {
+      <div class="flex justify-center">
+        <button type="button" (click)="moreProducts()" [disabled]="loadingList()" class="px-6 py-3 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted">{{ 'COMMON.LOAD_MORE' | translate }}</button>
+      </div>
+      }
+      }
+    </section>
+    }
+
+    @if (activeTab() === 'sustainability') {
+    <section class="bg-card border border-border rounded-3xl p-6 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-heading font-extrabold text-2xl text-foreground">{{ 'ARTISAN_PROFILE.SUSTAINABILITY_TITLE' | translate }}</h2>
+          <p class="text-xs text-muted-foreground">{{ 'ARTISAN_PROFILE.SUSTAINABILITY_SUBTITLE' | translate }}</p>
+        </div>
+        @if (eco(); as e) {
+        <span class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1" [class]="badgeClasses(e.overallBadge)">
+          <iconify-icon [icon]="badgeIcon(e.overallBadge)"></iconify-icon> {{ badgeLabelKey(e.overallBadge) | translate }}
+        </span>
+        }
+      </div>
+      @if (eco(); as e) {
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-foreground">{{ 'ARTISAN_PROFILE.SUSTAINABILITY_SCORE_LABEL' | translate }}</span>
+          <span class="text-base font-extrabold text-primary">{{ e.averageScore }}/100</span>
+        </div>
+        <div class="w-full bg-muted rounded-full h-2.5">
+          <div class="h-2.5 rounded-full transition-all duration-700" [class]="scoreBarColor(e.averageScore)" [style.width.%]="e.averageScore"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-muted/50 rounded-2xl p-4 border border-border">
+          <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'ARTISAN_PROFILE.SUSTAINABILITY_LOCAL_TITLE' | translate }}</span>
+          <p class="text-xl font-extrabold text-foreground">{{ e.localMaterialPercent }}%</p>
+        </div>
+        <div class="bg-muted/50 rounded-2xl p-4 border border-border">
+          <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'ARTISAN_PROFILE.SUSTAINABILITY_RECYCLED_TITLE' | translate }}</span>
+          <p class="text-xl font-extrabold text-foreground">{{ e.recycledMaterialPercent }}%</p>
+        </div>
+        <div class="bg-muted/50 rounded-2xl p-4 border border-border">
+          <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'ARTISAN_PROFILE.SUSTAINABILITY_ENERGY_TITLE' | translate }}</span>
+          <p class="text-xl font-extrabold text-foreground">{{ e.renewableEnergyPercent }}%</p>
+        </div>
+        <div class="bg-muted/50 rounded-2xl p-4 border border-border">
+          <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'ARTISAN_PROFILE.SUSTAINABILITY_ASSESSED_TITLE' | translate }}</span>
+          <p class="text-xl font-extrabold text-primary">{{ e.productsAssessed }}</p>
+        </div>
+      </div>
+      } @else {
+      <p class="text-sm text-muted-foreground">{{ 'ARTISAN_PROFILE.SUSTAINABILITY_NONE' | translate }}</p>
+      }
+    </section>
+    }
+
+    @if (activeTab() === 'reviews') {
+    <section class="space-y-4">
+      <h2 class="font-heading font-extrabold text-2xl text-foreground">{{ 'ARTISAN_PROFILE.REVIEWS_TITLE' | translate }}</h2>
+      @if (reviews().length === 0) {
+      <p class="text-sm text-muted-foreground">{{ 'ARTISAN_PROFILE.REVIEWS_EMPTY' | translate }}</p>
+      }
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        @for (r of reviews(); track r.id) {
+        <article class="bg-card border border-border rounded-3xl p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <img [src]="avatarUrl(r.authorName)" alt="" class="w-10 h-10 rounded-full" />
+              <div>
+                <p class="text-sm font-bold text-foreground">{{ r.authorName }}</p>
+                <span class="text-[10px] text-muted-foreground">{{ formatDate(r.createdAt) }}</span>
+              </div>
+            </div>
+            <span class="flex text-amber-500" [attr.aria-label]="r.rating + '/5'">
+              @for (s of stars(r.rating); track $index) {
+              <iconify-icon icon="lucide:star" [class.opacity-30]="s === 'empty'"></iconify-icon>
+              }
+            </span>
+          </div>
+          @if (r.comment) {
+          <p class="text-sm text-muted-foreground leading-relaxed">“{{ r.comment }}”</p>
+          }
+        </article>
+        }
+      </div>
+      @if (reviewsMeta(); as m) {
+      @if (m.page < m.pages) {
+      <div class="flex justify-center">
+        <button type="button" (click)="moreReviews()" class="px-6 py-3 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted">{{ 'COMMON.LOAD_MORE' | translate }}</button>
+      </div>
+      }
+      }
+    </section>
+    }
+  </main>
+  }
+</div>

@@ -1,0 +1,205 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <main class="max-w-7xl mx-auto w-full p-4 sm:p-6 lg:p-8">
+    @if (isLoading()) {
+    <p class="text-center text-muted-foreground py-16" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+    } @else if (loadError()) {
+    <div class="max-w-md mx-auto p-6 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm text-center space-y-3" role="alert">
+      <p>{{ 'CLIENT_PROFILE.ERROR_LOAD_PROFILE' | translate }}</p>
+      <button type="button" (click)="load()" class="underline font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+    } @else if (account(); as a) {
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- SUMMARY -->
+      <aside class="lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-24">
+        <div class="bg-card border border-border rounded-3xl overflow-hidden shadow-sm">
+          <div class="h-24 bg-gradient-to-r from-primary via-amber-700 to-secondary"></div>
+          <div class="px-6 pb-6 -mt-10 flex flex-col items-center text-center gap-2">
+            <div class="w-20 h-20 rounded-2xl bg-card border-4 border-card shadow-lg flex items-center justify-center text-2xl font-bold text-primary">
+              {{ initials(displayName()) }}
+            </div>
+            <h1 class="font-heading font-bold text-xl text-foreground">{{ displayName() }}</h1>
+            <p class="text-xs text-muted-foreground">{{ a.email }}</p>
+            <p class="text-[11px] text-muted-foreground">{{ 'CLIENT_PROFILE.MEMBER_SINCE' | translate }} {{ memberSince() }}</p>
+            <div class="w-full mt-2">
+              <div class="flex justify-between text-[11px] font-semibold mb-1">
+                <span>{{ 'CLIENT_PROFILE.PROFILE_COMPLETION' | translate }}</span><span>{{ profileCompletion() }}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-muted" role="progressbar" [attr.aria-valuenow]="profileCompletion()" aria-valuemin="0" aria-valuemax="100">
+                <div class="h-2 rounded-full bg-secondary transition-all" [style.width.%]="profileCompletion()"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="bg-card border border-border rounded-3xl p-3 shadow-sm flex flex-col gap-1" [attr.aria-label]="'CLIENT_PROFILE.TITLE' | translate">
+          @for (tab of [
+            { id: 'overview', icon: 'lucide:layout-dashboard', key: 'CLIENT_PROFILE.TAB_OVERVIEW' },
+            { id: 'personal-info', icon: 'lucide:user', key: 'CLIENT_PROFILE.TAB_PERSONAL' },
+            { id: 'addresses', icon: 'lucide:map-pin', key: 'CLIENT_PROFILE.TAB_ADDRESSES' },
+            { id: 'security', icon: 'lucide:lock', key: 'CLIENT_PROFILE.TAB_SECURITY' },
+            { id: 'reviews', icon: 'lucide:star', key: 'CLIENT_PROFILE.TAB_REVIEWS' }
+          ]; track tab.id) {
+          <button type="button" (click)="setTab($any(tab.id))" [attr.aria-current]="activeTab() === tab.id ? 'page' : null"
+            class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all text-start"
+            [class.bg-primary]="activeTab() === tab.id" [class.text-primary-foreground]="activeTab() === tab.id"
+            [class.hover:bg-muted]="activeTab() !== tab.id">
+            <iconify-icon [icon]="tab.icon"></iconify-icon> {{ tab.key | translate }}
+          </button>
+          }
+        </nav>
+      </aside>
+
+      <!-- CONTENT -->
+      <section class="lg:col-span-8 flex flex-col gap-6">
+        @if (toast()) {
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm flex items-center gap-2" role="status">
+          <iconify-icon icon="lucide:check-circle"></iconify-icon> {{ toast() | translate }}
+        </div>
+        }
+        @if (formError()) {
+        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ formError() | translate }}</div>
+        }
+
+        @switch (activeTab()) {
+        @case ('overview') {
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <a routerLink="/account/bookings" class="bg-card border border-border rounded-2xl p-4 hover:shadow-md transition-all">
+            <iconify-icon icon="lucide:calendar-check" class="text-primary text-xl"></iconify-icon>
+            <p class="text-2xl font-extrabold mt-2">{{ stats().upcoming }}</p>
+            <p class="text-xs text-muted-foreground">{{ 'CLIENT_PROFILE.STAT_UPCOMING' | translate }}</p>
+          </a>
+          <a routerLink="/account/bookings" class="bg-card border border-border rounded-2xl p-4 hover:shadow-md transition-all">
+            <iconify-icon icon="lucide:flag" class="text-secondary text-xl"></iconify-icon>
+            <p class="text-2xl font-extrabold mt-2">{{ stats().completed }}</p>
+            <p class="text-xs text-muted-foreground">{{ 'CLIENT_PROFILE.STAT_COMPLETED' | translate }}</p>
+          </a>
+          <a routerLink="/account/orders" class="bg-card border border-border rounded-2xl p-4 hover:shadow-md transition-all">
+            <iconify-icon icon="lucide:package" class="text-amber-600 text-xl"></iconify-icon>
+            <p class="text-2xl font-extrabold mt-2">{{ stats().orders }}</p>
+            <p class="text-xs text-muted-foreground">{{ 'CLIENT_PROFILE.STAT_ORDERS' | translate }}</p>
+          </a>
+          <a routerLink="/account" class="bg-card border border-border rounded-2xl p-4 hover:shadow-md transition-all">
+            <iconify-icon icon="lucide:map" class="text-sky-600 text-xl"></iconify-icon>
+            <p class="text-2xl font-extrabold mt-2">{{ stats().itineraries }}</p>
+            <p class="text-xs text-muted-foreground">{{ 'CLIENT_PROFILE.STAT_ITINERARIES' | translate }}</p>
+          </a>
+        </div>
+        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div><p class="text-xs text-muted-foreground">{{ 'CLIENT_PROFILE.PHONE' | translate }}</p><p class="font-semibold">{{ a.phone || '—' }}</p></div>
+          <div><p class="text-xs text-muted-foreground">{{ 'CLIENT_PROFILE.NATIONALITY' | translate }}</p><p class="font-semibold">{{ a.nationality || '—' }}</p></div>
+          <div><p class="text-xs text-muted-foreground">{{ 'CLIENT_PROFILE.PREFERRED_LANGUAGE' | translate }}</p><p class="font-semibold">{{ languageName(a.preferredLanguage) }}</p></div>
+          <div><p class="text-xs text-muted-foreground">{{ 'CLIENT_PROFILE.TAB_ADDRESSES' | translate }}</p><p class="font-semibold">{{ addresses().length }}</p></div>
+        </div>
+        }
+
+        @case ('personal-info') {
+        <form [formGroup]="personalForm" (ngSubmit)="savePersonal()" class="bg-card border border-border rounded-3xl p-6 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4" novalidate>
+          <h2 class="sm:col-span-2 font-heading font-bold text-lg">{{ 'CLIENT_PROFILE.TAB_PERSONAL' | translate }}</h2>
+          <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.FIRST_NAME' | translate }}
+            <input formControlName="firstName" autocomplete="given-name" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" [class.border-red-400]="invalid('personal', 'firstName')" />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.LAST_NAME' | translate }}
+            <input formControlName="lastName" autocomplete="family-name" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" [class.border-red-400]="invalid('personal', 'lastName')" />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.PHONE' | translate }}
+            <input formControlName="phone" type="tel" autocomplete="tel" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.NATIONALITY' | translate }}
+            <input formControlName="nationality" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.PREFERRED_LANGUAGE' | translate }}
+            <select formControlName="preferredLanguage" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal">
+              @for (l of languages; track l) { <option [value]="l">{{ languageName(l) }}</option> }
+            </select>
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.EMAIL' | translate }}
+            <input [value]="a.email" disabled class="px-3 py-2.5 rounded-xl border border-border bg-muted text-sm font-normal text-muted-foreground" />
+          </label>
+          <div class="sm:col-span-2 flex justify-end gap-2">
+            <button type="button" (click)="resetPersonal()" class="px-5 py-2.5 rounded-xl border border-border text-sm font-semibold">{{ 'COMMON.CANCEL' | translate }}</button>
+            <button type="submit" [disabled]="saving()" class="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-60">{{ 'COMMON.SAVE' | translate }}</button>
+          </div>
+        </form>
+        }
+
+        @case ('addresses') {
+        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="font-heading font-bold text-lg">{{ 'CLIENT_PROFILE.TAB_ADDRESSES' | translate }}</h2>
+            @if (editingAddressId() === null) {
+            <button type="button" (click)="editAddress(null)" class="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold flex items-center gap-1">
+              <iconify-icon icon="lucide:plus"></iconify-icon> {{ 'CLIENT_PROFILE.ADD_ADDRESS' | translate }}
+            </button>
+            }
+          </div>
+
+          @if (editingAddressId() !== null) {
+          <app-address-form [address]="editingAddress()" [makeDefault]="addresses().length === 0" (saved)="addressSaved()" (cancelled)="cancelAddress()" />
+          }
+
+          @if (addresses().length === 0 && editingAddressId() === null) {
+          <p class="text-sm text-muted-foreground">{{ 'CLIENT_PROFILE.NO_ADDRESS' | translate }}</p>
+          }
+          @for (ad of addresses(); track ad.id) {
+          <div class="p-4 rounded-2xl border border-border flex items-start justify-between gap-3">
+            <div class="text-sm">
+              <p class="font-semibold">{{ ad.fullName }}
+                @if (ad.isDefault) { <span class="ms-2 px-2 py-0.5 rounded-full bg-secondary/10 text-secondary text-[10px] font-bold">{{ 'CLIENT_PROFILE.DEFAULT_ADDRESS' | translate }}</span> }
+              </p>
+              <p class="text-muted-foreground">{{ ad.line1 }}@if (ad.line2) {, {{ ad.line2 }}}</p>
+              <p class="text-muted-foreground">{{ ad.postalCode }} {{ ad.city }}, {{ countryName(ad.countryCode) }}</p>
+              <p class="text-muted-foreground text-xs">{{ ad.phone }}</p>
+            </div>
+            <div class="flex gap-1">
+              <button type="button" (click)="editAddress(ad)" class="p-2 rounded-lg hover:bg-muted" [attr.aria-label]="'CLIENT_PROFILE.EDIT' | translate"><iconify-icon icon="lucide:pencil"></iconify-icon></button>
+              <button type="button" (click)="removeAddress(ad)" class="p-2 rounded-lg hover:bg-red-50 text-red-600" [attr.aria-label]="'CLIENT_PROFILE.DELETE' | translate"><iconify-icon icon="lucide:trash-2"></iconify-icon></button>
+            </div>
+          </div>
+          }
+        </div>
+        }
+
+        @case ('security') {
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4 max-w-lg" novalidate>
+          <h2 class="font-heading font-bold text-lg">{{ 'CLIENT_PROFILE.CHANGE_PASSWORD' | translate }}</h2>
+          <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.CURRENT_PASSWORD' | translate }}
+            <input formControlName="currentPassword" type="password" autocomplete="current-password" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" [class.border-red-400]="invalid('password', 'currentPassword')" />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.NEW_PASSWORD' | translate }}
+            <input formControlName="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" [class.border-red-400]="invalid('password', 'newPassword')" />
+            <span class="text-[11px] font-normal text-muted-foreground">{{ 'CLIENT_PROFILE.PASSWORD_RULE' | translate }}</span>
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.CONFIRM_PASSWORD' | translate }}
+            <input formControlName="confirm" type="password" autocomplete="new-password" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" [class.border-red-400]="invalid('password', 'confirm')" />
+          </label>
+          <p class="text-[11px] text-muted-foreground">{{ 'CLIENT_PROFILE.PASSWORD_SESSIONS' | translate }}</p>
+          <button type="submit" [disabled]="saving()" class="self-end px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-60">{{ 'CLIENT_PROFILE.CHANGE_PASSWORD' | translate }}</button>
+        </form>
+        }
+
+        @case ('reviews') {
+        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+          <h2 class="font-heading font-bold text-lg">{{ 'CLIENT_PROFILE.TAB_REVIEWS' | translate }}</h2>
+          @if (reviews().length === 0) {
+          <p class="text-sm text-muted-foreground">{{ 'CLIENT_PROFILE.NO_REVIEWS' | translate }}</p>
+          }
+          @for (rv of reviews(); track rv.id) {
+          <div class="p-4 rounded-2xl border border-border flex items-start justify-between gap-3">
+            <div class="text-sm space-y-1">
+              <a [routerLink]="reviewTargetLink(rv)" class="font-semibold hover:text-primary">{{ rv.target.name }}</a>
+              <p class="text-amber-500 text-xs" [attr.aria-label]="rv.rating + '/5'">{{ '★★★★★'.slice(0, rv.rating) }}<span class="text-muted">{{ '★★★★★'.slice(rv.rating) }}</span></p>
+              @if (rv.comment) { <p class="text-muted-foreground">{{ rv.comment }}</p> }
+              <p class="text-[11px] text-muted-foreground">{{ formatDate(rv.createdAt) }}</p>
+              @if (rv.hidden) { <p class="text-[11px] text-amber-700">{{ 'CLIENT_PROFILE.REVIEW_HIDDEN' | translate }}</p> }
+            </div>
+            <button type="button" (click)="removeReview(rv)" class="p-2 rounded-lg hover:bg-red-50 text-red-600" [attr.aria-label]="'CLIENT_PROFILE.DELETE' | translate"><iconify-icon icon="lucide:trash-2"></iconify-icon></button>
+          </div>
+          }
+        </div>
+        }
+        }
+      </section>
+    </div>
+    }
+  </main>
+</div>

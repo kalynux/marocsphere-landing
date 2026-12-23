@@ -1,0 +1,66 @@
+@if (show()) {
+  <div class="popup-overlay" (click)="later()">
+    <div class="popup-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="'RATING.DIALOG_ARIA' | translate">
+      @if (!submitted()) {
+        <button class="popup-close" (click)="later()" [attr.aria-label]="'RATING.CLOSE' | translate">
+          <iconify-icon icon="lucide:x"></iconify-icon>
+        </button>
+
+        <div class="popup-header">
+          <iconify-icon icon="lucide:sparkles" class="popup-icon"></iconify-icon>
+          <h2 class="popup-title">{{ 'RATING.TITLE' | translate }}</h2>
+          <p class="popup-subtitle">{{ 'RATING.SUBTITLE' | translate }}</p>
+        </div>
+
+        <div class="stars-container">
+          @for (star of [1, 2, 3, 4, 5]; track star) {
+            <button
+              type="button"
+              class="star-btn"
+              [class.star-filled]="star <= (hoveredStar() || rating())"
+              (mouseenter)="setHovered(star)"
+              (mouseleave)="clearHovered()"
+              (click)="setRating(star)"
+              [attr.aria-label]="star > 1 ? ('RATING.RATE_STARS' | translate:{ star: star }) : ('RATING.RATE_STAR' | translate:{ star: star })"
+            >
+              <iconify-icon
+                [icon]="star <= (hoveredStar() || rating()) ? 'lucide:star' : 'lucide:star'"
+                [style.color]="star <= (hoveredStar() || rating()) ? '#f59e0b' : '#d1d5db'"
+                class="star-icon"
+              ></iconify-icon>
+            </button>
+          }
+        </div>
+
+        <textarea
+          class="comment-input"
+          [(ngModel)]="comment"
+          [placeholder]="'RATING.COMMENT_PLACEHOLDER' | translate"
+          rows="3"
+          maxlength="2000"
+        ></textarea>
+
+        <div class="popup-actions">
+          <button class="btn-later" (click)="later()">{{ 'RATING.LATER' | translate }}</button>
+          <button
+            class="btn-submit"
+            (click)="submit()"
+            [disabled]="rating() === 0 || submitting()"
+          >
+            @if (submitting()) {
+              {{ 'RATING.SUBMITTING' | translate }}
+            } @else {
+              {{ 'RATING.SUBMIT' | translate }}
+            }
+          </button>
+        </div>
+      } @else {
+        <div class="success-state">
+          <iconify-icon icon="lucide:check-circle" class="success-icon"></iconify-icon>
+          <h2 class="popup-title">{{ 'RATING.THANK_YOU' | translate }}</h2>
+          <p class="popup-subtitle">{{ 'RATING.PENDING' | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
+}

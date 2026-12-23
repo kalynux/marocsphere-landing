@@ -1,0 +1,78 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <main class="max-w-5xl mx-auto w-full p-5 lg:p-8 flex flex-col gap-6">
+    <nav class="text-xs text-muted-foreground flex items-center gap-2" aria-label="breadcrumb">
+      <span>{{ 'CART.TITLE' | translate }}</span>
+      <iconify-icon icon="lucide:chevron-right" class="rtl:rotate-180"></iconify-icon>
+      <span>{{ 'CHECKOUT.STEP_DELIVERY' | translate }}</span>
+      <iconify-icon icon="lucide:chevron-right" class="rtl:rotate-180"></iconify-icon>
+      <span class="text-foreground font-semibold">{{ 'CHECKOUT.STEP_PAYMENT' | translate }}</span>
+    </nav>
+
+    @switch (stage()) {
+    @case ('loading') { <p class="text-center text-muted-foreground py-12" role="status">{{ 'COMMON.LOADING' | translate }}</p> }
+    @case ('error') {
+    <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between" role="alert">
+      {{ 'COMMON.ERROR_GENERIC' | translate }} <button type="button" (click)="load()" class="underline font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+    }
+    @case ('confirming') {
+    <div class="p-8 rounded-3xl bg-card border border-border text-center flex flex-col items-center gap-3" role="status">
+      <iconify-icon icon="lucide:loader-2" class="text-4xl animate-spin text-primary"></iconify-icon>
+      <p class="font-semibold">{{ 'PAYMENT.CONFIRMING' | translate }}</p>
+      <p class="text-xs text-muted-foreground">{{ 'PAYMENT.CONFIRMING_TEXT' | translate }}</p>
+      <a routerLink="/account/orders" class="text-xs underline">{{ 'ORDERS.MY_ORDERS' | translate }}</a>
+    </div>
+    }
+    @case ('paid') {
+    <div class="p-8 rounded-3xl bg-emerald-50 border border-emerald-200 text-center flex flex-col items-center gap-3" role="status">
+      <iconify-icon icon="lucide:check-circle-2" class="text-5xl text-emerald-600"></iconify-icon>
+      <h1 class="text-2xl font-heading font-bold text-emerald-800">{{ 'CHECKOUT.THANK_YOU' | translate }}</h1>
+      <p class="text-sm text-emerald-800">{{ 'CHECKOUT.PAID_TEXT' | translate: { count: checkout()?.orders?.length ?? 0 } }}</p>
+      <a routerLink="/account/orders" class="mt-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold">{{ 'ORDERS.MY_ORDERS' | translate }}</a>
+    </div>
+    }
+    @case ('closed') {
+    <div class="p-6 rounded-3xl bg-card border border-border text-center flex flex-col items-center gap-3">
+      <p class="font-semibold">{{ 'CHECKOUT.CLOSED' | translate }}</p>
+      <a routerLink="/cart" class="text-sm underline">{{ 'CHECKOUT.BACK_TO_CART' | translate }}</a>
+    </div>
+    }
+    }
+
+    @if (checkout(); as c) {
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+      <section class="lg:col-span-3 bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+        <h2 class="font-heading font-bold text-lg">{{ 'CHECKOUT.YOUR_ORDERS' | translate }}</h2>
+        @for (o of c.orders; track o.id) {
+        <div class="border border-border rounded-2xl p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between text-sm">
+            <a [routerLink]="['/account/orders', o.id]" class="font-semibold hover:text-primary">{{ o.reference }}</a>
+            <span class="text-xs text-muted-foreground">{{ o.artisan.firstName }} {{ o.artisan.lastName }}</span>
+          </div>
+          @for (it of o.items; track it.productId) {
+          <div class="flex items-center gap-3 text-xs">
+            <img [src]="imageOr(it.imageUrl)" alt="" class="w-10 h-10 rounded-lg object-cover bg-muted" />
+            <span class="flex-1 truncate">{{ it.name }} × {{ it.quantity }}</span>
+            <span>{{ it.lineTotal | mad }}</span>
+          </div>
+          }
+          <div class="flex justify-between text-xs text-muted-foreground border-t border-border pt-2">
+            <span>{{ 'CART.SHIPPING' | translate }}</span><span>{{ o.shippingFee | mad }}</span>
+          </div>
+        </div>
+        }
+        <div class="flex justify-between text-base font-extrabold"><span>{{ 'CHECKOUT.TOTAL' | translate }}</span><span class="text-primary">{{ c.total | mad }}</span></div>
+        @if (c.paymentDueBy && stage() === 'pay') {
+        <p class="text-[11px] text-amber-700">{{ 'CHECKOUT.PAY_BEFORE' | translate: { date: (c.paymentDueBy | msDateTime) } }}</p>
+        }
+      </section>
+      @if (stage() === 'pay' && c.payment.clientSecret) {
+      <div class="lg:col-span-2">
+        <app-payment-panel [clientSecret]="c.payment.clientSecret" [provider]="provider()" [amount]="c.total"
+          [returnPath]="'/checkout/' + c.checkoutId" (paid)="onPaid($event)" />
+      </div>
+      }
+    </div>
+    }
+  </main>
+</div>

@@ -1,0 +1,89 @@
+// Checks the translations: the three languages have the same keys and the same {{params}}, and
+// every key the code names exists. Run in CI: `node scripts/check-i18n.mjs` (exit 1 on a problem).
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const LANGS = ['fr', 'en', 'ar'];
+const I18N = join(ROOT, 'public/assets/i18n');
+const SRC = join(ROOT, 'src/app');
+
+/**
+ * Keys built at run time (`'ORDER_STATUS.' + o.status`): the code cannot be read for them, so
+ * each family lists its values here, from the API's enums.
+ */
+const BOOKING_STATUSES = ['PENDING_PAYMENT', 'AWAITING_CONFIRMATION', 'CONFIRMED', 'COMPLETED', 'NO_SHOW', 'REJECTED', 'EXPIRED', 'CANCELLED'];
+const ORDER_STATUSES = ['AWAITING_PAYMENT', 'TO_SHIP', 'SHIPPED', 'DELIVERED', 'DELIVERY_FAILED', 'RETURNED', 'CANCELLED'];
+const NOTIFICATION_KINDS = [
+  ...['CONFIRMED', 'REJECTED', 'EXPIRED', 'CANCELLED', 'COMPLETED', 'REFUNDED'].map((s) => `CLIENT_BOOKING_${s}`),
+  ...['PAID', 'SHIPPED', 'DELIVERED', 'DELIVERY_PROBLEM', 'CANCELLED', 'REFUNDED'].map((s) => `CLIENT_ORDER_${s}`),
+  'MESSAGE_RECEIVED',
+  'SUPPORT_CONVERSATION_CLOSED',
+];
+const DYNAMIC = [
+  ...BOOKING_STATUSES.flatMap((s) => [`BOOKING_STATUS.${s}`, `BOOKING_STATUS_TEXT.${s}`]),
+  ...ORDER_STATUSES.flatMap((s) => [`ORDER_STATUS.${s}`, `ORDER_STATUS_TEXT.${s}`]),
+  ...['LABEL_CREATED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'EXCEPTION', 'RETURNED'].map((s) => `SHIPMENT_STATUS.${s}`),
+  ...['ALL', 'UPCOMING', 'TO_PAY', 'PAST', 'CANCELLED'].map((f) => `BOOKINGS.FILTER_${f}`),
+  ...['NOTHING_CHARGED', 'FULL', 'NONE'].map((r) => `BOOKINGS.CANCEL_REFUND_${r}`),
+  ...NOTIFICATION_KINDS.flatMap((k) => [`NOTIF_KIND.${k}.TITLE`, `NOTIF_KIND.${k}.MESSAGE`]),
+  ...['NO_PICKUP_ADDRESS', 'NO_EXPORT'].map((p) => `CHECKOUT.PROBLEM_${p}`),
+  ...['PRODUCT_UNAVAILABLE', 'OUT_OF_STOCK', 'LINE_LIMIT_REACHED', 'QUANTITY_REDUCED'].map((r) => `CART.ADJUSTED_${r}`),
+  ...['NOT_ENOUGH_STOCK', 'OUT_OF_STOCK', 'UNAVAILABLE'].map((s) => `CART.STATUS_${s}`),
+  ...['SUCCEEDED', 'FAILED', 'CANCELED', 'REQUIRES_ACTION'].map((r) => `PAYMENT.RESULT_${r}`),
+];
+
+function flatten(obj, prefix = '', out = new Map()) {
+  for (const [k, v] of Object.entries(obj)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (v && typeof v === 'object') flatten(v, key, out);
+    else out.set(key, String(v));
+  }
+  return out;
+}
+
+function files(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) files(path, out);
+    else if (/\.(html|ts)$/.test(name) && !name.endsWith('.spec.ts')) out.push(path);
+  }
+  return out;
+}
+
+const params = (text) => [...new Set([...text.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]))].sort().join(',');
+
+const problems = [];
+const tables = Object.fromEntries(LANGS.map((l) => [l, flatten(JSON.parse(readFileSync(join(I18N, `${l}.json`), 'utf8')))]));
+const reference = tables.fr;
+
+for (const lang of LANGS.slice(1)) {
+  for (const key of reference.keys()) if (!tables[lang].has(key)) problems.push(`${lang}: missing ${key}`);
+  for (const key of tables[lang].keys()) if (!reference.has(key)) problems.push(`fr: missing ${key} (in ${lang})`);
+  for (const [key, text] of tables[lang]) {
+    if (reference.has(key) && params(text) !== params(reference.get(key))) {
+      problems.push(`${lang}: ${key} has {{${params(text)}}}, fr has {{${params(reference.get(key))}}}`);
+    }
+  }
+}
+
+// A quoted string made of upper-case words joined by dots is a translation key.
+const KEY = /['"`]([A-Z][A-Z0-9_]*(?:\.[A-Z0-9_]+)+)['"`]/g;
+const used = new Map();
+for (const file of files(SRC)) {
+  for (const m of readFileSync(file, 'utf8').matchAll(KEY)) {
+    // `'CART.STATUS_' + status`: the start of a family listed in DYNAMIC.
+    if (!m[1].endsWith('_') && !used.has(m[1])) used.set(m[1], file.slice(SRC.length + 1));
+  }
+}
+for (const key of DYNAMIC) if (!used.has(key)) used.set(key, '(built at run time)');
+for (const [key, where] of used) {
+  if (!reference.has(key)) problems.push(`fr: missing ${key}, used in ${where}`);
+}
+
+if (problems.length) {
+  console.error(problems.join('\n'));
+  console.error(`\n${problems.length} translation problem(s).`);
+  process.exit(1);
+}
+console.log(`Translations OK: ${reference.size} keys in ${LANGS.join(', ')}, ${used.size} used by the code.`);

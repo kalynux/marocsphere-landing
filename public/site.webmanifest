@@ -1,0 +1,27 @@
+{
+  "name": "MarocSphere : Voyages authentiques au Maroc",
+  "short_name": "MarocSphere",
+  "description": "MarocSphere : guides certifiés, expériences authentiques, artisanat marocain, hôtels et riads, circuits personnalisés au Maroc.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#B63739",
+  "categories": ["travel", "shopping", "lifestyle"],
+  "icons": [
+    {
+      "src": "/pics/LOGOPRINCIPALE.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pics/LOGOPRINCIPALE.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+<div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+  <div class="flex items-center justify-between">
+    <h2 class="font-heading font-bold text-lg flex items-center gap-2"><iconify-icon icon="lucide:credit-card" class="text-primary"></iconify-icon> {{ 'PAYMENT.TITLE' | translate }}</h2>
+    <span class="text-xl font-extrabold text-primary">{{ amount() | mad }}</span>
+  </div>
+
+  @if (isFake()) {
+  <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs" role="note">
+    <strong>{{ 'PAYMENT.TEST_MODE' | translate }}</strong> — {{ 'PAYMENT.TEST_MODE_TEXT' | translate }}
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs" aria-hidden="true">
+    <div class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-border bg-muted/50 font-mono text-muted-foreground">4242 4242 4242 4242</div>
+    <div class="px-3 py-2.5 rounded-xl border border-border bg-muted/50 font-mono text-muted-foreground">12 / 34</div>
+    <div class="px-3 py-2.5 rounded-xl border border-border bg-muted/50 font-mono text-muted-foreground">123</div>
+  </div>
+  <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'PAYMENT.TEST_RESULT' | translate }}
+    <select [value]="fakeResult()" (change)="fakeResult.set($any($event.target).value)" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal">
+      @for (r of fakeResults; track r) { <option [value]="r">{{ 'PAYMENT.RESULT_' + r | translate }}</option> }
+    </select>
+  </label>
+  } @else if (stripeMissing()) {
+  <p class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ 'PAYMENT.NOT_CONFIGURED' | translate }}</p>
+  } @else {
+  <div #stripeHost class="min-h-24"></div>
+  @if (!stripeReady()) {
+  <p class="text-xs text-muted-foreground" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+  }
+  }
+
+  @if (error()) {
+  <p class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ error() | translate }}</p>
+  }
+
+  <button type="button" (click)="pay()" [disabled]="busy() || stripeMissing() || (!isFake() && !stripeReady())"
+    class="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold shadow-md hover:bg-primary/95 transition-all disabled:opacity-60">
+    {{ busy() ? ('PAYMENT.PAYING' | translate) : ('PAYMENT.PAY' | translate: { amount: (amount() | mad) }) }}
+  </button>
+  <p class="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
+    <iconify-icon icon="lucide:lock" class="text-secondary"></iconify-icon> {{ 'PAYMENT.SECURE' | translate }}
+  </p>
+</div>

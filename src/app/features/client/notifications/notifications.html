@@ -1,0 +1,102 @@
+<div class="min-h-full w-full bg-background flex flex-col relative text-foreground font-sans">
+  <main class="flex-1 w-full">
+    <div class="mx-auto w-full max-w-3xl px-4 py-6">
+
+      <div class="flex items-center justify-between gap-4 mb-5">
+        <div>
+          <h1 class="text-xl font-bold text-foreground">{{ 'CLIENT_HEADER.NOTIFICATIONS' | translate }}</h1>
+          <p class="text-sm text-muted-foreground mt-1">
+            {{ 'NOTIF_PAGE.UNREAD_COUNT' | translate:{ count: unreadCount() } }}
+          </p>
+        </div>
+        @if (unreadCount() > 0) {
+          <button class="notif-page__mark-all" (click)="markAllRead()">
+            {{ 'CLIENT_HEADER.MARK_ALL_READ' | translate }}
+          </button>
+        }
+      </div>
+
+      <div class="notif-page__toolbar">
+        <div class="notif-page__filters" role="group" [attr.aria-label]="'CLIENT_HEADER.NOTIFICATIONS' | translate">
+          <button
+            [class.notif-page__chip--active]="filter() === 'all'"
+            (click)="setFilter('all')">
+            {{ 'NOTIF_PAGE.ALL' | translate }}
+          </button>
+          <button
+            [class.notif-page__chip--active]="filter() === 'unread'"
+            (click)="setFilter('unread')">
+            {{ 'NOTIF_PAGE.UNREAD' | translate }}
+          </button>
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ error() | translate }}</div>
+      }
+      <div class="notif-page__list">
+        @if (isLoading()) {
+          <div class="notif-page__empty">{{ 'CLIENT.LOADING' | translate }}</div>
+        } @else if (notifications().length === 0) {
+          <div class="notif-page__empty">
+            <iconify-icon icon="lucide:bell-off"></iconify-icon>
+            <p>{{ 'CLIENT_HEADER.NO_NOTIFICATIONS' | translate }}</p>
+          </div>
+        } @else {
+          @for (notification of notifications(); track notification.id) {
+            <div class="notif-page__item" [class.notif-page__item--unread]="!notification.read">
+              <span class="notif-page__icon">
+                @switch (notification.category) {
+                  @case ('MESSAGE') {
+                    <iconify-icon icon="lucide:message-circle"></iconify-icon>
+                  }
+                  @case ('RESERVATION') {
+                    <iconify-icon icon="lucide:calendar-check"></iconify-icon>
+                  }
+                  @case ('FAVORITE') {
+                    <iconify-icon icon="lucide:heart"></iconify-icon>
+                  }
+                  @case ('ORDER') {
+                    <iconify-icon icon="lucide:package"></iconify-icon>
+                  }
+                  @case ('PAYMENT') {
+                    <iconify-icon icon="lucide:credit-card"></iconify-icon>
+                  }
+                  @default {
+                    <iconify-icon icon="lucide:bell"></iconify-icon>
+                  }
+                }
+              </span>
+              <button class="notif-page__body" (click)="openNotification(notification)">
+                @let t = text(notification);
+                <span class="notif-page__title">{{ t.title }}</span>
+                <span class="notif-page__msg">{{ t.message }}</span>
+                <span class="notif-page__time">{{ timeAgo(notification.createdAt) }}</span>
+              </button>
+              @if (!notification.read) {
+                <span class="notif-page__dot" aria-hidden="true"></span>
+              }
+              <button
+                class="notif-page__delete"
+                [attr.aria-label]="'CLIENT.DELETE' | translate"
+                (click)="removeNotification($event, notification)">
+                <iconify-icon icon="lucide:trash-2"></iconify-icon>
+              </button>
+            </div>
+          }
+        }
+      </div>
+
+      @if (meta(); as m) {
+      @if (m.pages > 1) {
+        <div class="notif-page__pagination">
+          <button [disabled]="page() <= 1" (click)="goToPage(page() - 1)">{{ 'NOTIF_PAGE.PREV' | translate }}</button>
+          <span>{{ 'NOTIF_PAGE.PAGE_OF' | translate:{ current: page(), total: m.pages } }}</span>
+          <button [disabled]="page() >= m.pages" (click)="goToPage(page() + 1)">{{ 'NOTIF_PAGE.NEXT' | translate }}</button>
+        </div>
+      }
+      }
+
+    </div>
+  </main>
+</div>
