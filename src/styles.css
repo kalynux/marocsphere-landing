@@ -219,12 +219,6 @@ html[dir="rtl"] .hero-image-bleed__fade {
   );
 }
 
-/* Stats values: bidi-isolate numbers so + / . don't reorder */
-html[dir="rtl"] .hero-proof__value {
-  unicode-bidi: isolate;
-  direction: ltr;
-}
-
 /* Arabic needs slightly taller line-height for diacritics */
 html[dir="rtl"] .hero-description {
   line-height: 1.85;
