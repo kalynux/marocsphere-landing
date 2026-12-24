@@ -21,12 +21,13 @@ The image is built by `.github/workflows/release.yml` and pushed to GHCR. The se
    | `SITE_HOST_APEX` | `marocsphere.com` | no |
    | `API_INTERNAL_URL` | `http://marocsphere-api:8080`; leave it empty to use the public API | no |
    | `NG_ALLOWED_HOSTS` | extra host names the server may answer for, comma-separated | no |
+   | `SITE_INDEXING` | `off` on a preview (D-73): every answer says `noindex`; `on` in production | no (default `on`) |
 
    No secret is needed: the site holds none. The Stripe **publishable** key, the API URL and
    the dashboard URLs are in `src/environments/environment.prod.ts`, so changing them takes a
    new image.
-3. Make sure the host can pull from GHCR (Dokploy → Registry, a token with `read:packages`),
-   as for marocsphere-api.
+3. Nothing to set up for GHCR: the repository and its image are public, so the host pulls
+   without a login (checked 2026-12-24).
 4. Deploy **without** `--build`.
 
 ## DNS
@@ -50,6 +51,19 @@ curl -sI https://www.marocsphere.com/healthz            # 200, "ok"
 curl -sI https://marocsphere.com/blogs/x                 # 301 → https://www.marocsphere.com/blogs/x
 curl -s  https://www.marocsphere.com/marketplace | grep -c '<app-root'   # server-rendered HTML
 ```
+
+## A preview (D-73)
+
+While the API runs its stand-ins (`APP_ENV=preview`: fake payments and carrier), every page
+shows a "test site" banner, read from the API (`GET /api/public/platform`); nothing to set here
+for it. Set `SITE_INDEXING=off` so search engines do not list pages whose data is wiped before
+the launch, and check it:
+
+```sh
+curl -sI https://www.marocsphere.com/ | grep -i x-robots-tag   # noindex, nofollow
+```
+
+At the switch to production, set `SITE_INDEXING=on` (or remove it) and deploy again.
 
 ## Rolling back
 

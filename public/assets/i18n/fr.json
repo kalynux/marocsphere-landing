@@ -1201,5 +1201,8 @@
     "DELIVERED": "Livré",
     "EXCEPTION": "Incident",
     "RETURNED": "Retourné"
+  },
+  "TEST_SITE": {
+    "BANNER": "Site de test : les paiements et les livraisons sont simulés. Rien n’est débité, expédié ni versé."
   }
 }

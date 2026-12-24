@@ -59,6 +59,10 @@ services:
       # Traefik terminates TLS and says so in X-Forwarded-Proto. Trusting it lets the server
       # build https:// URLs; nothing else from the outside is trusted.
       NG_TRUST_PROXY_HEADERS: x-forwarded-proto,x-forwarded-host
+      # `off` on a preview (D-73): every answer carries `X-Robots-Tag: noindex, nofollow`, so
+      # search engines never list pages whose data is wiped before the launch. Back to `on`
+      # (or removed) at the switch to production.
+      SITE_INDEXING: ${SITE_INDEXING:-on}
 
     networks: [dokploy-network]
     logging: *logging

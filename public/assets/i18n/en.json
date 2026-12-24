@@ -1201,5 +1201,8 @@
     "DELIVERED": "Delivered",
     "EXCEPTION": "Incident",
     "RETURNED": "Returned"
+  },
+  "TEST_SITE": {
+    "BANNER": "Test site: payments and deliveries are simulated. Nothing is charged, shipped or paid out."
   }
 }

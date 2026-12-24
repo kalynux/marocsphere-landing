@@ -21,6 +21,18 @@ app.get('/healthz', (_req, res) => {
   res.set('Cache-Control', 'no-store').type('text/plain').send('ok');
 });
 
+/**
+ * `SITE_INDEXING=off` on a preview (D-73): every answer tells search engines not to index it,
+ * so they never list pages whose data is wiped before the launch. Anything else, or left out:
+ * indexed as usual. Read at start-up; set in the compose file's Environment tab.
+ */
+if (process.env['SITE_INDEXING'] === 'off') {
+  app.use((_req, res, next) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    next();
+  });
+}
+
 /** A file name with a build hash (`main-ABCD1234.js`) never changes: cache it for a year. */
 const HASHED = /-[A-Z0-9]{8}\.(js|mjs|css)$/;
 

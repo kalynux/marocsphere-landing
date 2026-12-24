@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, interval } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RatingPopup } from '@shared/components/rating-popup/rating-popup';
+import { TestSiteBanner } from '@shared/components/test-site-banner/test-site-banner';
 import { LanguageService } from '@core/i18n/language.service';
 import { SeoService } from '@core/seo/seo.service';
 import { Session } from '@core/auth/session';
@@ -19,7 +20,7 @@ const UNREAD_POLL_MS = 60_000;
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RatingPopup],
+  imports: [RouterOutlet, RatingPopup, TestSiteBanner],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
