@@ -384,7 +384,10 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
       setTimeout(() => void this.initMap(), 100);
       return;
     }
-    const L = (this.L ??= await import('leaflet'));
+    // Leaflet 1.9 is CommonJS: the production build hands its functions over on `default`, the dev
+    // server on the module itself. Reading only the module left the map unbuilt (`t.map is not a function`).
+    const mod: typeof Leaflet & { default?: typeof Leaflet } = await import('leaflet');
+    const L = (this.L ??= mod.default ?? mod);
     if (this.destroyed || this.map) return;
     this.map = L.map(el, { center: MARRAKECH, zoom: 11, zoomControl: false, attributionControl: true });
     L.control.zoom({ position: 'bottomleft' }).addTo(this.map);
