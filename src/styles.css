@@ -96,15 +96,19 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
+/* Element defaults in the base layer, below Tailwind's utilities: outside a layer they beat
+   every class, so a link's `text-primary-foreground` or an image's `h-10` was silently ignored. */
+@layer base {
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
 
-a {
-  color: inherit;
-  text-decoration: none;
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 .logo {

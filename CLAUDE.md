@@ -75,8 +75,11 @@ src/app/
   the API URL, the site URL, the dashboard URLs and the Stripe *publishable* key, nothing else.
   No `.env` file. No local paths or machine names in committed files.
 - **Third parties**: no new hot-linked images or CDNs. Avatars are a local SVG (no name leaves
-  the site); Swiper, Leaflet and Iconify are npm packages; images live in `public/images`.
+  the site); Leaflet and Iconify are npm packages; images live in `public/images`.
   Fonts are npm `@fontsource` packages imported in `styles.css` (Inter, JetBrains Mono, Tajawal).
+- **Styles**: Tailwind and its theme are imported once, in `styles.css`. A component stylesheet
+  never imports Tailwind again: each copy reset the font inside it to the system one and weighed
+  60 kB. Element defaults (`a`, `img`) sit in `@layer base`, so a class on the element wins.
 - **The "test site" banner** (`shared/components/test-site-banner`) shows while the API simulates
   payments or shipping (`GET /api/public/platform`, the API's D-73): a preview and a laptop, never
   production. Never switch it with a build flag: the API decides, so it goes by itself at the launch.
