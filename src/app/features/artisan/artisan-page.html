@@ -81,7 +81,6 @@
             </span>
             }
           </div>
-          @if (a.visitPoint; as at) { <app-visit-point [point]="at" label="ARTISAN_PROFILE.VISIT_WORKSHOP" /> }
         </div>
 
         <div class="flex gap-2">
@@ -122,6 +121,8 @@
         }
       </div>
     </section>
+
+    @if (a.visitPoint; as at) { <app-visit-point class="block" [point]="at" label="ARTISAN_PROFILE.VISIT_WORKSHOP" /> }
 
     <!-- TABS -->
     <nav class="flex gap-2 overflow-x-auto no-scrollbar border-b border-border" role="tablist">
