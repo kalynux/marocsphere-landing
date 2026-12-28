@@ -27,6 +27,7 @@ import { LandmarkPin } from '@core/models/catalog';
 import { ItinerarySummary } from '@core/models/itinerary';
 import { DashboardUiBridge } from '@shared/ui-bridge';
 import { avatarUrl, formatDate, fullName } from '@shared/utils/display.utils';
+import { Position, RouteStop, dayLines, directionsUrl, distanceLabel, metresBetween, routeStops } from '@shared/utils/place-route';
 
 interface ChatLine {
   text: string;
@@ -92,6 +93,17 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   readonly landmarkZones = computed(() =>
     [...new Set(this.landmarks().map((l) => l.zone).filter((z): z is string => !!z))].sort(),
   );
+  /** The places of the answer shown on the map; empty: the map shows the landmarks. */
+  readonly route = signal<RouteStop[]>([]);
+  readonly currentStop = signal(0);
+  /** Kept in this page only: neither the API nor the assistant receives it. */
+  readonly userPosition = signal<Position | null>(null);
+  readonly locationRefused = signal(false);
+  readonly directionsUrl = directionsUrl;
+  private routeLayer: Leaflet.LayerGroup | null = null;
+  private routeMarkers: Leaflet.Marker[] = [];
+  private userMarker: Leaflet.Marker | null = null;
+  private watchId: number | null = null;
   private L: typeof Leaflet | null = null;
   private map: Leaflet.Map | null = null;
   private markers: { pin: LandmarkPin; marker: Leaflet.Marker }[] = [];
@@ -141,6 +153,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   ngOnDestroy(): void {
     this.destroyed = true;
     this.mapResizeObserver?.disconnect();
+    if (this.watchId !== null) navigator.geolocation.clearWatch(this.watchId);
     this.map?.remove();
     this.map = null;
   }
@@ -186,6 +199,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   }
 
   selectConversation(id: string): void {
+    this.closeRoute();
     this.activeConversationId.set(id);
     this.chatMessages.set([]);
     this.chatError.set('');
@@ -193,6 +207,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
       next: (messages) => {
         if (this.activeConversationId() !== id) return;
         this.chatMessages.set(messages);
+        this.showPlaces([...messages].reverse().find((m) => m.places?.length));
         this.shouldScroll = true;
       },
       error: () => this.chatError.set(this.translate.instant('CLIENT.ASSISTANT_UNAVAILABLE')),
@@ -201,6 +216,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
 
   /** A fresh, empty chat: the conversation is created by the first message. */
   createNewChat(): void {
+    this.closeRoute();
     this.activeConversationId.set(null);
     this.chatMessages.set([]);
     this.chatError.set('');
@@ -234,6 +250,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
         this.isSending.set(false);
         this.activeConversationId.set(answer.conversation.id);
         this.chatMessages.update((list) => [...list.filter((m) => m.id !== pending.id), answer.message, answer.reply]);
+        if (answer.reply.places?.length) this.showPlaces(answer.reply);
         this.conversations.update((list) => [answer.conversation, ...list.filter((c) => c.id !== answer.conversation.id)]);
         this.shouldScroll = true;
       },
@@ -399,12 +416,15 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     this.mapResizeObserver.observe(el);
     this.map.invalidateSize();
     this.addMarkers(this.filteredLandmarks());
+    this.drawRoute();
   }
 
   private addMarkers(pins: LandmarkPin[]): void {
     const L = this.L;
     if (!this.map || !L) return;
     this.markers.forEach((m) => m.marker.remove());
+    this.markers = [];
+    if (this.route().length > 0) return;
     this.markers = pins.map((pin) => {
       const icon = L.divIcon({
         className: 'landmark-marker',
@@ -424,6 +444,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   }
 
   private refit(): void {
+    this.closeRoute();
     const pins = this.filteredLandmarks();
     this.addMarkers(pins);
     if (pins.length > 0 && this.map && this.L) {
@@ -448,26 +469,109 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     this.markers.find((m) => m.pin.id === pin.id)?.marker.openPopup();
   }
 
+  /** Asked by the traveller's own click; the browser then asks for their consent. */
   centerOnUserLocation(): void {
-    const map = this.map;
-    const L = this.L;
-    if (!map || !L) return;
+    if (!this.map) return;
+    const known = this.userPosition();
+    if (known) this.map.flyTo([known.latitude, known.longitude], 15, { duration: 1.2 });
+    if (this.watchId !== null) return;
     if (!navigator.geolocation) {
-      map.flyTo(MARRAKECH, 11, { duration: 1 });
+      this.locationRefused.set(true);
       return;
     }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        map.flyTo([pos.coords.latitude, pos.coords.longitude], 12, { duration: 1.2 });
-        L.marker([pos.coords.latitude, pos.coords.longitude], {
-          icon: L.divIcon({ className: 'user-location-marker', html: '<div class="user-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }),
-        })
-          .addTo(map)
-          .bindPopup(escapeHtml(this.translate.instant('CLIENT.YOU_ARE_HERE')))
-          .openPopup();
+    let first = true;
+    this.watchId = navigator.geolocation.watchPosition(
+      ({ coords }) => {
+        this.locationRefused.set(false);
+        this.userPosition.set({ latitude: coords.latitude, longitude: coords.longitude });
+        this.drawUser();
+        if (first) this.map?.flyTo([coords.latitude, coords.longitude], 15, { duration: 1.2 });
+        first = false;
       },
-      () => map.flyTo(MARRAKECH, 11, { duration: 1 }),
+      (error) => {
+        // A lost signal comes back by itself; a refusal does not.
+        if (error.code !== error.PERMISSION_DENIED) return;
+        if (this.watchId !== null) navigator.geolocation.clearWatch(this.watchId);
+        this.watchId = null;
+        this.locationRefused.set(true);
+      },
+      { enableHighAccuracy: true, maximumAge: 10_000 },
     );
+  }
+
+  private drawUser(): void {
+    const position = this.userPosition();
+    if (!position || !this.map || !this.L) return;
+    const at: [number, number] = [position.latitude, position.longitude];
+    if (this.userMarker) {
+      this.userMarker.setLatLng(at);
+      return;
+    }
+    const icon = this.L.divIcon({ className: 'user-location-marker', html: '<div class="user-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
+    this.userMarker = this.L.marker(at, { icon }).addTo(this.map).bindPopup(escapeHtml(this.translate.instant('CLIENT.YOU_ARE_HERE')));
+  }
+
+  // ---- the assistant's places on the map ----
+
+  showPlaces(message: AssistantMessage | undefined): void {
+    const stops = routeStops(message?.places);
+    if (stops.length === 0) return;
+    this.route.set(stops);
+    this.currentStop.set(0);
+    this.addMarkers([]);
+    this.drawRoute();
+  }
+
+  /** On a phone the map is below the chat. */
+  scrollToMap(): void {
+    this.mapContainer?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  closeRoute(): void {
+    if (this.route().length === 0) return;
+    this.route.set([]);
+    this.routeLayer?.remove();
+    this.routeLayer = null;
+    this.addMarkers(this.filteredLandmarks());
+  }
+
+  private drawRoute(): void {
+    const L = this.L;
+    const stops = this.route();
+    if (!this.map || !L || stops.length === 0) return;
+    this.routeLayer?.remove();
+    const layer = L.layerGroup().addTo(this.map);
+    this.routeLayer = layer;
+    // Dashed: it shows the order of the stops, not the streets.
+    for (const line of dayLines(stops)) L.polyline(line.points, { color: line.color, weight: 4, opacity: 0.75, dashArray: '8 8' }).addTo(layer);
+    this.routeMarkers = stops.map((stop, i) => {
+      const icon = L.divIcon({
+        className: 'route-marker',
+        html: `<div class="route-marker__pin" style="background:${stop.color}">${stop.order}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+        popupAnchor: [0, -16],
+      });
+      const note = stop.verified ? '' : `<br/>${escapeHtml(this.translate.instant('CLIENT.PLACE_UNVERIFIED'))}`;
+      const go = `<br/><a href="${directionsUrl(stop)}" target="_blank" rel="noopener">${escapeHtml(this.translate.instant('CLIENT.GO_THERE'))}</a>`;
+      const marker = L.marker([stop.latitude, stop.longitude], { icon, title: stop.name }).addTo(layer);
+      return marker.bindPopup(`<strong>${escapeHtml(stop.name)}</strong>${note}${go}`, { maxWidth: 260 }).on('click', () => this.currentStop.set(i));
+    });
+    const bounds = L.latLngBounds(stops.map((s): [number, number] => [s.latitude, s.longitude]));
+    this.map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+  }
+
+  goToStop(index: number): void {
+    const stop = this.route()[index];
+    if (!stop) return;
+    this.currentStop.set(index);
+    this.map?.flyTo([stop.latitude, stop.longitude], 16, { duration: 1 });
+    this.routeMarkers[index]?.openPopup();
+  }
+
+  distanceTo(stop: RouteStop): string {
+    const position = this.userPosition();
+    return position ? distanceLabel(metresBetween(position, stop)) : '';
   }
 
   toggleMapExpand(): void {

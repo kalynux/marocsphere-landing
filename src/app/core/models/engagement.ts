@@ -126,6 +126,18 @@ export interface ItineraryDraft {
   days: { city: string | null; note: string | null; stops: { kind: string; refId: string | null; title: string | null; time: string | null; note: string | null }[] }[];
 }
 
+/** A point of the assistant's answer. `MAP`: found on OpenStreetMap, not verified by the platform. */
+export interface AssistantPlace {
+  kind: string;
+  refId: string | null;
+  name: string;
+  city: string | null;
+  latitude: number;
+  longitude: number;
+  day: number | null;
+  verified: boolean;
+}
+
 export interface AssistantMessage {
   id: string;
   role: 'USER' | 'ASSISTANT';
@@ -133,6 +145,8 @@ export interface AssistantMessage {
   sources: string[];
   intent: string | null;
   itinerary: ItineraryDraft | null;
+  /** Absent from an API older than this field. */
+  places?: AssistantPlace[];
   savedItineraryId: string | null;
   createdAt: string;
 }

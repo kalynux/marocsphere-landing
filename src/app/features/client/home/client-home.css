@@ -1614,3 +1614,102 @@ html[dir="rtl"] .message--user .message-content {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── The assistant's route (floating over map) ─────────────────── */
+
+.route-panel {
+  position: absolute;
+  left: 10px;
+  right: 50px;
+  bottom: 10px;
+  z-index: 11;
+  max-width: 380px;
+  padding: 10px;
+  border: 1px solid var(--ms-border);
+  border-radius: 12px;
+  background: #fffdf9;
+  font-size: 12px;
+  box-shadow: 0 6px 18px rgba(43, 37, 33, 0.18);
+}
+
+.route-panel__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.route-panel__number {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+}
+
+.route-panel__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.route-panel__close {
+  padding: 4px;
+  cursor: pointer;
+}
+
+.route-panel__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.route-panel__actions > * {
+  padding: 7px 4px;
+  border: 1px solid var(--ms-border);
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.route-panel__actions > a {
+  border-color: var(--ms-terra);
+  background: var(--ms-terra);
+  color: #fff;
+}
+
+.route-panel__actions > :disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.route-panel__locate {
+  margin-top: 8px;
+  color: var(--ms-terra);
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* On a phone it stands below the map, clear of the floating chat button. */
+@media (max-width: 1199px) {
+  .route-panel {
+    position: static;
+    max-width: none;
+    margin: 8px 8px 72px;
+  }
+
+  .map-area:has(.route-panel) .map-container {
+    height: 340px;
+  }
+
+  .map-area:has(.route-panel) .map-locate-btn {
+    top: 10px;
+    bottom: auto;
+  }
+}

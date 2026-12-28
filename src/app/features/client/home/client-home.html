@@ -140,6 +140,11 @@
                     @if (msg.sources.length) {
                       <p class="message-text text-[11px] opacity-70">{{ 'CLIENT.SOURCES' | translate }} : {{ msg.sources.join(', ') }}</p>
                     }
+                    @if (msg.places?.length) {
+                      <button type="button" (click)="showPlaces(msg); scrollToMap()" class="mt-2 mr-2 px-3 py-1.5 rounded-lg border border-primary text-primary text-xs font-semibold">
+                        <iconify-icon icon="lucide:map-pin"></iconify-icon> {{ 'CLIENT.SHOW_ON_MAP' | translate }}
+                      </button>
+                    }
                     @if (msg.itinerary) {
                       @if (msg.savedItineraryId) {
                         <p class="message-text text-[11px] font-semibold text-emerald-700">✓ {{ 'CLIENT.ITINERARY_SAVED' | translate }}</p>
@@ -236,6 +241,7 @@
             </div>
 
             <!-- Filters -->
+            @if (route().length === 0) {
             <div class="map-card__filters">
               <div class="filter-group">
                 <span class="filter-label">{{ 'CLIENT.FILTER_CATEGORY' | translate }}</span>
@@ -264,6 +270,7 @@
                 </div>
               </div>
             </div>
+            }
 
             <!-- Map + List Body -->
             <div class="map-card__body" [class.map-card__body--expanded]="isMapExpanded()">
@@ -275,6 +282,35 @@
                 <button class="map-locate-btn" (click)="centerOnUserLocation()" [title]="'CLIENT.MY_LOCATION' | translate">
                   <iconify-icon icon="lucide:crosshair"></iconify-icon>
                 </button>
+                @if (route()[currentStop()]; as stop) {
+                <div class="route-panel">
+                  <div class="route-panel__top">
+                    <span class="route-panel__number" [style.background]="stop.color">{{ stop.order }}</span>
+                    <div class="route-panel__text">
+                      <strong>{{ stop.name }}</strong>
+                      <span>
+                        @if (stop.day) { {{ 'CLIENT.DAY_N' | translate: { day: stop.day } }} · }
+                        {{ stop.order }}/{{ route().length }}
+                        @if (distanceTo(stop); as distance) { · {{ 'CLIENT.DISTANCE_AWAY' | translate: { distance } }} }
+                      </span>
+                      @if (!stop.verified) { <span>{{ 'CLIENT.PLACE_UNVERIFIED' | translate }}</span> }
+                    </div>
+                    <button type="button" class="route-panel__close" (click)="closeRoute()" [attr.aria-label]="'CLIENT.CLOSE_ROUTE' | translate">
+                      <iconify-icon icon="lucide:x"></iconify-icon>
+                    </button>
+                  </div>
+                  <div class="route-panel__actions">
+                    <button type="button" [disabled]="currentStop() === 0" (click)="goToStop(currentStop() - 1)">{{ 'CLIENT.PREVIOUS_STOP' | translate }}</button>
+                    <a [href]="directionsUrl(stop)" target="_blank" rel="noopener">{{ 'CLIENT.GO_THERE' | translate }}</a>
+                    <button type="button" [disabled]="currentStop() === route().length - 1" (click)="goToStop(currentStop() + 1)">{{ 'CLIENT.NEXT_STOP' | translate }}</button>
+                  </div>
+                  @if (!userPosition()) {
+                  <button type="button" class="route-panel__locate" (click)="centerOnUserLocation()">
+                    {{ (locationRefused() ? 'CLIENT.LOCATION_REFUSED' : 'CLIENT.SHARE_LOCATION') | translate }}
+                  </button>
+                  }
+                </div>
+                }
               </div>
 
               <!-- Expanded landmarks panel -->
@@ -318,7 +354,7 @@
             </div>
 
             <!-- Normal mode landmarks list -->
-            @if (!isMapExpanded()) {
+            @if (!isMapExpanded() && route().length === 0) {
             <div class="map-card__list">
               @for (l of filteredLandmarks(); track l.id) {
               <button class="landmark-row" (click)="flyToLandmark(l)">
@@ -346,7 +382,7 @@
           </div>
 
           <!-- Reservations Summary -->
-          @if (!isMapExpanded()) {
+          @if (!isMapExpanded() && route().length === 0) {
           <div class="reservation-card">
             <div class="reservation-card__header">
               <span class="reservation-card__icon">
