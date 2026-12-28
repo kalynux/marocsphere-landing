@@ -545,7 +545,8 @@
     "ITINERARY_SAVE_ERROR": "L'itinéraire n'a pas pu être enregistré.",
     "ASSISTANT_BUSY": "Trop de messages d'un coup. Patientez un instant.",
     "SEE_ALL": "Tout voir",
-    "MY_ITINERARIES": "Mes itinéraires"
+    "MY_ITINERARIES": "Mes itinéraires",
+    "OPENING_HOURS": "Horaires : {{hours}}"
   },
   "PRODUCT_DETAILS": {
     "MARKETPLACE": "Marketplace",
@@ -809,7 +810,8 @@
     "CHAT": "Écrire à l'artisan",
     "CRAFT_COOPERATIVE": "Coopérative",
     "SUSTAINABILITY_NONE": "Aucun produit de cet artisan n'a encore été évalué.",
-    "REVIEWS_EMPTY": "Pas encore d'avis."
+    "REVIEWS_EMPTY": "Pas encore d'avis.",
+    "VISIT_WORKSHOP": "Visiter l'atelier"
   },
   "CLIENT_PROFILE": {
     "ERROR_LOAD_PROFILE": "Impossible de charger votre profil.",
@@ -873,7 +875,8 @@
     "TITLE": "Profil du guide",
     "NO_EXPERIENCES": "Ce guide ne propose pas encore d'expérience.",
     "PRIVATE_TOUR": "Visite privée",
-    "PRIVATE_TOUR_HOURS": "De {{min}} à {{max}} heures, à la date de votre choix"
+    "PRIVATE_TOUR_HOURS": "De {{min}} à {{max}} heures, à la date de votre choix",
+    "MEETING_POINT": "Point de rendez-vous"
   },
   "SUPPORT": {
     "MESSAGE_PLACEHOLDER": "Tapez votre message...",

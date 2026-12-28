@@ -293,6 +293,8 @@
                         {{ stop.order }}/{{ route().length }}
                         @if (distanceTo(stop); as distance) { · {{ 'CLIENT.DISTANCE_AWAY' | translate: { distance } }} }
                       </span>
+                      @if (stop.directions) { <span>{{ stop.directions }}</span> }
+                      @if (stop.hours) { <span>{{ 'CLIENT.OPENING_HOURS' | translate: { hours: stop.hours } }}</span> }
                       @if (!stop.verified) { <span>{{ 'CLIENT.PLACE_UNVERIFIED' | translate }}</span> }
                     </div>
                     <button type="button" class="route-panel__close" (click)="closeRoute()" [attr.aria-label]="'CLIENT.CLOSE_ROUTE' | translate">

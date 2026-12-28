@@ -147,6 +147,14 @@ export interface SustainabilitySummary {
   badgeCounts: Partial<Record<Badge, number>>;
 }
 
+/** Where an artisan or a guide welcomes travellers: only while they agree to show it. */
+export interface VisitPoint {
+  latitude: number;
+  longitude: number;
+  directions: string | null;
+  hours: string | null;
+}
+
 export interface PublicArtisan {
   id: string;
   firstName: string;
@@ -156,6 +164,8 @@ export interface PublicArtisan {
   city: string | null;
   cooperative: { id: string; name: string; city: string | null } | null;
   exportEligible: boolean;
+  /** Absent from an API that does not have it yet, as for guides. */
+  visitPoint?: VisitPoint | null;
   ratingAverage: number;
   ratingCount: number;
 }
@@ -176,6 +186,7 @@ export interface PublicGuide {
     maxHours: number;
     minNoticeHours: number;
   } | null;
+  visitPoint?: VisitPoint | null;
   ratingAverage: number;
   ratingCount: number;
 }

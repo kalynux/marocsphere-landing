@@ -545,7 +545,8 @@
     "ITINERARY_SAVE_ERROR": "The itinerary could not be saved.",
     "ASSISTANT_BUSY": "Too many messages at once. Wait a moment.",
     "SEE_ALL": "See all",
-    "MY_ITINERARIES": "My itineraries"
+    "MY_ITINERARIES": "My itineraries",
+    "OPENING_HOURS": "Hours: {{hours}}"
   },
   "PRODUCT_DETAILS": {
     "MARKETPLACE": "Marketplace",
@@ -809,7 +810,8 @@
     "CHAT": "Message the artisan",
     "CRAFT_COOPERATIVE": "Cooperative",
     "SUSTAINABILITY_NONE": "None of this artisan's products has been assessed yet.",
-    "REVIEWS_EMPTY": "No reviews yet."
+    "REVIEWS_EMPTY": "No reviews yet.",
+    "VISIT_WORKSHOP": "Visit the workshop"
   },
   "CLIENT_PROFILE": {
     "ERROR_LOAD_PROFILE": "Could not load your profile.",
@@ -873,7 +875,8 @@
     "TITLE": "Guide profile",
     "NO_EXPERIENCES": "This guide offers no experience yet.",
     "PRIVATE_TOUR": "Private tour",
-    "PRIVATE_TOUR_HOURS": "{{min}} to {{max}} hours, on the date you choose"
+    "PRIVATE_TOUR_HOURS": "{{min}} to {{max}} hours, on the date you choose",
+    "MEETING_POINT": "Meeting point"
   },
   "SUPPORT": {
     "MESSAGE_PLACEHOLDER": "Type your message...",

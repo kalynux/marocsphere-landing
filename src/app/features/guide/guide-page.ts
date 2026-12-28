@@ -12,6 +12,7 @@ import { PageMeta } from '@core/api/api';
 import { ExperienceCard, PublicReview } from '@core/models/catalog';
 import { SeoService } from '@core/seo/seo.service';
 import { injectNotFound } from '@core/seo/not-found';
+import { VisitPointCard } from '@shared/components/visit-point';
 import { MadPipe } from '@shared/pipes/mad.pipe';
 import { avatarUrl, formatDate, formatDuration, fullName, imageOr } from '@shared/utils/display.utils';
 import { stars } from '@shared/utils/catalog-labels';
@@ -21,7 +22,7 @@ const REVIEWS_PAGE = 10;
 /** A guide's public page (server-rendered): profile, experiences, private tour, reviews. */
 @Component({
   selector: 'app-guide-page',
-  imports: [RouterLink, TranslatePipe, MadPipe, DecimalPipe],
+  imports: [RouterLink, TranslatePipe, MadPipe, DecimalPipe, VisitPointCard],
   templateUrl: './guide-page.html',
   styleUrls: ['./guide-page.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

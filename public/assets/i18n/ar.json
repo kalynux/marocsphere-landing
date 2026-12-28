@@ -545,7 +545,8 @@
     "ITINERARY_SAVE_ERROR": "تعذر حفظ المسار.",
     "ASSISTANT_BUSY": "رسائل كثيرة دفعة واحدة. انتظر لحظة.",
     "SEE_ALL": "عرض الكل",
-    "MY_ITINERARIES": "مساراتي"
+    "MY_ITINERARIES": "مساراتي",
+    "OPENING_HOURS": "المواعيد: {{hours}}"
   },
   "PRODUCT_DETAILS": {
     "MARKETPLACE": "السوق",
@@ -809,7 +810,8 @@
     "CHAT": "راسل الحرفي",
     "CRAFT_COOPERATIVE": "التعاونية",
     "SUSTAINABILITY_NONE": "لم يتم تقييم أي منتج لهذا الحرفي بعد.",
-    "REVIEWS_EMPTY": "لا توجد آراء بعد."
+    "REVIEWS_EMPTY": "لا توجد آراء بعد.",
+    "VISIT_WORKSHOP": "زيارة الورشة"
   },
   "CLIENT_PROFILE": {
     "ERROR_LOAD_PROFILE": "تعذر تحميل ملفك الشخصي.",
@@ -873,7 +875,8 @@
     "TITLE": "ملف المرشد",
     "NO_EXPERIENCES": "لا يقدم هذا المرشد أي تجربة بعد.",
     "PRIVATE_TOUR": "جولة خاصة",
-    "PRIVATE_TOUR_HOURS": "من {{min}} إلى {{max}} ساعات، في التاريخ الذي تختاره"
+    "PRIVATE_TOUR_HOURS": "من {{min}} إلى {{max}} ساعات، في التاريخ الذي تختاره",
+    "MEETING_POINT": "نقطة اللقاء"
   },
   "SUPPORT": {
     "MESSAGE_PLACEHOLDER": "اكتب رسالتك...",

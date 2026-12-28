@@ -58,6 +58,7 @@
           @for (spec of g.specialties; track spec) { <span class="px-2 py-0.5 rounded-lg bg-primary/10 text-primary">{{ spec }}</span> }
         </div>
         }
+        @if (g.visitPoint; as at) { <app-visit-point [point]="at" label="GUIDE_PROFILE.MEETING_POINT" /> }
       </div>
       <div class="flex md:flex-col gap-2 shrink-0">
         <button type="button" (click)="chat()" class="px-4 py-2.5 rounded-xl bg-secondary text-secondary-foreground text-sm font-semibold flex items-center gap-2 hover:bg-secondary/90">

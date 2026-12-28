@@ -136,6 +136,9 @@ export interface AssistantPlace {
   longitude: number;
   day: number | null;
   verified: boolean;
+  /** An artisan's or a guide's own words; absent from an API that does not have them yet. */
+  directions?: string | null;
+  hours?: string | null;
 }
 
 export interface AssistantMessage {
