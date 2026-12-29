@@ -4,10 +4,14 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { BookingsService } from '@core/services/bookings.service';
-import { ReviewsService } from '@core/services/reviews.service';
+
 import { PaymentsService } from '@core/payments/payments.service';
 import { ApiError } from '@core/api/api-error';
+import { ErrorTexts } from '@core/api/error-texts';
 import { Reservation } from '@core/models/commerce';
+import { ReviewTarget } from '@core/models/engagement';
+import { FormError } from '@shared/components/form-error/form-error';
+import { ReviewForm } from '@shared/components/review-form';
 import { PaymentOutcome, PaymentPanel } from '@shared/components/payment-panel/payment-panel';
 import { MadPipe } from '@shared/pipes/mad.pipe';
 import { DateTimePipe, DurationPipe } from '@shared/pipes/date-time.pipe';
@@ -19,14 +23,14 @@ const ACTIVE = ['PENDING_PAYMENT', 'AWAITING_CONFIRMATION', 'CONFIRMED'];
 /** One booking: where and when, pay if it waits, cancel while active, review once it is done. */
 @Component({
   selector: 'app-booking-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, MadPipe, DurationPipe, DateTimePipe, PaymentPanel],
+  imports: [FormsModule, RouterLink, TranslatePipe, MadPipe, DurationPipe, DateTimePipe, PaymentPanel, FormError, ReviewForm],
   templateUrl: './booking-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class BookingPage {
   readonly id = input.required<string>();
   private readonly bookings = inject(BookingsService);
-  private readonly reviews = inject(ReviewsService);
+  private readonly texts = inject(ErrorTexts);
   private readonly route = inject(ActivatedRoute);
   private poll?: Subscription;
 
@@ -40,15 +44,7 @@ export class BookingPage {
   readonly cancelling = signal(false);
   readonly cancelError = signal('');
 
-  readonly rating = signal(0);
-  readonly comment = signal('');
-  readonly reviewed = signal(false);
-  readonly savingReview = signal(false);
-  readonly reviewError = signal('');
-  readonly reviewSaved = signal(false);
-
   readonly statusClasses = bookingStatusClasses;
-  readonly stars = [1, 2, 3, 4, 5];
 
   readonly canPay = computed(() => this.booking()?.status === 'PENDING_PAYMENT' && !!this.booking()?.payment?.clientSecret);
   readonly canCancel = computed(() => {
@@ -65,6 +61,11 @@ export class BookingPage {
     const p = this.booking()?.payment;
     return p ? PaymentsService.providerOf(p.clientSecret, p.provider) : 'fake';
   });
+  /** Once the session is over, unless the artisan or the guide closed their account. */
+  readonly reviewTarget = computed<ReviewTarget | null>(() => {
+    const b = this.booking();
+    return b?.status === 'COMPLETED' && b.provider.name ? b.provider : null;
+  }, { equal: (a, b) => a?.id === b?.id });
   readonly providerLink = computed(() => {
     const p = this.booking()?.provider;
     return p ? [p.type === 'GUIDE' ? '/guides' : '/artisans', p.id] : null;
@@ -84,10 +85,10 @@ export class BookingPage {
         this.loading.set(false);
         const q = this.route.snapshot.queryParamMap;
         if (b.status === 'PENDING_PAYMENT' && (q.has('paid') || q.has('redirect_status'))) this.waitForPayment();
-        if (b.status === 'COMPLETED') this.loadMyReview(b);
+
       },
       error: (e) => {
-        this.loadError.set(ApiError.from(e).status === 404 ? 'BOOKINGS.NOT_FOUND' : 'COMMON.ERROR_GENERIC');
+        this.loadError.set(this.texts.of(e, { NOT_FOUND: 'BOOKINGS.NOT_FOUND' }));
         this.loading.set(false);
       },
     });
@@ -122,40 +123,8 @@ export class BookingPage {
       error: (e) => {
         this.cancelling.set(false);
         const err = ApiError.from(e);
-        this.cancelError.set(err.code === 'BOOKING_INVALID_STATUS' ? 'BOOKINGS.CANNOT_CANCEL' : 'COMMON.ERROR_GENERIC');
-        if (err.code === 'BOOKING_INVALID_STATUS') this.load();
-      },
-    });
-  }
-
-  private loadMyReview(b: Reservation): void {
-    this.reviews.mine({ limit: 100 }).subscribe({
-      next: (page) => {
-        const mine = page.items.find((r) => r.target.type === b.provider.type && r.target.id === b.provider.id);
-        if (mine) {
-          this.reviewed.set(true);
-          this.rating.set(mine.rating);
-          this.comment.set(mine.comment ?? '');
-        }
-      },
-    });
-  }
-
-  saveReview(): void {
-    const b = this.booking();
-    if (!b || this.rating() < 1 || this.savingReview()) return;
-    this.savingReview.set(true);
-    this.reviewError.set('');
-    this.reviewSaved.set(false);
-    this.reviews.write(b.provider.type, b.provider.id, this.rating(), this.comment().trim() || null).subscribe({
-      next: () => {
-        this.savingReview.set(false);
-        this.reviewed.set(true);
-        this.reviewSaved.set(true);
-      },
-      error: (e) => {
-        this.savingReview.set(false);
-        this.reviewError.set(ApiError.from(e).code === 'REVIEW_NOT_ALLOWED' ? 'BOOKINGS.REVIEW_NOT_ALLOWED' : 'COMMON.ERROR_GENERIC');
+        this.cancelError.set(this.texts.of(err, { BOOKING_INVALID_STATUS: 'BOOKINGS.CANNOT_CANCEL', PAYMENT_UNAVAILABLE: 'PAYMENT.UNAVAILABLE_TRY_LATER' }));
+        if (err.code === 'BOOKING_INVALID_STATUS' || err.code === 'CONFLICT') this.load();
       },
     });
   }

@@ -32,12 +32,13 @@
       </div>
 
       @if (error()) {
-        <div class="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ error() | translate }}</div>
+        <app-form-error [text]="error()" class="mb-2" />
+        <button type="button" (click)="retry()" class="mb-4 underline text-sm font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
       }
       <div class="notif-page__list">
         @if (isLoading()) {
           <div class="notif-page__empty">{{ 'CLIENT.LOADING' | translate }}</div>
-        } @else if (notifications().length === 0) {
+        } @else if (notifications().length === 0 && !error()) {
           <div class="notif-page__empty">
             <iconify-icon icon="lucide:bell-off"></iconify-icon>
             <p>{{ 'CLIENT_HEADER.NO_NOTIFICATIONS' | translate }}</p>

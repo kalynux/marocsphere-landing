@@ -266,7 +266,8 @@ export interface Reservation {
   city: string | null;
   meetingPoint: string | null;
   meetingAddress: Address | null;
-  provider: { type: 'ARTISAN' | 'GUIDE'; id: string; name: string };
+  /** `name`: `null` once their account is closed. `phone`: once the booking is confirmed, when they gave one. */
+  provider: { type: 'ARTISAN' | 'GUIDE'; id: string; name: string | null; phone: string | null };
   message: string | null;
   paymentDueBy: string | null;
   confirmBy: string | null;

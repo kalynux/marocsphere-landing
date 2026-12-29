@@ -1,7 +1,7 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
 import { Api, Page, Query } from '../api/api';
-import { OwnPlatformReview, OwnReview, ReviewToWrite } from '../models/engagement';
+import { OwnPlatformReview, OwnReview, ReviewTarget, ReviewToWrite } from '../models/engagement';
 import { enc } from './catalog.service';
 
 /** Reviews of artisans and guides, and of MarocSphere itself (`docs/client/reviews.md`). */
@@ -9,11 +9,14 @@ import { enc } from './catalog.service';
 export class ReviewsService {
   private readonly api = inject(Api);
 
-  /** Set after a client signs in without having reviewed MarocSphere: the rating popup opens. */
-  readonly promptPlatformReview = signal(false);
 
   mine(query: Query = {}): Observable<Page<OwnReview>> {
     return this.api.page('/client/reviews', query);
+  }
+
+  /** My review of one artisan or guide, `null` when I wrote none. */
+  mineOf(target: Pick<ReviewTarget, 'type' | 'id'>): Observable<OwnReview | null> {
+    return this.mine({ targetType: target.type, targetId: target.id, limit: 1 }).pipe(map((page) => page.items[0] ?? null));
   }
 
   toWrite(): Observable<ReviewToWrite[]> {
@@ -33,7 +36,20 @@ export class ReviewsService {
     return this.api.get('/account/platform-review');
   }
 
-  writePlatformReview(rating: number, comment: string | null): Observable<OwnPlatformReview> {
+  writePlatformReview(rating: number, comment: string): Observable<OwnPlatformReview> {
     return this.api.post('/account/platform-review', { rating, comment });
+  }
+
+  removePlatformReview(): Observable<null> {
+    return this.api.delete('/account/platform-review');
+  }
+
+  /** Whether to ask this client for a review of MarocSphere now: the API counts the 14 days. */
+  shouldAskForPlatformReview(): Observable<{ ask: boolean }> {
+    return this.api.get('/client/platform-review/prompt');
+  }
+
+  askForPlatformReviewLater(): Observable<unknown> {
+    return this.api.post('/client/platform-review/prompt/later', {});
   }
 }

@@ -1,4 +1,5 @@
-import { TranslateService } from '@ngx-translate/core';
+import { TestBed } from '@angular/core/testing';
+import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { AppNotification } from '@core/models/engagement';
 import { notificationLink, notificationText } from './notification-text';
 
@@ -21,6 +22,7 @@ function notification(over: Partial<AppNotification>): AppNotification {
 
 /** Knows one kind; answers the key itself for any other, as ngx-translate does. */
 const translate = {
+  getCurrentLang: () => 'en',
   instant: (key: string, params?: Record<string, unknown>) =>
     key === 'NOTIF_KIND.CLIENT_BOOKING_CONFIRMED.TITLE'
       ? 'Booking confirmed'
@@ -57,5 +59,45 @@ describe('notificationLink', () => {
   it('has no link without a reference', () => {
     expect(notificationLink(notification({ refId: null }))).toBeNull();
     expect(notificationLink(notification({ refType: 'PAYOUT' }))).toBeNull();
+  });
+});
+
+const base: AppNotification = {
+  id: 'n1', kind: 'CLIENT_BOOKING_REMINDER', category: 'RESERVATION', title: 'Titre', message: 'Texte',
+  data: { title: 'La médina', startAt: '2026-07-14T09:00:00Z', timezone: 'UTC' },
+  refType: 'RESERVATION', refId: 'b1', read: false, readAt: null, createdAt: '',
+};
+
+describe('the values and the answers of a notification', () => {
+  let translate: TranslateService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      NOTIF_KIND: {
+        CLIENT_BOOKING_REMINDER: { TITLE: 'Soon', MESSAGE: '“{{title}}” starts on {{startAt}}.' },
+        CLIENT_ORDER_REFUNDED: { TITLE: 'Refund', MESSAGE: '{{amount}}' },
+        REPORT_DECIDED_ACTION_TAKEN: { TITLE: 'Done', MESSAGE: 'We acted.' },
+        REPORT_DECIDED_NO_PROBLEM_FOUND: { TITLE: 'Read', MESSAGE: 'No problem.' },
+      },
+    });
+    translate.use('en');
+  });
+
+  it('writes the time and the amounts of the data in words', () => {
+    expect(notificationText(base, translate).message).toContain('14 Jul 2026');
+    expect(notificationText({ ...base, kind: 'CLIENT_ORDER_REFUNDED', data: { amount: 45000 } }, translate).message).toBe('450 MAD');
+  });
+
+  it('has one text per answer to a report, and opens nothing', () => {
+    const decided = { ...base, kind: 'REPORT_DECIDED', refType: 'ARTISAN', data: { outcome: 'NO_PROBLEM_FOUND' } };
+    expect(notificationText(decided, translate).message).toBe('No problem.');
+    expect(notificationLink(decided)).toBeNull();
+    expect(notificationLink({ ...decided, refType: 'ORDER' })).toBeNull();
+  });
+
+  it('falls back on the text of the API for a kind it does not know', () => {
+    expect(notificationText({ ...base, kind: 'NEW_KIND' }, translate)).toEqual({ title: 'Titre', message: 'Texte' });
   });
 });

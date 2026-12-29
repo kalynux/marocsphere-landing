@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, interval } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RatingPopup } from '@shared/components/rating-popup/rating-popup';
+import { PlatformReviewPrompt } from '@shared/components/platform-review-prompt';
 import { ConfirmAddressBanner } from '@shared/components/confirm-address/confirm-address-banner';
 import { TestSiteBanner } from '@shared/components/test-site-banner/test-site-banner';
 import { LanguageService } from '@core/i18n/language.service';
@@ -27,7 +27,7 @@ const UNREAD_POLL_MS = 60_000;
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RatingPopup, TestSiteBanner, ConfirmAddressBanner],
+  imports: [RouterOutlet, PlatformReviewPrompt, TestSiteBanner, ConfirmAddressBanner],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

@@ -15,6 +15,7 @@ import { FormError } from '@shared/components/form-error/form-error';
 import { Gallery } from '@shared/components/gallery';
 import { HeartButton } from '@shared/components/heart-button';
 import { Rating } from '@shared/components/rating';
+import { ReportButton } from '@shared/components/report-button';
 import { DurationPipe } from '@shared/pipes/date-time.pipe';
 import { MadPipe } from '@shared/pipes/mad.pipe';
 import { badgeClasses, badgeIcon, badgeLabelKey, hasBadge, scoreBarColor } from '@shared/utils/badge.utils';
@@ -96,7 +97,7 @@ const PRODUCTION_KEYS: Record<string, string> = {
 /** One product (server-rendered): photos, buying (cart), the workshop, its sustainability. */
 @Component({
   selector: 'app-product-details',
-  imports: [RouterLink, TranslatePipe, MadPipe, DurationPipe, FormError, Gallery, HeartButton, Rating],
+  imports: [RouterLink, TranslatePipe, MadPipe, DurationPipe, FormError, Gallery, HeartButton, Rating, ReportButton],
   providers: [ItemActions],
   templateUrl: './product-details.html',
   styleUrls: ['./product-details.css'],

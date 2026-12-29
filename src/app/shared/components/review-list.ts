@@ -1,12 +1,16 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PublicReview } from '@core/models/catalog';
+import { Session } from '@core/auth/session';
 import { CatalogService } from '@core/services/catalog.service';
+import { ReviewsService } from '@core/services/reviews.service';
 import { DatePipe } from '@shared/pipes/date-time.pipe';
-import { stars } from '@shared/utils/catalog-labels';
+
 import { avatarUrl } from '@shared/utils/display.utils';
 import { pagedList } from '@shared/utils/paged-list';
 import { ListFoot } from './list-foot';
+import { ReportButton } from './report-button';
+import { StarRow } from './star-row';
 
 const PAGE_SIZE = 10;
 const SORTS = [
@@ -18,9 +22,8 @@ const SORTS = [
 /** The visible reviews of an artisan or a guide. */
 @Component({
   selector: 'app-review-list',
-  imports: [TranslatePipe, DatePipe, ListFoot],
+  imports: [TranslatePipe, DatePipe, ListFoot, ReportButton, StarRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
   <div class="flex flex-col gap-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -45,11 +48,11 @@ const SORTS = [
               <span class="text-[11px] text-muted-foreground">{{ r.createdAt | msDate }}</span>
             </div>
           </div>
-          <span class="flex shrink-0 text-amber-500" role="img" [attr.aria-label]="r.rating + '/5'">
-            @for (s of stars(r.rating); track $index) { <iconify-icon icon="lucide:star" [class.opacity-30]="s === 'empty'"></iconify-icon> }
-          </span>
+          <app-star-row [rating]="r.rating" class="shrink-0" />
         </div>
         @if (r.comment) { <p class="text-sm text-muted-foreground leading-relaxed break-words">“{{ r.comment }}”</p> }
+        @if (r.id === mine()) { <p class="text-xs text-muted-foreground">{{ 'REVIEW_LIST.YOURS' | translate }}</p> }
+        @else { <app-report-button itemType="REVIEW" [itemId]="r.id" /> }
       </article>
       }
     </div>
@@ -67,8 +70,9 @@ export class ReviewList {
     const query = { page, limit: PAGE_SIZE, sort: this.sort() };
     return this.of() === 'ARTISAN' ? this.catalog.artisanReviews(this.id(), query) : this.catalog.guideReviews(this.id(), query);
   });
-  protected readonly stars = stars;
   protected readonly avatarUrl = avatarUrl;
+  /** The id of the client's own review, which they cannot report. */
+  protected readonly mine = signal<string | null>(null);
 
   constructor() {
     effect(() => {
@@ -77,6 +81,14 @@ export class ReviewList {
         this.sort.set('newest');
         this.list.reload();
       });
+    });
+    const session = inject(Session);
+    const reviews = inject(ReviewsService);
+    effect((onCleanup) => {
+      this.mine.set(null);
+      if (!session.isClient()) return;
+      const asked = reviews.mineOf({ type: this.of(), id: this.id() }).subscribe({ next: (r) => this.mine.set(r?.id ?? null), error: () => undefined });
+      onCleanup(() => asked.unsubscribe());
     });
   }
 

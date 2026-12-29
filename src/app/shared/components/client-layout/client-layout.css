@@ -99,6 +99,7 @@
 
 @media (max-width: 1099px) {
   .cl-root {
+    --cl-offset: 52px;
     height: var(--screen);
     min-height: 0;
   }

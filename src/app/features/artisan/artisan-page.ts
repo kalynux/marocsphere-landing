@@ -13,6 +13,7 @@ import { FormError } from '@shared/components/form-error/form-error';
 import { HeartButton } from '@shared/components/heart-button';
 import { ListFoot } from '@shared/components/list-foot';
 import { Rating } from '@shared/components/rating';
+import { ReportButton } from '@shared/components/report-button';
 import { ReviewList } from '@shared/components/review-list';
 import { VisitPointCard } from '@shared/components/visit-point';
 import { avatarUrl, fullName } from '@shared/utils/display.utils';
@@ -31,7 +32,7 @@ const PRODUCTS_PAGE = 24;
  */
 @Component({
   selector: 'app-artisan-page',
-  imports: [RouterLink, TranslatePipe, FormError, HeartButton, ListFoot, ProductCardView, Rating, ReviewList, VisitPointCard],
+  imports: [RouterLink, TranslatePipe, FormError, HeartButton, ListFoot, ProductCardView, Rating, ReportButton, ReviewList, VisitPointCard],
   providers: [ItemActions],
   templateUrl: './artisan-page.html',
   styleUrls: ['./artisan-page.css'],

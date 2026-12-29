@@ -36,6 +36,10 @@ export class MessagingService {
     return this.api.post('/account/support/conversations');
   }
 
+  supportConversation(id: string): Observable<Conversation> {
+    return this.api.get(`/account/support/conversations/${enc(id)}`);
+  }
+
   supportMessages(id: string, query: Query = {}): Observable<Message[]> {
     return this.api.get(`/account/support/conversations/${enc(id)}/messages`, query);
   }

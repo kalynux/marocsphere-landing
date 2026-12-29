@@ -45,7 +45,8 @@ export interface AppNotification {
 export interface Conversation {
   id: string;
   type: 'DIRECT' | 'SUPPORT';
-  with: { type: string; id: string; name: string };
+  /** `name`: `null` once their account is closed, and for support before an agent answers. */
+  with: { type: string; id: string | null; name: string | null };
   lastMessagePreview: string | null;
   lastMessageAt: string | null;
   lastMessageMine: boolean;
@@ -59,7 +60,7 @@ export interface Message {
   id: string;
   conversationId: string;
   senderRole: Role;
-  senderName: string;
+  senderName: string | null;
   mine: boolean;
   body: string;
   createdAt: string;
@@ -70,7 +71,8 @@ export interface Message {
 export interface ReviewTarget {
   type: 'ARTISAN' | 'GUIDE';
   id: string;
-  name: string;
+  /** `null` once their account is closed: they cannot be reviewed any more. */
+  name: string | null;
 }
 
 export interface OwnReview {

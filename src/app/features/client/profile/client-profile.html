@@ -188,24 +188,7 @@
         }
 
         @case ('reviews') {
-        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4">
-          <h2 class="font-heading font-bold text-lg">{{ 'CLIENT_PROFILE.TAB_REVIEWS' | translate }}</h2>
-          @if (reviews().length === 0) {
-          <p class="text-sm text-muted-foreground">{{ 'CLIENT_PROFILE.NO_REVIEWS' | translate }}</p>
-          }
-          @for (rv of reviews(); track rv.id) {
-          <div class="p-4 rounded-2xl border border-border flex items-start justify-between gap-3">
-            <div class="text-sm space-y-1">
-              <a [routerLink]="reviewTargetLink(rv)" class="font-semibold hover:text-primary">{{ rv.target.name }}</a>
-              <p class="text-amber-500 text-xs" [attr.aria-label]="rv.rating + '/5'">{{ '★★★★★'.slice(0, rv.rating) }}<span class="text-muted">{{ '★★★★★'.slice(rv.rating) }}</span></p>
-              @if (rv.comment) { <p class="text-muted-foreground">{{ rv.comment }}</p> }
-              <p class="text-[11px] text-muted-foreground">{{ rv.createdAt | msDate }}</p>
-              @if (rv.hidden) { <p class="text-[11px] text-amber-700">{{ 'CLIENT_PROFILE.REVIEW_HIDDEN' | translate }}</p> }
-            </div>
-            <button type="button" (click)="removeReview(rv)" class="p-2 rounded-lg hover:bg-red-50 text-red-600" [attr.aria-label]="'CLIENT_PROFILE.DELETE' | translate"><iconify-icon icon="lucide:trash-2"></iconify-icon></button>
-          </div>
-          }
-        </div>
+        <app-my-reviews />
         }
         }
       </section>

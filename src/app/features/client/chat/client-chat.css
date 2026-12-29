@@ -60,7 +60,7 @@
 }
 
 .cc-search input::placeholder {
-  color: #E3DFD5;
+  color: #756B64;
 }
 
 .cc-sidebar__list {
@@ -227,6 +227,7 @@
 }
 
 .cc-chat-header__name {
+  display: block;
   font-weight: 600;
   font-size: 0.95rem;
   margin: 0;
@@ -348,7 +349,7 @@
 }
 
 .cc-chat-composer__input::placeholder {
-  color: #E3DFD5;
+  color: #756B64;
 }
 
 .cc-chat-composer__send {
@@ -425,18 +426,12 @@
 
 @media (max-width: 768px) {
   .cc-layout {
-    padding: 0 1rem 1.5rem;
+    padding: 0.5rem 0.75rem;
     flex-direction: column;
-    height: auto;
-    min-height: calc(var(--screen) - var(--cl-offset, 0px));
   }
-  .cc-sidebar { width: 100%; min-width: 100%; border-radius: 16px; }
+  .cc-sidebar { width: 100%; min-width: 100%; flex: 1; border-radius: 16px; }
   .cc-sidebar--hidden { display: none; }
-  .cc-chat-panel { min-height: calc(var(--screen) - var(--cl-offset, 0px)); border-radius: 16px; }
+  .cc-chat-panel { min-height: 0; border-radius: 16px; }
   .cc-chat-panel--hidden { display: none; }
   .cc-chat-header__back { display: inline-flex; }
-}
-
-@media (max-width: 640px) {
-  .cc-layout { padding: 0 0.75rem 1rem; }
 }

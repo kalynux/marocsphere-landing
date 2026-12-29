@@ -675,7 +675,8 @@
     "SELECT_DESC": "Pick a guide from the list to start chatting.",
     "ROLE_GUIDE": "Guide",
     "ROLE_ARTISAN": "Artisan",
-    "CLOSED": "This conversation is closed."
+    "CLOSED": "This conversation is closed.",
+    "ACCOUNT_CLOSED": "This person closed their account: you can no longer write to them."
   },
   "MARKETPLACE": {
     "POPULAR_DESTINATIONS": "Popular destinations",
@@ -757,7 +758,7 @@
   "CHAT": {
     "OLDER": "Earlier messages",
     "SEND": "Send",
-    "ERROR_SEND": "The message could not be sent. Try again."
+    "NOT_FOUND": "This conversation cannot be found."
   },
   "NOTIF_PAGE": {
     "UNREAD_COUNT": "{{count}} unread",
@@ -782,20 +783,10 @@
     "NO_NOTIFICATIONS": "No notifications"
   },
   "RATING": {
-    "CLOSE": "Close",
-    "COMMENT_PLACEHOLDER": "Your comment...",
-    "DIALOG_ARIA": "Rating dialog",
-    "LATER": "Later",
-    "PENDING": "Pending",
-    "RATE_STAR": "Rate {{star}} star",
-    "RATE_STARS": "Rate {{star}} stars",
-    "SUBMIT": "Submit",
-    "SUBMITTING": "Submitting...",
-    "SUBTITLE": "Share your experience",
-    "THANK_YOU": "Thank you for your review!",
-    "TITLE": "Your opinion matters",
     "NEW": "New",
-    "ARIA": "Rated {{rating}} out of 5, based on {{count}} reviews"
+    "ARIA": "Rated {{rating}} out of 5, based on {{count}} reviews",
+    "YOUR_STARS": "Your rating",
+    "STARS_OF_FIVE": "{{count}} out of 5 stars"
   },
   "ARTISAN_PROFILE": {
     "ASSURANCE_FAIR_TEXT": "We guarantee fair compensation for artisans on every piece sold.",
@@ -885,8 +876,7 @@
     "PASSWORD_WRONG": "The current password is incorrect.",
     "PASSWORD_CHANGED": "Password changed.",
     "ERROR_FORM": "Check the form fields.",
-    "NO_REVIEWS": "You have not written any review yet.",
-    "REVIEW_HIDDEN": "This review was hidden by moderation."
+    "NO_REVIEWS": "You have not written any review yet."
   },
   "GUIDE_PROFILE": {
     "ABOUT": "About",
@@ -908,7 +898,9 @@
     "CONNECTING": "Connecting to support...",
     "SERVICE": "Customer Service",
     "WELCOME_TITLE": "Welcome!",
-    "WELCOME_DESC": "Ask your question, a support agent will reply shortly."
+    "WELCOME_DESC": "Ask your question, a support agent will reply shortly.",
+    "CLOSED": "Support closed this request.",
+    "START_NEW": "New request"
   },
   "CATEGORY": {
     "TEXTILES": "Textiles",
@@ -938,11 +930,11 @@
     },
     "CLIENT_BOOKING_REJECTED": {
       "TITLE": "Booking declined",
-      "MESSAGE": "{{reference}} — “{{title}}” was declined. You are refunded."
+      "MESSAGE": "{{reference}} — “{{title}}” was declined. Nothing was charged."
     },
     "CLIENT_BOOKING_EXPIRED": {
       "TITLE": "Booking expired",
-      "MESSAGE": "{{reference}} — “{{title}}” got no answer in time."
+      "MESSAGE": "{{reference}} — “{{title}}” got no answer in time. Nothing was charged."
     },
     "CLIENT_BOOKING_CANCELLED": {
       "TITLE": "Booking cancelled",
@@ -954,7 +946,7 @@
     },
     "CLIENT_BOOKING_REFUNDED": {
       "TITLE": "Refund",
-      "MESSAGE": "A refund was issued for {{reference}}."
+      "MESSAGE": "{{amount}} refunded for {{reference}}."
     },
     "CLIENT_ORDER_PAID": {
       "TITLE": "Order paid",
@@ -978,7 +970,7 @@
     },
     "CLIENT_ORDER_REFUNDED": {
       "TITLE": "Refund",
-      "MESSAGE": "A refund was issued for {{reference}}."
+      "MESSAGE": "{{amount}} refunded for {{reference}}."
     },
     "MESSAGE_RECEIVED": {
       "TITLE": "New message",
@@ -987,6 +979,18 @@
     "SUPPORT_CONVERSATION_CLOSED": {
       "TITLE": "Support request closed",
       "MESSAGE": "Support closed your request. Write to us again if needed."
+    },
+    "CLIENT_BOOKING_REMINDER": {
+      "TITLE": "Coming up",
+      "MESSAGE": "“{{title}}” starts on {{startAt}}. The address and the number to call are on your booking."
+    },
+    "REPORT_DECIDED_ACTION_TAKEN": {
+      "TITLE": "Your report",
+      "MESSAGE": "We looked at what you reported and took action. Thank you."
+    },
+    "REPORT_DECIDED_NO_PROBLEM_FOUND": {
+      "TITLE": "Your report",
+      "MESSAGE": "We looked at what you reported and found no problem. Thank you."
     }
   },
   "LANDMARK_PRICE": {
@@ -1099,7 +1103,8 @@
     "PAY": "Pay {{amount}}",
     "SECURE": "Secure payment by Stripe. MarocSphere never sees your card.",
     "CONFIRMING": "Confirming your payment…",
-    "CONFIRMING_TEXT": "This usually takes a few seconds. You can leave this page: we will let you know."
+    "CONFIRMING_TEXT": "This usually takes a few seconds. You can leave this page: we will let you know.",
+    "UNAVAILABLE_TRY_LATER": "The payment service does not answer: nothing changed. Try again in a moment."
   },
   "BOOK": {
     "TITLE": "Book",
@@ -1149,14 +1154,6 @@
     "YOUR_MESSAGE": "Your message",
     "REJECTION_REASON": "Reason for declining",
     "CANCELLATION_REASON": "Reason for cancelling",
-    "WRITE_REVIEW": "Review {{name}}",
-    "YOUR_REVIEW": "Your review of {{name}}",
-    "RATING": "Rating",
-    "REVIEW_PLACEHOLDER": "Tell us about your experience (optional)",
-    "REVIEW_SAVED": "Thank you, your review is published.",
-    "REVIEW_NOT_ALLOWED": "You can review after a completed booking.",
-    "SEND_REVIEW": "Publish my review",
-    "UPDATE_REVIEW": "Update my review",
     "PRICE_HOUR": "Price per hour",
     "PRICE_PERSON": "Price per person",
     "REFUNDED": "Refunded",
@@ -1169,7 +1166,8 @@
     "CANCEL_REASON_PLACEHOLDER": "Reason (optional)",
     "CANCEL_YES": "Yes, cancel",
     "CANCEL_NO": "No, keep it",
-    "CANNOT_CANCEL": "It can no longer be cancelled."
+    "CANNOT_CANCEL": "It can no longer be cancelled.",
+    "CALL": "Phone"
   },
   "BOOKING_STATUS": {
     "PENDING_PAYMENT": "To pay",
@@ -1209,7 +1207,9 @@
     "CANCEL_CONFIRM": "Cancel this order?",
     "CANCEL_REFUND": "It has not shipped yet: you will be refunded {{amount}}.",
     "CANCEL_YES": "Yes, cancel",
-    "CANNOT_CANCEL": "It has already shipped and can no longer be cancelled."
+    "CANNOT_CANCEL": "It has already shipped and can no longer be cancelled.",
+    "PROBLEM": "A problem with the parcel?",
+    "CONTACT_SUPPORT": "Write to support"
   },
   "ORDER_STATUS": {
     "AWAITING_PAYMENT": "To pay",
@@ -1371,12 +1371,74 @@
     "RATING_DESC": "Highest rating",
     "RATING_ASC": "Lowest rating",
     "EMPTY": "No reviews yet.",
-    "FORMER_CLIENT": "A former client"
+    "FORMER_CLIENT": "A former client",
+    "YOURS": "Your review"
   },
   "GALLERY": {
     "ENLARGE": "Enlarge the photo",
     "PHOTO": "Photo {{number}}",
     "PREVIOUS": "Previous photo",
     "NEXT": "Next photo"
+  },
+  "REVIEW_FORM": {
+    "TITLE": "Review {{name}}",
+    "YOURS": "Your review of {{name}}",
+    "COMMENT": "Tell us about your experience",
+    "SEND": "Publish my review",
+    "UPDATE": "Update my review",
+    "SAVED": "Thank you, your review is saved.",
+    "NOT_ALLOWED": "You can review them after a session or a delivery.",
+    "GONE": "This person is no longer on MarocSphere.",
+    "HIDDEN": "The MarocSphere team hid this review. Changing it does not bring it back.",
+    "HIDDEN_REASON": "Reason: {{reason}}"
+  },
+  "MY_REVIEWS": {
+    "TO_WRITE": "Reviews to write",
+    "LAST_SESSION": "Last session on {{date}}",
+    "WRITE": "Write a review",
+    "NOBODY": "Nobody to review for now. After a session or a delivery, the artisan or guide shows here.",
+    "EDIT": "Edit",
+    "DELETE_CONFIRM": "Delete this review?",
+    "CLOSED_ACCOUNT": "Closed account"
+  },
+  "PLATFORM_REVIEW": {
+    "TITLE": "Your opinion of MarocSphere",
+    "TEXT": "Once our team has read it, it can be shown on the site.",
+    "QUESTION": "What do you think of MarocSphere?",
+    "QUESTION_TEXT": "A few words help us, and other travellers.",
+    "COMMENT": "Your comment",
+    "SEND": "Send my review",
+    "UPDATE": "Save the changes",
+    "LATER": "Later",
+    "THANKS": "Thank you for your review!",
+    "READ_FIRST": "Our team reads every review before it shows.",
+    "READ_AGAIN": "Our team reads a changed review again before it shows.",
+    "STATUS_PENDING": "Our team will read your review.",
+    "STATUS_APPROVED": "Your review is accepted: it can be shown on the site.",
+    "STATUS_REJECTED": "Your review was not accepted.",
+    "REJECTION_REASON": "Reason: {{reason}}"
+  },
+  "REPORT": {
+    "REPORT": "Report",
+    "TITLE": "Report a problem",
+    "WHY": "What is wrong?",
+    "REASON_SCAM": "It is a scam",
+    "REASON_FALSE_INFORMATION": "The information is false or misleading",
+    "REASON_COUNTERFEIT": "It is fake, or copied from someone else’s work",
+    "REASON_OFFENSIVE": "Insults, hate or harassment",
+    "REASON_SEXUAL_OR_VIOLENT": "Sexual or violent content",
+    "REASON_PAYMENT_OUTSIDE": "They ask to pay outside MarocSphere",
+    "REASON_SPAM": "Advertising or spam",
+    "REASON_OTHER": "Something else",
+    "NOTE": "Tell us more",
+    "NOTICE": "Only the MarocSphere team reads your report. The person concerned is not told.",
+    "MESSAGE_NOTICE": "The MarocSphere team will be able to read the whole conversation. The person concerned is not told.",
+    "SEND": "Send",
+    "SENT": "Thank you, we will look at it and tell you here, in your notifications.",
+    "ALREADY_OPEN": "You already reported this: we are looking at it.",
+    "LIMIT_REACHED": "We are already looking at it.",
+    "NOT_ALLOWED": "You cannot report what is yours.",
+    "GONE": "It is no longer online.",
+    "FORBIDDEN": "Your account cannot send reports."
   }
 }

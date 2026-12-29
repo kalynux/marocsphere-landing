@@ -675,7 +675,8 @@
     "SELECT_DESC": "Choisissez un guide dans la liste pour commencer à discuter.",
     "ROLE_GUIDE": "Guide",
     "ROLE_ARTISAN": "Artisan",
-    "CLOSED": "Cette conversation est fermée."
+    "CLOSED": "Cette conversation est fermée.",
+    "ACCOUNT_CLOSED": "Cette personne a fermé son compte : vous ne pouvez plus lui écrire."
   },
   "MARKETPLACE": {
     "POPULAR_DESTINATIONS": "Destinations populaires",
@@ -757,7 +758,7 @@
   "CHAT": {
     "OLDER": "Messages précédents",
     "SEND": "Envoyer",
-    "ERROR_SEND": "Le message n'a pas pu être envoyé. Réessayez."
+    "NOT_FOUND": "Cette conversation est introuvable."
   },
   "NOTIF_PAGE": {
     "UNREAD_COUNT": "{{count}} non lue(s)",
@@ -782,20 +783,10 @@
     "NO_NOTIFICATIONS": "Aucune notification"
   },
   "RATING": {
-    "CLOSE": "Fermer",
-    "COMMENT_PLACEHOLDER": "Votre commentaire...",
-    "DIALOG_ARIA": "Boîte de dialogue d'évaluation",
-    "LATER": "Plus tard",
-    "PENDING": "En attente",
-    "RATE_STAR": "Noter {{star}} étoile",
-    "RATE_STARS": "Noter {{star}} étoiles",
-    "SUBMIT": "Envoyer",
-    "SUBMITTING": "Envoi...",
-    "SUBTITLE": "Partagez votre expérience",
-    "THANK_YOU": "Merci pour votre avis !",
-    "TITLE": "Votre avis compte",
     "NEW": "Nouveau",
-    "ARIA": "Note de {{rating}} sur 5, d’après {{count}} avis"
+    "ARIA": "Note de {{rating}} sur 5, d’après {{count}} avis",
+    "YOUR_STARS": "Votre note",
+    "STARS_OF_FIVE": "{{count}} étoile(s) sur 5"
   },
   "ARTISAN_PROFILE": {
     "ASSURANCE_FAIR_TEXT": "Nous garantissons une rémunération juste des artisans pour chaque pièce vendue.",
@@ -885,8 +876,7 @@
     "PASSWORD_WRONG": "Le mot de passe actuel est incorrect.",
     "PASSWORD_CHANGED": "Mot de passe modifié.",
     "ERROR_FORM": "Vérifiez les champs du formulaire.",
-    "NO_REVIEWS": "Vous n'avez pas encore laissé d'avis.",
-    "REVIEW_HIDDEN": "Cet avis a été masqué par la modération."
+    "NO_REVIEWS": "Vous n'avez pas encore laissé d'avis."
   },
   "GUIDE_PROFILE": {
     "ABOUT": "À propos",
@@ -908,7 +898,9 @@
     "CONNECTING": "Connexion au support...",
     "SERVICE": "Service Client",
     "WELCOME_TITLE": "Bienvenue !",
-    "WELCOME_DESC": "Posez votre question, un agent du support vous répondra rapidement."
+    "WELCOME_DESC": "Posez votre question, un agent du support vous répondra rapidement.",
+    "CLOSED": "Le support a clôturé cette demande.",
+    "START_NEW": "Nouvelle demande"
   },
   "CATEGORY": {
     "TEXTILES": "Textiles",
@@ -938,11 +930,11 @@
     },
     "CLIENT_BOOKING_REJECTED": {
       "TITLE": "Réservation refusée",
-      "MESSAGE": "{{reference}} — « {{title}} » a été refusée. Vous êtes remboursé."
+      "MESSAGE": "{{reference}} — « {{title}} » a été refusée. Rien n’a été débité."
     },
     "CLIENT_BOOKING_EXPIRED": {
       "TITLE": "Réservation expirée",
-      "MESSAGE": "{{reference}} — « {{title}} » n'a pas reçu de réponse à temps."
+      "MESSAGE": "{{reference}} — « {{title}} » n’a pas reçu de réponse à temps. Rien n’a été débité."
     },
     "CLIENT_BOOKING_CANCELLED": {
       "TITLE": "Réservation annulée",
@@ -954,7 +946,7 @@
     },
     "CLIENT_BOOKING_REFUNDED": {
       "TITLE": "Remboursement",
-      "MESSAGE": "Un remboursement a été émis pour {{reference}}."
+      "MESSAGE": "{{amount}} vous sont remboursés pour {{reference}}."
     },
     "CLIENT_ORDER_PAID": {
       "TITLE": "Commande payée",
@@ -978,7 +970,7 @@
     },
     "CLIENT_ORDER_REFUNDED": {
       "TITLE": "Remboursement",
-      "MESSAGE": "Un remboursement a été émis pour {{reference}}."
+      "MESSAGE": "{{amount}} vous sont remboursés pour {{reference}}."
     },
     "MESSAGE_RECEIVED": {
       "TITLE": "Nouveau message",
@@ -987,6 +979,18 @@
     "SUPPORT_CONVERSATION_CLOSED": {
       "TITLE": "Demande d'assistance clôturée",
       "MESSAGE": "Le support a clôturé votre demande. Écrivez-nous à nouveau si besoin."
+    },
+    "CLIENT_BOOKING_REMINDER": {
+      "TITLE": "C’est bientôt",
+      "MESSAGE": "« {{title}} » commence le {{startAt}}. L’adresse et le numéro à appeler sont sur votre réservation."
+    },
+    "REPORT_DECIDED_ACTION_TAKEN": {
+      "TITLE": "Votre signalement",
+      "MESSAGE": "Nous avons examiné ce que vous avez signalé et nous avons agi. Merci."
+    },
+    "REPORT_DECIDED_NO_PROBLEM_FOUND": {
+      "TITLE": "Votre signalement",
+      "MESSAGE": "Nous avons examiné ce que vous avez signalé et n’avons pas trouvé de problème. Merci."
     }
   },
   "LANDMARK_PRICE": {
@@ -1099,7 +1103,8 @@
     "PAY": "Payer {{amount}}",
     "SECURE": "Paiement sécurisé par Stripe. MarocSphere ne voit pas votre carte.",
     "CONFIRMING": "Confirmation du paiement…",
-    "CONFIRMING_TEXT": "Cela prend en général quelques secondes. Vous pouvez quitter cette page : nous vous prévenons."
+    "CONFIRMING_TEXT": "Cela prend en général quelques secondes. Vous pouvez quitter cette page : nous vous prévenons.",
+    "UNAVAILABLE_TRY_LATER": "Le service de paiement ne répond pas : rien n’a changé. Réessayez dans un instant."
   },
   "BOOK": {
     "TITLE": "Réserver",
@@ -1149,14 +1154,6 @@
     "YOUR_MESSAGE": "Votre message",
     "REJECTION_REASON": "Motif du refus",
     "CANCELLATION_REASON": "Motif de l'annulation",
-    "WRITE_REVIEW": "Donnez votre avis sur {{name}}",
-    "YOUR_REVIEW": "Votre avis sur {{name}}",
-    "RATING": "Note",
-    "REVIEW_PLACEHOLDER": "Racontez votre expérience (facultatif)",
-    "REVIEW_SAVED": "Merci, votre avis est publié.",
-    "REVIEW_NOT_ALLOWED": "Vous pourrez donner votre avis après une réservation terminée.",
-    "SEND_REVIEW": "Publier mon avis",
-    "UPDATE_REVIEW": "Modifier mon avis",
     "PRICE_HOUR": "Prix par heure",
     "PRICE_PERSON": "Prix par personne",
     "REFUNDED": "Remboursé",
@@ -1169,7 +1166,8 @@
     "CANCEL_REASON_PLACEHOLDER": "Motif (facultatif)",
     "CANCEL_YES": "Oui, annuler",
     "CANCEL_NO": "Non, garder",
-    "CANNOT_CANCEL": "Elle ne peut plus être annulée."
+    "CANNOT_CANCEL": "Elle ne peut plus être annulée.",
+    "CALL": "Téléphone"
   },
   "BOOKING_STATUS": {
     "PENDING_PAYMENT": "À payer",
@@ -1209,7 +1207,9 @@
     "CANCEL_CONFIRM": "Annuler cette commande ?",
     "CANCEL_REFUND": "Elle n'est pas encore expédiée : vous serez remboursé de {{amount}}.",
     "CANCEL_YES": "Oui, annuler",
-    "CANNOT_CANCEL": "Elle est déjà expédiée et ne peut plus être annulée."
+    "CANNOT_CANCEL": "Elle est déjà expédiée et ne peut plus être annulée.",
+    "PROBLEM": "Un problème avec le colis ?",
+    "CONTACT_SUPPORT": "Écrire au support"
   },
   "ORDER_STATUS": {
     "AWAITING_PAYMENT": "À payer",
@@ -1371,12 +1371,74 @@
     "RATING_DESC": "Meilleures notes",
     "RATING_ASC": "Notes les plus basses",
     "EMPTY": "Pas encore d’avis.",
-    "FORMER_CLIENT": "Un ancien client"
+    "FORMER_CLIENT": "Un ancien client",
+    "YOURS": "Votre avis"
   },
   "GALLERY": {
     "ENLARGE": "Agrandir la photo",
     "PHOTO": "Photo {{number}}",
     "PREVIOUS": "Photo précédente",
     "NEXT": "Photo suivante"
+  },
+  "REVIEW_FORM": {
+    "TITLE": "Donnez votre avis sur {{name}}",
+    "YOURS": "Votre avis sur {{name}}",
+    "COMMENT": "Racontez votre expérience",
+    "SEND": "Publier mon avis",
+    "UPDATE": "Modifier mon avis",
+    "SAVED": "Merci, votre avis est enregistré.",
+    "NOT_ALLOWED": "Vous pourrez donner votre avis après une séance ou une livraison.",
+    "GONE": "Cette personne n’est plus sur MarocSphere.",
+    "HIDDEN": "L’équipe de MarocSphere a masqué cet avis. Le modifier ne le rend pas visible à nouveau.",
+    "HIDDEN_REASON": "Raison : {{reason}}"
+  },
+  "MY_REVIEWS": {
+    "TO_WRITE": "Avis à donner",
+    "LAST_SESSION": "Dernière séance le {{date}}",
+    "WRITE": "Donner mon avis",
+    "NOBODY": "Personne à évaluer pour le moment. Après une séance ou une livraison, l’artisan ou le guide apparaît ici.",
+    "EDIT": "Modifier",
+    "DELETE_CONFIRM": "Supprimer cet avis ?",
+    "CLOSED_ACCOUNT": "Compte fermé"
+  },
+  "PLATFORM_REVIEW": {
+    "TITLE": "Votre avis sur MarocSphere",
+    "TEXT": "Une fois relu par notre équipe, il peut être montré sur le site.",
+    "QUESTION": "Que pensez-vous de MarocSphere ?",
+    "QUESTION_TEXT": "Quelques mots nous aident, et aident les autres voyageurs.",
+    "COMMENT": "Votre commentaire",
+    "SEND": "Envoyer mon avis",
+    "UPDATE": "Enregistrer les changements",
+    "LATER": "Plus tard",
+    "THANKS": "Merci pour votre avis !",
+    "READ_FIRST": "Notre équipe lit chaque avis avant qu’il apparaisse.",
+    "READ_AGAIN": "Un avis modifié est relu par notre équipe avant de réapparaître.",
+    "STATUS_PENDING": "Notre équipe va lire votre avis.",
+    "STATUS_APPROVED": "Votre avis est accepté : il peut être montré sur le site.",
+    "STATUS_REJECTED": "Votre avis n’a pas été retenu.",
+    "REJECTION_REASON": "Raison : {{reason}}"
+  },
+  "REPORT": {
+    "REPORT": "Signaler",
+    "TITLE": "Signaler un problème",
+    "WHY": "Quel est le problème ?",
+    "REASON_SCAM": "C’est une arnaque",
+    "REASON_FALSE_INFORMATION": "Les informations sont fausses ou trompeuses",
+    "REASON_COUNTERFEIT": "C’est un faux, ou une copie du travail de quelqu’un",
+    "REASON_OFFENSIVE": "Insultes, haine ou harcèlement",
+    "REASON_SEXUAL_OR_VIOLENT": "Contenu sexuel ou violent",
+    "REASON_PAYMENT_OUTSIDE": "On me demande de payer hors de MarocSphere",
+    "REASON_SPAM": "Publicité ou spam",
+    "REASON_OTHER": "Autre chose",
+    "NOTE": "Précisez",
+    "NOTICE": "Seule l’équipe de MarocSphere lit votre signalement. La personne concernée n’est pas prévenue.",
+    "MESSAGE_NOTICE": "L’équipe de MarocSphere pourra lire toute la conversation. La personne concernée n’est pas prévenue.",
+    "SEND": "Envoyer",
+    "SENT": "Merci, nous allons regarder et vous répondre ici, dans vos notifications.",
+    "ALREADY_OPEN": "Vous l’avez déjà signalé : nous l’examinons.",
+    "LIMIT_REACHED": "Nous l’examinons déjà.",
+    "NOT_ALLOWED": "Vous ne pouvez pas signaler ce qui est à vous.",
+    "GONE": "Ce n’est plus en ligne.",
+    "FORBIDDEN": "Votre compte ne permet pas de signaler."
   }
 }

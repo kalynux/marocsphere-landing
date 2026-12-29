@@ -11,6 +11,7 @@ import { FormError } from '@shared/components/form-error/form-error';
 import { Gallery } from '@shared/components/gallery';
 import { HeartButton } from '@shared/components/heart-button';
 import { Rating } from '@shared/components/rating';
+import { ReportButton } from '@shared/components/report-button';
 import { LanguagesPipe } from '@shared/pipes/language.pipe';
 import { DurationPipe } from '@shared/pipes/date-time.pipe';
 import { MadPipe } from '@shared/pipes/mad.pipe';
@@ -21,7 +22,7 @@ import { valueOf } from '@shared/utils/resource';
 /** One guide experience (server-rendered); it replaces the legacy marketplace pop-up. */
 @Component({
   selector: 'app-experience-page',
-  imports: [RouterLink, TranslatePipe, MadPipe, DurationPipe, LanguagesPipe, FormError, Gallery, HeartButton, Rating],
+  imports: [RouterLink, TranslatePipe, MadPipe, DurationPipe, LanguagesPipe, FormError, Gallery, HeartButton, Rating, ReportButton],
   providers: [ItemActions],
   templateUrl: './experience-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

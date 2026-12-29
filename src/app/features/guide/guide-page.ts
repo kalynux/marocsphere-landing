@@ -13,6 +13,7 @@ import { FormError } from '@shared/components/form-error/form-error';
 import { HeartButton } from '@shared/components/heart-button';
 import { ListFoot } from '@shared/components/list-foot';
 import { Rating } from '@shared/components/rating';
+import { ReportButton } from '@shared/components/report-button';
 import { ReviewList } from '@shared/components/review-list';
 import { VisitPointCard } from '@shared/components/visit-point';
 import { LanguagesPipe } from '@shared/pipes/language.pipe';
@@ -25,7 +26,7 @@ import { valueOf } from '@shared/utils/resource';
 /** A guide's public page (server-rendered): profile, experiences, private tour, reviews. */
 @Component({
   selector: 'app-guide-page',
-  imports: [RouterLink, TranslatePipe, MadPipe, LanguagesPipe, ExperienceCardView, FormError, HeartButton, ListFoot, Rating, ReviewList, VisitPointCard],
+  imports: [RouterLink, TranslatePipe, MadPipe, LanguagesPipe, ExperienceCardView, FormError, HeartButton, ListFoot, Rating, ReportButton, ReviewList, VisitPointCard],
   providers: [ItemActions],
   templateUrl: './guide-page.html',
   styleUrls: ['./guide-page.css'],

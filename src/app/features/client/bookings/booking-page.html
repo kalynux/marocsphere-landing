@@ -42,8 +42,14 @@
           <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.DURATION' | translate }}</span><span class="font-semibold">{{ b.durationMinutes | msDuration }}</span></div>
           }
           <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.WITH' | translate }}</span>
-            @if (providerLink(); as link) { <a [routerLink]="link" class="font-semibold hover:text-primary">{{ b.provider.name }}</a> }
+            @if (!b.provider.name) { <span class="font-semibold">{{ 'MY_REVIEWS.CLOSED_ACCOUNT' | translate }}</span> }
+            @else if (providerLink(); as link) { <a [routerLink]="link" class="font-semibold hover:text-primary">{{ b.provider.name }}</a> }
           </div>
+          @if (b.provider.phone; as phone) {
+          <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.CALL' | translate }}</span>
+            <a [href]="'tel:' + phone.replaceAll(' ', '')" dir="ltr" class="font-semibold hover:text-primary w-fit">{{ phone }}</a>
+          </div>
+          }
           @if (b.city) {
           <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.CITY' | translate }}</span><span class="font-semibold">{{ b.city }}</span></div>
           }
@@ -52,7 +58,7 @@
             <span class="font-semibold">{{ b.meetingPoint }}</span>
             @if (b.meetingAddress) { <span>{{ addressLine(b) }}</span> }
           </div>
-          } @else if (b.offeringType === 'WORKSHOP' && b.status !== 'CONFIRMED') {
+          } @else if (b.offeringType === 'WORKSHOP' && (b.status === 'PENDING_PAYMENT' || b.status === 'AWAITING_CONFIRMATION')) {
           <p class="sm:col-span-2 text-xs text-muted-foreground">{{ 'BOOKINGS.ADDRESS_AFTER_CONFIRM' | translate }}</p>
           }
           @if (b.message) {
@@ -66,24 +72,8 @@
           }
         </div>
 
-        @if (b.status === 'COMPLETED') {
-        <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-3">
-          <h2 class="font-heading font-bold text-lg">{{ (reviewed() ? 'BOOKINGS.YOUR_REVIEW' : 'BOOKINGS.WRITE_REVIEW') | translate: { name: b.provider.name } }}</h2>
-          <div class="flex gap-1" role="radiogroup" [attr.aria-label]="'BOOKINGS.RATING' | translate">
-            @for (s of stars; track s) {
-            <button type="button" role="radio" [attr.aria-checked]="rating() === s" [attr.aria-label]="s" (click)="rating.set(s)" class="text-2xl">
-              <iconify-icon [icon]="s <= rating() ? 'mdi:star' : 'mdi:star-outline'" class="text-amber-500"></iconify-icon>
-            </button>
-            }
-          </div>
-          <textarea rows="3" maxlength="2000" class="border border-border rounded-xl px-3 py-2 bg-background resize-none text-sm"
-            [placeholder]="'BOOKINGS.REVIEW_PLACEHOLDER' | translate" [ngModel]="comment()" (ngModelChange)="comment.set($event)"></textarea>
-          @if (reviewError()) { <p class="text-xs text-red-600" role="alert">{{ reviewError() | translate }}</p> }
-          @if (reviewSaved()) { <p class="text-xs text-emerald-700" role="status">{{ 'BOOKINGS.REVIEW_SAVED' | translate }}</p> }
-          <button type="button" (click)="saveReview()" [disabled]="rating() < 1 || savingReview()" class="self-start px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-50">
-            {{ (reviewed() ? 'BOOKINGS.UPDATE_REVIEW' : 'BOOKINGS.SEND_REVIEW') | translate }}
-          </button>
-        </div>
+        @if (reviewTarget(); as target) {
+        <app-review-form [target]="target" class="bg-card border border-border rounded-3xl p-6 shadow-sm" />
         }
       </section>
 
@@ -106,6 +96,7 @@
           [returnPath]="'/account/bookings/' + b.id + '?paid=1'" (paid)="onPaid($event)" />
         }
 
+        <app-form-error [text]="cancelError()" />
         @if (canCancel()) {
         @if (!cancelOpen()) {
         <button type="button" (click)="cancelOpen.set(true)" class="w-full py-2.5 rounded-xl border border-red-200 text-red-700 text-sm font-semibold hover:bg-red-50">{{ 'BOOKINGS.CANCEL' | translate }}</button>
@@ -114,8 +105,8 @@
           <p class="font-semibold">{{ 'BOOKINGS.CANCEL_CONFIRM' | translate }}</p>
           <p class="text-xs text-muted-foreground">{{ 'BOOKINGS.CANCEL_REFUND_' + cancelRefund() | translate: { amount: (b.amount | mad) } }}</p>
           <textarea rows="2" maxlength="500" class="border border-border rounded-xl px-3 py-2 bg-background resize-none"
+            [attr.aria-label]="'BOOKINGS.CANCEL_REASON_PLACEHOLDER' | translate"
             [placeholder]="'BOOKINGS.CANCEL_REASON_PLACEHOLDER' | translate" [ngModel]="cancelReason()" (ngModelChange)="cancelReason.set($event)"></textarea>
-          @if (cancelError()) { <p class="text-xs text-red-600" role="alert">{{ cancelError() | translate }}</p> }
           <div class="flex gap-2">
             <button type="button" (click)="cancel()" [disabled]="cancelling()" class="flex-1 py-2 rounded-xl bg-red-600 text-white font-semibold disabled:opacity-50">{{ 'BOOKINGS.CANCEL_YES' | translate }}</button>
             <button type="button" (click)="cancelOpen.set(false)" class="flex-1 py-2 rounded-xl border border-border font-semibold">{{ 'BOOKINGS.CANCEL_NO' | translate }}</button>

@@ -19,6 +19,9 @@ const NOTIFICATION_KINDS = [
   ...['PAID', 'SHIPPED', 'DELIVERED', 'DELIVERY_PROBLEM', 'CANCELLED', 'REFUNDED'].map((s) => `CLIENT_ORDER_${s}`),
   'MESSAGE_RECEIVED',
   'SUPPORT_CONVERSATION_CLOSED',
+  'CLIENT_BOOKING_REMINDER',
+  'REPORT_DECIDED_ACTION_TAKEN',
+  'REPORT_DECIDED_NO_PROBLEM_FOUND',
 ];
 // From src/app/core/models/catalog.ts (`'CATEGORY.' + p.category`).
 const PRODUCT_CATEGORIES = ['TEXTILES', 'HOME_DECOR', 'JEWELRY', 'POTTERY_CERAMICS', 'LEATHERWORK', 'METALWORK', 'WOODWORK',
@@ -43,6 +46,9 @@ const DYNAMIC = [
   // Of assets/map/sights.json only.
   'LANDMARK_CATEGORY.CRAFT',
   ...['FREE', 'LOW', 'MEDIUM', 'HIGH'].map((p) => `LANDMARK_PRICE.${p}`),
+  ...['PENDING', 'APPROVED', 'REJECTED'].map((s) => `PLATFORM_REVIEW.STATUS_${s}`),
+  // From src/app/core/services/reports.service.ts.
+  ...['SCAM', 'FALSE_INFORMATION', 'COUNTERFEIT', 'OFFENSIVE', 'SEXUAL_OR_VIOLENT', 'PAYMENT_OUTSIDE', 'SPAM', 'OTHER'].map((r) => `REPORT.REASON_${r}`),
   ...PRODUCT_DETAIL_LEAVES.map((l) => `PRODUCT_DETAILS.${l}`),
   ...BOOKING_STATUSES.flatMap((s) => [`BOOKING_STATUS.${s}`, `BOOKING_STATUS_TEXT.${s}`]),
   ...ORDER_STATUSES.flatMap((s) => [`ORDER_STATUS.${s}`, `ORDER_STATUS_TEXT.${s}`]),

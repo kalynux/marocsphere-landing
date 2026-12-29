@@ -2,6 +2,8 @@ import { signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Message } from '@core/models/engagement';
 import { Query } from '@core/api/api';
+import { ApiError } from '@core/api/api-error';
+import { ErrorTexts } from '@core/api/error-texts';
 
 const PAGE = 50;
 
@@ -14,19 +16,24 @@ export class ChatThread {
   readonly loading = signal(false);
   readonly sending = signal(false);
   readonly hasOlder = signal(false);
+  /** A translation key or a finished text (`app-form-error`). */
   readonly error = signal('');
+  /** Nobody can write in it any more: support closed it, or the other person closed their account. */
+  readonly closed = signal(false);
   private id: string | null = null;
   private polling = false;
 
   constructor(
     private readonly fetch: (id: string, query: Query) => Observable<Message[]>,
     private readonly post: (id: string, body: string) => Observable<Message>,
+    private readonly texts: ErrorTexts,
   ) {}
 
   open(id: string): void {
     this.id = id;
     this.messages.set([]);
     this.error.set('');
+    this.closed.set(false);
     this.loading.set(true);
     this.fetch(id, { limit: PAGE }).subscribe({
       next: (list) => {
@@ -35,16 +42,12 @@ export class ChatThread {
         this.hasOlder.set(list.length === PAGE);
         this.loading.set(false);
       },
-      error: () => {
+      error: (err: unknown) => {
+        if (id !== this.id) return;
         this.loading.set(false);
-        this.error.set('COMMON.ERROR_GENERIC');
+        this.error.set(this.texts.of(err, { NOT_FOUND: 'CHAT.NOT_FOUND' }));
       },
     });
-  }
-
-  close(): void {
-    this.id = null;
-    this.messages.set([]);
   }
 
   /** New messages since the last one shown; quiet on failure (the next poll tries again). */
@@ -73,6 +76,7 @@ export class ChatThread {
         this.messages.update((current) => merge(list, current));
         this.hasOlder.set(list.length === PAGE);
       },
+      error: (err: unknown) => this.error.set(this.texts.of(err)),
     });
   }
 
@@ -90,9 +94,11 @@ export class ChatThread {
           this.messages.update((current) => merge(current, [message]));
           resolve(true);
         },
-        error: () => {
+        error: (err: unknown) => {
           this.sending.set(false);
-          this.error.set('CHAT.ERROR_SEND');
+          const over = ['ACCOUNT_CLOSED', 'SUPPORT_CONVERSATION_CLOSED'].includes(ApiError.from(err).code);
+          if (over) this.closed.set(true);
+          else this.error.set(this.texts.of(err, { NOT_FOUND: 'CHAT.NOT_FOUND' }));
           resolve(false);
         },
       });

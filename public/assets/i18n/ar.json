@@ -675,7 +675,8 @@
     "SELECT_DESC": "اختر مرشداً من القائمة لبدء الدردشة.",
     "ROLE_GUIDE": "مرشد",
     "ROLE_ARTISAN": "حرفي",
-    "CLOSED": "هذه المحادثة مغلقة."
+    "CLOSED": "هذه المحادثة مغلقة.",
+    "ACCOUNT_CLOSED": "أغلق هذا الشخص حسابه: لم يعد بإمكانك مراسلته."
   },
   "MARKETPLACE": {
     "POPULAR_DESTINATIONS": "الوجهات الشهيرة",
@@ -757,7 +758,7 @@
   "CHAT": {
     "OLDER": "الرسائل السابقة",
     "SEND": "إرسال",
-    "ERROR_SEND": "تعذر إرسال الرسالة. حاول مرة أخرى."
+    "NOT_FOUND": "هذه المحادثة غير موجودة."
   },
   "NOTIF_PAGE": {
     "UNREAD_COUNT": "{{count}} غير مقروءة",
@@ -782,20 +783,10 @@
     "NO_NOTIFICATIONS": "لا توجد إشعارات"
   },
   "RATING": {
-    "CLOSE": "إغلاق",
-    "COMMENT_PLACEHOLDER": "تعليقك...",
-    "DIALOG_ARIA": "نافذة التقييم",
-    "LATER": "لاحقاً",
-    "PENDING": "قيد الانتظار",
-    "RATE_STAR": "قيّم {{star}} نجمة",
-    "RATE_STARS": "قيّم {{star}} نجوم",
-    "SUBMIT": "إرسال",
-    "SUBMITTING": "جارٍ الإرسال...",
-    "SUBTITLE": "شارك تجربتك",
-    "THANK_YOU": "شكراً على تقييمك!",
-    "TITLE": "رأيك يهمنا",
     "NEW": "جديد",
-    "ARIA": "التقييم {{rating}} من 5، عدد الآراء: {{count}}"
+    "ARIA": "التقييم {{rating}} من 5، عدد الآراء: {{count}}",
+    "YOUR_STARS": "تقييمك",
+    "STARS_OF_FIVE": "{{count}} من 5 نجوم"
   },
   "ARTISAN_PROFILE": {
     "ASSURANCE_FAIR_TEXT": "نضمن أجوراً عادلة للحرفيين عن كل قطعة تُباع.",
@@ -885,8 +876,7 @@
     "PASSWORD_WRONG": "كلمة المرور الحالية غير صحيحة.",
     "PASSWORD_CHANGED": "تم تغيير كلمة المرور.",
     "ERROR_FORM": "تحقق من حقول النموذج.",
-    "NO_REVIEWS": "لم تكتب أي رأي بعد.",
-    "REVIEW_HIDDEN": "تم إخفاء هذا الرأي من قبل الإشراف."
+    "NO_REVIEWS": "لم تكتب أي رأي بعد."
   },
   "GUIDE_PROFILE": {
     "ABOUT": "نبذة",
@@ -908,7 +898,9 @@
     "CONNECTING": "جاري الاتصال بالدعم...",
     "SERVICE": "خدمة العملاء",
     "WELCOME_TITLE": "مرحبا!",
-    "WELCOME_DESC": "اطرح سؤالك، وسيقوم وكيل الدعم بالرد عليك قريبا."
+    "WELCOME_DESC": "اطرح سؤالك، وسيقوم وكيل الدعم بالرد عليك قريبا.",
+    "CLOSED": "أغلق الدعم هذا الطلب.",
+    "START_NEW": "طلب جديد"
   },
   "CATEGORY": {
     "TEXTILES": "منسوجات",
@@ -938,11 +930,11 @@
     },
     "CLIENT_BOOKING_REJECTED": {
       "TITLE": "تم رفض الحجز",
-      "MESSAGE": "{{reference}} — تم رفض «{{title}}». سيتم رد المبلغ إليك."
+      "MESSAGE": "{{reference}} — «{{title}}» رُفض. لم يُخصم أي مبلغ."
     },
     "CLIENT_BOOKING_EXPIRED": {
       "TITLE": "انتهت صلاحية الحجز",
-      "MESSAGE": "{{reference}} — لم يتلقَّ «{{title}}» رداً في الوقت المحدد."
+      "MESSAGE": "{{reference}} — لم يصل رد على «{{title}}» في الوقت المحدد. لم يُخصم أي مبلغ."
     },
     "CLIENT_BOOKING_CANCELLED": {
       "TITLE": "تم إلغاء الحجز",
@@ -954,7 +946,7 @@
     },
     "CLIENT_BOOKING_REFUNDED": {
       "TITLE": "استرداد",
-      "MESSAGE": "تم إصدار استرداد لـ {{reference}}."
+      "MESSAGE": "أُعيد إليك {{amount}} عن {{reference}}."
     },
     "CLIENT_ORDER_PAID": {
       "TITLE": "تم دفع الطلب",
@@ -978,7 +970,7 @@
     },
     "CLIENT_ORDER_REFUNDED": {
       "TITLE": "استرداد",
-      "MESSAGE": "تم إصدار استرداد لـ {{reference}}."
+      "MESSAGE": "أُعيد إليك {{amount}} عن {{reference}}."
     },
     "MESSAGE_RECEIVED": {
       "TITLE": "رسالة جديدة",
@@ -987,6 +979,18 @@
     "SUPPORT_CONVERSATION_CLOSED": {
       "TITLE": "تم إغلاق طلب الدعم",
       "MESSAGE": "أغلق الدعم طلبك. راسلنا مجدداً إذا لزم الأمر."
+    },
+    "CLIENT_BOOKING_REMINDER": {
+      "TITLE": "اقترب الموعد",
+      "MESSAGE": "«{{title}}» يبدأ في {{startAt}}. العنوان ورقم الهاتف في صفحة حجزك."
+    },
+    "REPORT_DECIDED_ACTION_TAKEN": {
+      "TITLE": "بلاغك",
+      "MESSAGE": "راجعنا ما أبلغت عنه واتخذنا إجراءً. شكراً لك."
+    },
+    "REPORT_DECIDED_NO_PROBLEM_FOUND": {
+      "TITLE": "بلاغك",
+      "MESSAGE": "راجعنا ما أبلغت عنه ولم نجد مشكلة. شكراً لك."
     }
   },
   "LANDMARK_PRICE": {
@@ -1099,7 +1103,8 @@
     "PAY": "ادفع {{amount}}",
     "SECURE": "دفع آمن عبر Stripe. لا ترى MarocSphere بطاقتك أبداً.",
     "CONFIRMING": "جارٍ تأكيد الدفع…",
-    "CONFIRMING_TEXT": "يستغرق ذلك عادةً بضع ثوانٍ. يمكنك مغادرة هذه الصفحة: سنُعلمك."
+    "CONFIRMING_TEXT": "يستغرق ذلك عادةً بضع ثوانٍ. يمكنك مغادرة هذه الصفحة: سنُعلمك.",
+    "UNAVAILABLE_TRY_LATER": "خدمة الدفع لا تستجيب: لم يتغير شيء. أعد المحاولة بعد قليل."
   },
   "BOOK": {
     "TITLE": "احجز",
@@ -1149,14 +1154,6 @@
     "YOUR_MESSAGE": "رسالتك",
     "REJECTION_REASON": "سبب الرفض",
     "CANCELLATION_REASON": "سبب الإلغاء",
-    "WRITE_REVIEW": "قيّم {{name}}",
-    "YOUR_REVIEW": "تقييمك لـ {{name}}",
-    "RATING": "التقييم",
-    "REVIEW_PLACEHOLDER": "احكِ لنا عن تجربتك (اختياري)",
-    "REVIEW_SAVED": "شكراً، تم نشر تقييمك.",
-    "REVIEW_NOT_ALLOWED": "يمكنك التقييم بعد حجز منتهٍ.",
-    "SEND_REVIEW": "نشر تقييمي",
-    "UPDATE_REVIEW": "تعديل تقييمي",
     "PRICE_HOUR": "السعر للساعة",
     "PRICE_PERSON": "السعر للشخص",
     "REFUNDED": "المبلغ المسترد",
@@ -1169,7 +1166,8 @@
     "CANCEL_REASON_PLACEHOLDER": "السبب (اختياري)",
     "CANCEL_YES": "نعم، ألغِ",
     "CANCEL_NO": "لا، احتفظ به",
-    "CANNOT_CANCEL": "لم يعد بالإمكان إلغاؤه."
+    "CANNOT_CANCEL": "لم يعد بالإمكان إلغاؤه.",
+    "CALL": "الهاتف"
   },
   "BOOKING_STATUS": {
     "PENDING_PAYMENT": "للدفع",
@@ -1209,7 +1207,9 @@
     "CANCEL_CONFIRM": "هل تريد إلغاء هذا الطلب؟",
     "CANCEL_REFUND": "لم يُشحن بعد: سيُعاد إليك {{amount}}.",
     "CANCEL_YES": "نعم، ألغِ",
-    "CANNOT_CANCEL": "تم شحنه بالفعل ولم يعد بالإمكان إلغاؤه."
+    "CANNOT_CANCEL": "تم شحنه بالفعل ولم يعد بالإمكان إلغاؤه.",
+    "PROBLEM": "هل من مشكلة في الطرد؟",
+    "CONTACT_SUPPORT": "راسل الدعم"
   },
   "ORDER_STATUS": {
     "AWAITING_PAYMENT": "للدفع",
@@ -1371,12 +1371,74 @@
     "RATING_DESC": "الأعلى تقييمًا",
     "RATING_ASC": "الأقل تقييمًا",
     "EMPTY": "لا توجد آراء بعد.",
-    "FORMER_CLIENT": "عميل سابق"
+    "FORMER_CLIENT": "عميل سابق",
+    "YOURS": "تقييمك"
   },
   "GALLERY": {
     "ENLARGE": "تكبير الصورة",
     "PHOTO": "الصورة {{number}}",
     "PREVIOUS": "الصورة السابقة",
     "NEXT": "الصورة التالية"
+  },
+  "REVIEW_FORM": {
+    "TITLE": "قيّم {{name}}",
+    "YOURS": "تقييمك لـ {{name}}",
+    "COMMENT": "احكِ لنا عن تجربتك",
+    "SEND": "نشر تقييمي",
+    "UPDATE": "تعديل تقييمي",
+    "SAVED": "شكراً، تم حفظ تقييمك.",
+    "NOT_ALLOWED": "يمكنك التقييم بعد حصة أو بعد استلام طلب.",
+    "GONE": "لم يعد هذا الشخص على MarocSphere.",
+    "HIDDEN": "أخفى فريق MarocSphere هذا التقييم. تعديله لا يعيد إظهاره.",
+    "HIDDEN_REASON": "السبب: {{reason}}"
+  },
+  "MY_REVIEWS": {
+    "TO_WRITE": "تقييمات في انتظارك",
+    "LAST_SESSION": "آخر حصة في {{date}}",
+    "WRITE": "أضف تقييمك",
+    "NOBODY": "لا أحد لتقييمه حالياً. بعد حصة أو استلام طلب، يظهر الحرفي أو المرشد هنا.",
+    "EDIT": "تعديل",
+    "DELETE_CONFIRM": "هل تريد حذف هذا التقييم؟",
+    "CLOSED_ACCOUNT": "حساب مغلق"
+  },
+  "PLATFORM_REVIEW": {
+    "TITLE": "رأيك في MarocSphere",
+    "TEXT": "بعد أن يراجعه فريقنا، يمكن عرضه على الموقع.",
+    "QUESTION": "ما رأيك في MarocSphere؟",
+    "QUESTION_TEXT": "بضع كلمات تساعدنا وتساعد بقية المسافرين.",
+    "COMMENT": "تعليقك",
+    "SEND": "إرسال رأيي",
+    "UPDATE": "حفظ التغييرات",
+    "LATER": "لاحقاً",
+    "THANKS": "شكراً على رأيك!",
+    "READ_FIRST": "يقرأ فريقنا كل رأي قبل ظهوره.",
+    "READ_AGAIN": "يعيد فريقنا قراءة الرأي بعد تعديله قبل أن يظهر من جديد.",
+    "STATUS_PENDING": "سيقرأ فريقنا رأيك.",
+    "STATUS_APPROVED": "تم قبول رأيك: يمكن عرضه على الموقع.",
+    "STATUS_REJECTED": "لم يُقبل رأيك.",
+    "REJECTION_REASON": "السبب: {{reason}}"
+  },
+  "REPORT": {
+    "REPORT": "إبلاغ",
+    "TITLE": "الإبلاغ عن مشكلة",
+    "WHY": "ما المشكلة؟",
+    "REASON_SCAM": "إنه احتيال",
+    "REASON_FALSE_INFORMATION": "المعلومات خاطئة أو مضللة",
+    "REASON_COUNTERFEIT": "منتج مقلد أو منسوخ عن عمل شخص آخر",
+    "REASON_OFFENSIVE": "إهانات أو كراهية أو تحرش",
+    "REASON_SEXUAL_OR_VIOLENT": "محتوى جنسي أو عنيف",
+    "REASON_PAYMENT_OUTSIDE": "يُطلب مني الدفع خارج MarocSphere",
+    "REASON_SPAM": "إعلان أو رسائل مزعجة",
+    "REASON_OTHER": "شيء آخر",
+    "NOTE": "أخبرنا بالمزيد",
+    "NOTICE": "فريق MarocSphere وحده يقرأ بلاغك. لا يُخبَر الشخص المعني.",
+    "MESSAGE_NOTICE": "سيتمكن فريق MarocSphere من قراءة المحادثة كاملة. لا يُخبَر الشخص المعني.",
+    "SEND": "إرسال",
+    "SENT": "شكراً، سنراجع الأمر ونخبرك هنا في إشعاراتك.",
+    "ALREADY_OPEN": "سبق أن أبلغت عن هذا: نحن نراجعه.",
+    "LIMIT_REACHED": "نحن نراجعه بالفعل.",
+    "NOT_ALLOWED": "لا يمكنك الإبلاغ عما يخصك.",
+    "GONE": "لم يعد متاحاً على الموقع.",
+    "FORBIDDEN": "حسابك لا يسمح بالإبلاغ."
   }
 }
