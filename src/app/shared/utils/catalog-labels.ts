@@ -1,9 +1,9 @@
-import { PRODUCT_CATEGORIES } from '@core/models/catalog';
+import { CRAFTS } from '@core/models/catalog';
 
-/** A craft or product category as a translation key when it is a known code, else as given. */
+/** An artisan's craft as a translation key when it is a known code, else as given (an older API sent words). */
 export function craftLabelKey(value: string | null | undefined): string {
   if (!value) return 'ARTISAN_PROFILE.DEFAULT_MASTER_ARTISAN';
-  return (PRODUCT_CATEGORIES as readonly string[]).includes(value) ? `CATEGORY.${value}` : value;
+  return (CRAFTS as readonly string[]).includes(value) ? `CRAFT.${value}` : value;
 }
 
 /** Five star slots for a 0–5 rating: 'full', 'half' or 'empty'. */

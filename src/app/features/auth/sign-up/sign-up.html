@@ -149,7 +149,7 @@
               <select formControlName="craftCategory" class="signup-select">
                 <option value="" disabled>{{ 'SIGNUP.CRAFT_CATEGORY' | translate }}</option>
                 @for (cat of craftCategories; track cat) {
-                  <option [value]="cat">{{ cat }}</option>
+                  <option [value]="cat">{{ 'CRAFT.' + cat | translate }}</option>
                 }
               </select>
             </div>

@@ -6,6 +6,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
 import { ApiError } from '@core/api/api-error';
 import { Session, dashboardUrl, isExternal } from '@core/auth/session';
+import { CRAFTS } from '@core/models/catalog';
 import { CatalogService } from '@core/services/catalog.service';
 import { CartService } from '@core/services/cart.service';
 import { Account, CooperativeSummary, RegisterRequest } from '@core/models/account';
@@ -54,7 +55,7 @@ export class SignUp {
     { code: 'ar', name: 'العربية' },
     { code: 'es', name: 'Español' },
   ];
-  readonly craftCategories = ['Tapis', 'Poterie', 'Maroquinerie', 'Bijouterie', 'Broderie', 'Menuiserie', 'Zellige', 'Autre'];
+  readonly craftCategories = CRAFTS;
 
   readonly form = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.maxLength(80)]],

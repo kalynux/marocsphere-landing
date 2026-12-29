@@ -87,7 +87,7 @@ export interface QuoteGroup {
   estimatedDays: number | null;
   international: boolean;
   dutiesPaidByRecipient: boolean;
-  problem: 'NO_PICKUP_ADDRESS' | 'NO_EXPORT' | null;
+  problem: 'NO_PICKUP_ADDRESS' | 'NO_EXPORT' | 'NO_CUSTOMS_DATA' | null;
 }
 
 export interface Quote {

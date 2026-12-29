@@ -1052,6 +1052,7 @@
     "DAYS": "{{count}} jour(s)",
     "PROBLEM_NO_PICKUP_ADDRESS": "Cet artisan ne peut pas encore expédier.",
     "PROBLEM_NO_EXPORT": "Cet artisan ne livre pas hors du Maroc.",
+    "PROBLEM_NO_CUSTOMS_DATA": "Cet artisan n’a pas encore rempli les informations de douane : la livraison hors du Maroc n’est pas possible.",
     "DUTIES": "Hors du Maroc, les droits et taxes d'importation sont payés par le destinataire à la livraison.",
     "ITEMS_TOTAL": "Articles",
     "TOTAL": "Total",
@@ -1244,5 +1245,21 @@
   },
   "TEST_SITE": {
     "BANNER": "Site de test : les paiements et les livraisons sont simulés. Rien n’est débité, expédié ni versé."
+  },
+  "CRAFT": {
+    "CARPETS": "Tapis",
+    "WEAVING": "Tissage",
+    "EMBROIDERY": "Broderie",
+    "POTTERY": "Poterie et céramique",
+    "ZELLIGE": "Zellige",
+    "LEATHERWORK": "Maroquinerie",
+    "JEWELRY": "Bijouterie",
+    "WOODWORK": "Menuiserie",
+    "METALWORK": "Dinanderie et ferronnerie",
+    "BASKETRY": "Vannerie",
+    "MUSICAL_INSTRUMENTS": "Instruments de musique",
+    "COSMETICS": "Cosmétiques naturels",
+    "FOOD": "Produits du terroir",
+    "OTHER": "Autre métier"
   }
 }

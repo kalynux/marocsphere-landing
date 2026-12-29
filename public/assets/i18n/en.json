@@ -1052,6 +1052,7 @@
     "DAYS": "{{count}} day(s)",
     "PROBLEM_NO_PICKUP_ADDRESS": "This artisan cannot ship yet.",
     "PROBLEM_NO_EXPORT": "This artisan does not ship outside Morocco.",
+    "PROBLEM_NO_CUSTOMS_DATA": "This artisan has not filled in the customs information yet: delivery outside Morocco is not possible.",
     "DUTIES": "Outside Morocco, import duties and taxes are paid by the recipient on delivery.",
     "ITEMS_TOTAL": "Items",
     "TOTAL": "Total",
@@ -1244,5 +1245,21 @@
   },
   "TEST_SITE": {
     "BANNER": "Test site: payments and deliveries are simulated. Nothing is charged, shipped or paid out."
+  },
+  "CRAFT": {
+    "CARPETS": "Carpets and rugs",
+    "WEAVING": "Weaving",
+    "EMBROIDERY": "Embroidery",
+    "POTTERY": "Pottery and ceramics",
+    "ZELLIGE": "Zellige",
+    "LEATHERWORK": "Leatherwork",
+    "JEWELRY": "Jewelry",
+    "WOODWORK": "Woodwork",
+    "METALWORK": "Metalwork",
+    "BASKETRY": "Basketry",
+    "MUSICAL_INSTRUMENTS": "Musical instruments",
+    "COSMETICS": "Natural cosmetics",
+    "FOOD": "Local food products",
+    "OTHER": "Other craft"
   }
 }
