@@ -17,9 +17,9 @@ import { FormError } from '@shared/components/form-error/form-error';
 import { Choice, ItemPicker, PickerKind } from '@shared/components/item-picker';
 import { Photo } from '@shared/components/photo';
 import { LocalTextPipe } from '@shared/pipes/local-text.pipe';
+import { smallPicture } from '@shared/utils/small-picture';
 import { NotFound } from '../../not-found/not-found';
 import { DraftPhoto, MAX_PHOTOS, MAX_TAGS, MAX_TEXT, PHOTO_TYPES, PostDraft, fileProblem } from './post-draft';
-import { smallPicture } from './small-picture';
 
 /** One text per reason a photo cannot be used, or not now. */
 const PHOTO_ERRORS: Record<string, string> = {

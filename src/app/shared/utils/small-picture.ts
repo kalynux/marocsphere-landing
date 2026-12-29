@@ -1,8 +1,8 @@
-/** The size of its square in the editor, for a sharp screen. */
+/** The size of the square it is shown in, for a sharp screen. */
 const SIDE = 320;
 
 /**
- * A small picture of a photo of this device. Drawn here: the security policy allows no `blob:` address, and ten
+ * A small picture of an image file of this device. Drawn here: the security policy allows no `blob:` address, and ten
  * photos of a phone at their full size would fill its memory. `null` when the browser cannot read it.
  */
 export async function smallPicture(file: File): Promise<string | null> {
