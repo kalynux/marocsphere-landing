@@ -2,7 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Api, Page, Query } from '../api/api';
 import { Session } from '../auth/session';
-import { Block, Group, Post } from '../models/community';
+import { ImageView } from '../models/catalog';
+import { Block, Group, OwnPost, Post, PostBody } from '../models/community';
 import { enc } from './catalog.service';
 
 const MINE = '/client/community';
@@ -46,6 +47,38 @@ export class CommunityService {
   /** The author of this post: their name is all the site knows of them. */
   blockAuthor(postId: string): Observable<Block> {
     return this.api.post(`${MINE}/blocks`, { postId });
+  }
+
+  /** One of my own, a draft or not. */
+  myPost(id: string): Observable<OwnPost> {
+    return this.api.get(`${MINE}/posts/mine/${enc(id)}`);
+  }
+
+  createDraft(body: PostBody): Observable<OwnPost> {
+    return this.api.post(`${MINE}/posts`, body);
+  }
+
+  changeDraft(id: string, body: PostBody): Observable<OwnPost> {
+    return this.api.put(`${MINE}/posts/${enc(id)}`, body);
+  }
+
+  /** One at a time: two together are refused. */
+  addPhoto(id: string, photo: File): Observable<ImageView> {
+    const form = new FormData();
+    form.append('file', photo);
+    return this.api.post(`${MINE}/posts/${enc(id)}/images`, form);
+  }
+
+  orderPhotos(id: string, imageIds: string[]): Observable<ImageView[]> {
+    return this.api.put(`${MINE}/posts/${enc(id)}/images/order`, { imageIds });
+  }
+
+  removePhoto(id: string, imageId: string): Observable<unknown> {
+    return this.api.delete(`${MINE}/posts/${enc(id)}/images/${enc(imageId)}`);
+  }
+
+  publish(id: string): Observable<OwnPost> {
+    return this.api.post(`${MINE}/posts/${enc(id)}/publish`);
   }
 
   removePost(id: string): Observable<null> {

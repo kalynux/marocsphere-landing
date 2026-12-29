@@ -1,0 +1,128 @@
+@if (off()) { <app-not-found /> } @else {
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <div class="max-w-2xl mx-auto w-full p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
+    <a routerLink="/account/posts" class="text-xs text-muted-foreground hover:text-primary flex items-center gap-1 w-fit">
+      <iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon> {{ 'COMMUNITY.MY_POSTS' | translate }}
+    </a>
+    <h1 class="text-2xl lg:text-3xl font-heading font-bold">{{ (id() ? 'COMMUNITY.FINISH_DRAFT' : 'COMMUNITY.NEW_POST') | translate }}</h1>
+
+    @switch (state()) {
+    @case ('loading') { <p class="p-6 text-center text-muted-foreground" role="status">{{ 'COMMON.LOADING' | translate }}</p> }
+    @case ('gone') {
+    <p class="p-6 text-center text-muted-foreground">{{ 'COMMUNITY.DRAFT_NOT_FOUND' | translate }} <a routerLink="/account/posts" class="underline font-semibold">{{ 'COMMUNITY.MY_POSTS' | translate }}</a></p>
+    }
+    @case ('failed') {
+    <app-form-error [text]="loadError()" />
+    <button type="button" (click)="load()" class="self-start px-4 py-2 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted">{{ 'COMMON.RETRY' | translate }}</button>
+    }
+    @default {
+    @if (waitsForAddress()) {
+    <p class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">{{ 'COMMUNITY.CONFIRM_FIRST' | translate }} <app-resend-confirmation /></p>
+    }
+    <form (submit)="$event.preventDefault(); publish()">
+      <fieldset [disabled]="!!working()" class="flex flex-col gap-6 min-w-0">
+        <div class="flex flex-col gap-1">
+          <label for="post-text" class="font-semibold text-sm">{{ 'COMMUNITY.TEXT' | translate }}</label>
+          <textarea id="post-text" rows="7" dir="auto" [maxLength]="maxText" [value]="draft.text()" (input)="draft.text.set($any($event.target).value)" [placeholder]="'COMMUNITY.TEXT_EXAMPLE' | translate" aria-describedby="post-count"
+            class="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-primary/40"></textarea>
+          <p id="post-count" class="text-xs text-muted-foreground text-end" [class.text-red-700]="draft.text().length >= maxText"><span dir="ltr">{{ draft.text().length }} / {{ maxText }}</span></p>
+        </div>
+
+        <section class="flex flex-col gap-3" aria-labelledby="post-photos">
+          <h2 id="post-photos" class="font-semibold text-sm">{{ 'COMMUNITY.PHOTOS' | translate }} <span class="font-normal text-muted-foreground" dir="ltr">{{ draft.photos().length }} / {{ maxPhotos }}</span></h2>
+          @if (draft.photos().length) {
+          <ol class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            @for (photo of draft.photos(); track photo.key) {
+            <li class="rounded-2xl border bg-card overflow-hidden flex flex-col" [class]="photoError(photo) ? 'border-red-400' : 'border-border'">
+              <div class="relative aspect-square bg-muted flex items-center justify-center">
+                @if (photo.preview || photo.image; as shown) {
+                @if (photo.preview) { <img [src]="photo.preview" [alt]="'GALLERY.PHOTO' | translate: { number: $index + 1 }" class="w-full h-full object-cover" /> }
+                @else { <app-photo [sizes]="photo.image?.sizes" [url]="photo.image?.url" [alt]="'GALLERY.PHOTO' | translate: { number: $index + 1 }" width="(min-width: 640px) 14rem, 50vw" noStandIn class="w-full h-full" /> }
+                } @else { <iconify-icon icon="lucide:camera" class="text-3xl text-muted-foreground"></iconify-icon> }
+                @if (draft.sending()?.key === photo.key) { <span class="absolute inset-0 bg-black/50 text-white flex items-center justify-center text-2xl"><iconify-icon icon="lucide:loader-circle" class="animate-spin"></iconify-icon></span> }
+                @else if (photo.image) { <span class="absolute top-2 start-2 w-6 h-6 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center text-xs"><iconify-icon icon="lucide:check" [title]="'COMMUNITY.PHOTO_SENT' | translate"></iconify-icon></span> }
+              </div>
+              <div class="flex items-center justify-between p-1">
+                <button type="button" (click)="draft.movePhoto($index, -1)" [disabled]="$first" [attr.aria-label]="'COMMUNITY.PHOTO_BEFORE' | translate: { number: $index + 1 }" class="p-2.5 rounded-lg hover:bg-muted disabled:opacity-30"><iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon></button>
+                <button type="button" (click)="draft.removePhoto(photo.key)" [attr.aria-label]="'COMMUNITY.PHOTO_REMOVE' | translate: { number: $index + 1 }" class="p-2.5 rounded-lg hover:bg-muted text-red-700"><iconify-icon icon="lucide:trash-2"></iconify-icon></button>
+                <button type="button" (click)="draft.movePhoto($index, 1)" [disabled]="$last" [attr.aria-label]="'COMMUNITY.PHOTO_AFTER' | translate: { number: $index + 1 }" class="p-2.5 rounded-lg hover:bg-muted disabled:opacity-30"><iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon></button>
+              </div>
+              @if (photoError(photo); as why) { <p class="px-3 pb-3 text-xs text-red-700" role="alert">{{ why | translate }}</p> }
+            </li>
+            }
+          </ol>
+          }
+          @if (draft.photos().length < maxPhotos) {
+          <label class="self-start px-4 py-2.5 rounded-xl bg-card border border-border text-sm font-semibold inline-flex items-center gap-2 cursor-pointer hover:border-primary focus-within:ring-2 focus-within:ring-primary/40">
+            <iconify-icon icon="lucide:camera"></iconify-icon> {{ 'COMMUNITY.ADD_PHOTOS' | translate }}
+            <input #files type="file" multiple [accept]="photoTypes" (change)="addPhotos(files)" class="sr-only" />
+          </label>
+          }
+          <p class="text-xs text-muted-foreground">{{ 'COMMUNITY.PHOTO_RULE' | translate }}</p>
+          @for (reason of notTaken(); track $index) { <p class="text-xs text-red-700 break-words" role="alert">{{ reason }}</p> }
+        </section>
+
+        <section class="flex flex-col gap-3" aria-labelledby="post-tags">
+          <h2 id="post-tags" class="font-semibold text-sm">{{ 'COMMUNITY.TAGS' | translate }} <span class="font-normal text-muted-foreground" dir="ltr">{{ draft.tags().length }} / {{ maxTags }}</span></h2>
+          @if (draft.tags().length) {
+          <ul class="flex flex-wrap gap-2 text-xs font-semibold">
+            @for (tag of draft.tags(); track tag.type + tag.id) {
+            <li class="max-w-full inline-flex items-center gap-1.5 ps-3 rounded-full border" [class]="refusedTags().includes(tag) ? 'bg-red-50 border-red-400 text-red-700' : 'bg-muted border-transparent'">
+              <iconify-icon [icon]="icons[tag.type]" class="shrink-0"></iconify-icon> <bdi class="truncate">{{ tag.title }}</bdi>
+              <button type="button" (click)="removeTag(tag)" [attr.aria-label]="('COMMUNITY.TAG_REMOVE' | translate) + ' : ' + tag.title" class="p-2 rounded-full hover:text-primary"><iconify-icon icon="lucide:x"></iconify-icon></button>
+            </li>
+            }
+          </ul>
+          }
+          @if (draft.tags().length < maxTags) {
+          <button type="button" (click)="picking.set(true)" class="self-start px-4 py-2.5 rounded-xl bg-card border border-border text-sm font-semibold inline-flex items-center gap-2 hover:border-primary"><iconify-icon icon="lucide:map-pin"></iconify-icon> {{ 'COMMUNITY.ADD_TAG' | translate }}</button>
+          }
+        </section>
+
+        <section class="flex flex-col gap-2">
+          <label for="post-group" class="font-semibold text-sm">{{ 'COMMUNITY.GROUP' | translate }}</label>
+          <select id="post-group" (change)="draft.groupId.set($any($event.target).value || null)" class="w-full px-3 py-3 rounded-xl bg-card border border-border text-sm">
+            <option value="" [selected]="!draft.groupId()">{{ 'COMMUNITY.NO_GROUP' | translate }}</option>
+            @for (g of choices(); track g.id) { <option [value]="g.id" [selected]="g.id === draft.groupId()">{{ g.name | msLocal }}</option> }
+          </select>
+          @if (groupsError()) {
+          <app-form-error [text]="groupsError()" />
+          <button type="button" (click)="loadGroups()" class="self-start underline text-sm font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
+          }
+          @if (chosen(); as g) {
+          @if (!g.joined) {
+          <p class="text-sm">{{ 'COMMUNITY.NOT_JOINED' | translate }}</p>
+          <app-join-button [group]="g" (changed)="joined($event)" />
+          }
+          }
+          <p class="text-xs text-muted-foreground">{{ 'COMMUNITY.GROUP_RULE' | translate }} <a routerLink="/community/groups" target="_blank" class="underline font-semibold">{{ 'COMMUNITY.SEE_GROUPS' | translate }}</a></p>
+        </section>
+
+        <div class="p-4 rounded-2xl bg-muted text-sm flex gap-3">
+          <iconify-icon icon="lucide:info" class="text-lg shrink-0 mt-0.5"></iconify-icon>
+          <p>{{ 'COMMUNITY.PUBLIC_NOTICE' | translate }}</p>
+        </div>
+
+        @if (draft.sending(); as s) {
+        <div role="status" class="text-sm flex flex-col gap-2">
+          {{ 'COMMUNITY.SENDING_PHOTO' | translate: { number: s.n, count: s.count } }}
+          <span class="block h-2 rounded-full bg-muted overflow-hidden"><span class="block h-full bg-primary transition-all" [style.width.%]="((s.n - 0.5) / s.count) * 100"></span></span>
+        </div>
+        }
+        <app-form-error [text]="error()" />
+        @if (status()) { <p class="text-sm text-secondary font-semibold" role="status">{{ status() | translate }}</p> }
+        <div class="flex flex-wrap gap-3 text-sm font-semibold">
+          <button type="submit" class="px-6 py-3 rounded-xl bg-primary text-primary-foreground disabled:opacity-60">{{ (working() === 'publish' ? 'COMMUNITY.PUBLISHING' : 'COMMUNITY.PUBLISH') | translate }}</button>
+          <button type="button" (click)="save()" class="px-6 py-3 rounded-xl bg-card border border-border hover:bg-muted disabled:opacity-60">{{ (working() === 'save' ? 'COMMUNITY.SAVING' : 'COMMUNITY.SAVE_DRAFT') | translate }}</button>
+        </div>
+      </fieldset>
+    </form>
+    }
+    }
+  </div>
+  @if (picking()) {
+  <app-item-picker [heading]="'COMMUNITY.ADD_TAG' | translate" [kinds]="tagKinds" [room]="maxTags - draft.tags().length" full="COMMUNITY.TAGS_FULL" (picked)="picked($event)" (closed)="picking.set(false)" />
+  }
+  @if (leaving()) { <app-confirm-dialog [question]="'COMMUNITY.LEAVE_QUESTION' | translate" yes="ITINERARY.LOSE" (answer)="left($event)" /> }
+</div>
+}

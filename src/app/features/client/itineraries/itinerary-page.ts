@@ -12,23 +12,26 @@ import { PlacesMap } from '@shared/components/places-map';
 import { ShareTrip } from '@shared/components/share-trip';
 import { DatePipe } from '@shared/pipes/date-time.pipe';
 import { RouteStop } from '@shared/utils/place-route';
-import { StopPicker, stopOf } from './stop-picker';
+import { Choice, ItemPicker, PickerKind } from '@shared/components/item-picker';
 import {
-  MAX_DAYS, MAX_STOPS, TripDraft, addStop, changeDay, changeStop, dayDate, dayFor, draftPins, moved, refusedStops, removeStop, sameTrip, stopToDay, toBody, toDraft,
+  MAX_DAYS, MAX_STOPS, TripDraft, addStop, changeDay, changeStop, dayDate, dayFor, draftPins, moved, refusedStops, removeStop, sameTrip, stopOf, stopToDay, toBody, toDraft,
 } from './trip-draft';
 
 const PAGES: Partial<Record<StopKind, string>> = { LANDMARK: '/landmarks', ARTISAN: '/artisans', GUIDE: '/guides', EXPERIENCE: '/experiences' };
 
+const STOP_KINDS: PickerKind[] = ['LANDMARK', 'EXPERIENCE', 'GUIDE', 'ARTISAN', 'NOTE'];
+
 /** One of my trips: its days and stops, on a map, changed here and saved whole. */
 @Component({
   selector: 'app-itinerary-page',
-  imports: [RouterLink, TranslatePipe, DatePipe, ConfirmDialog, FormError, PlacesMap, ShareTrip, StopPicker],
+  imports: [RouterLink, TranslatePipe, DatePipe, ConfirmDialog, FormError, PlacesMap, ShareTrip, ItemPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './itinerary-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   host: { '(window:beforeunload)': 'beforeUnload($event)' },
 })
 export class ItineraryPage {
+  protected readonly stopKinds = STOP_KINDS;
   readonly id = input.required<string>();
   /** `LANDMARK:<id>`: a place chosen on its page, to put in this trip. */
   readonly add = input<string>();
@@ -137,11 +140,12 @@ export class ItineraryPage {
     this.update((d) => removeStop(d, day, stop));
   }
 
-  protected picked(choice: { stop: ItineraryStop; city: string | null }): void {
+  protected picked(choice: Choice): void {
     const day = this.picking();
     if (day === null) return;
     this.update((d) => {
-      const next = addStop(d, day, choice.stop);
+      const stop = { ...stopOf(choice.kind as StopKind, choice.id, choice.title), latitude: choice.latitude, longitude: choice.longitude };
+      const next = addStop(d, day, stop);
       // A day without a city takes the one of its first place.
       return next.days[day].city || !choice.city ? next : changeDay(next, day, { city: choice.city });
     });

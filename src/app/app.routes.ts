@@ -1,6 +1,9 @@
 import { Routes } from '@angular/router';
 import { clientGuard, guestGuard } from '@core/auth/guards';
 
+/** A page with something typed and not saved asks before it closes. */
+const askedToLeave = (page: { mayLeave(): boolean | Promise<boolean> }) => page.mayLeave();
+
 /**
  * Public pages are rendered on the server (app.routes.server.ts) so search engines and link
  * previews see them. The client area renders in the browser only: the session cookie belongs
@@ -168,8 +171,20 @@ export const routes: Routes = [
           {
             path: 'itineraries/:id',
             title: 'CLIENT.MY_ITINERARIES',
-            canDeactivate: [(page: { mayLeave(): boolean | Promise<boolean> }) => page.mayLeave()],
+            canDeactivate: [askedToLeave],
             loadComponent: () => import('@features/client/itineraries/itinerary-page').then((m) => m.ItineraryPage),
+          },
+          {
+            path: 'posts/new',
+            title: 'COMMUNITY.NEW_POST',
+            canDeactivate: [askedToLeave],
+            loadComponent: () => import('@features/client/posts/post-editor').then((m) => m.PostEditor),
+          },
+          {
+            path: 'posts/:id',
+            title: 'COMMUNITY.FINISH_DRAFT',
+            canDeactivate: [askedToLeave],
+            loadComponent: () => import('@features/client/posts/post-editor').then((m) => m.PostEditor),
           },
           {
             path: 'favourites',

@@ -1,4 +1,4 @@
-import { Itinerary, ItineraryBody, ItineraryStop } from '@core/models/itinerary';
+import { Itinerary, ItineraryBody, ItineraryStop, StopKind } from '@core/models/itinerary';
 import { RouteStop, routeStops } from '@shared/utils/place-route';
 
 /** The API's limits. */
@@ -17,6 +17,10 @@ export interface TripDraft {
   startDate: string;
   notes: string;
   days: DraftDay[];
+}
+
+export function stopOf(kind: StopKind, refId: string | null, title: string): ItineraryStop {
+  return { kind, refId, title, time: null, note: null, available: true, latitude: null, longitude: null };
 }
 
 export function toDraft(trip: Itinerary): TripDraft {

@@ -112,7 +112,7 @@
 
 
     @if (picking() !== null && d.days[picking()!]; as day) {
-    <app-stop-picker [day]="picking()! + 1" [city]="day.city" [room]="maxStops - day.stops.length" (picked)="picked($event)" (closed)="picking.set(null)" />
+    <app-item-picker [heading]="'ITINERARY.ADD_TO_DAY' | translate: { n: picking()! + 1 }" [kinds]="stopKinds" [city]="day.city" [room]="maxStops - day.stops.length" full="ITINERARY.DAY_FULL" (picked)="picked($event)" (closed)="picking.set(null)" />
     }
     @if (sharing()) { <app-share-trip [itineraryId]="id()" [token]="trip()?.shareToken ?? null" (tokenChange)="shared($event)" (closed)="sharing.set(false)" /> }
     } @else {
