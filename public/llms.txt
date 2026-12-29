@@ -10,6 +10,7 @@ Langue principale : fr
 
 - [Accueil : MarocSphere](https://www.marocsphere.com/) : présentation de la plateforme, expériences phares, artisanat, guides, témoignages et blog.
 - [Marketplace](https://www.marocsphere.com/marketplace) : expériences, guides locaux et créations d'artisans, à réserver ou à commander.
+- [Lieux à visiter](https://www.marocsphere.com/landmarks) : mosquées, palais, jardins et médinas du Maroc, avec leur prix d'entrée et leur emplacement.
 
 ## Guide de voyage (articles publics)
 

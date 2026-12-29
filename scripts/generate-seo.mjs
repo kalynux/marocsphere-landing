@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generates the SEO/GEO static files from the ACTUAL content of MarocSphere:
- *   public/sitemap.xml  (+ public/sitemap.xsl)
+ * Generates the text files for AI agents from the ACTUAL content of MarocSphere:
  *   public/llms.txt
  *   public/llms-full.txt
  *
@@ -9,9 +8,11 @@
  * resulting data, so nothing is invented: every URL, title, description and
  * section comes from the shipped editorial content.
  *
+ * The sitemap is written by the site's own server (src/server/sitemap.ts).
+ *
  * Usage:  node scripts/generate-seo.mjs
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -50,78 +51,7 @@ function loadArticles() {
 const articles = loadArticles();
 
 // ---------------------------------------------------------------------------
-// 1) sitemap.xml + sitemap.xsl
-// ---------------------------------------------------------------------------
-const now = new Date().toISOString().slice(0, 10);
-
-const urlEntries = [
-  { loc: asUrl('/'), changefreq: 'weekly', priority: '1.0' },
-  // Server-rendered from the API; products, artisans, guides and experiences are linked from it.
-  { loc: asUrl('/marketplace'), changefreq: 'daily', priority: '0.9' },
-  ...articles.map((a) => ({
-    loc: asUrl(`/blogs/${a.slug}`),
-    lastmod: now,
-    changefreq: 'monthly',
-    priority: '0.8',
-  })),
-];
-
-const urlXml = urlEntries
-  .map(
-    (u) => `  <url>
-    <loc>${u.loc}</loc>
-    ${u.lastmod ? `    <lastmod>${u.lastmod}</lastmod>\n` : ''}    <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>
-  </url>`,
-  )
-  .join('\n');
-
-const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urlXml}
-</urlset>
-`;
-writeFileSync(join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
-console.log(`sitemap.xml → ${urlEntries.length} URLs`);
-
-const xsl = `<?xml version="1.0" encoding="UTF-8"?>
-<xsl:stylesheet version="2.0"
-  xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-  xmlns:s="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <xsl:output method="html" encoding="UTF-8" indent="yes"/>
-  <xsl:template match="/">
-    <html>
-      <head>
-        <title>Sitemap : MarocSphere</title>
-        <meta charset="UTF-8"/>
-        <style>
-          body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #222; }
-          h1 { color: #B63739; }
-          ul { list-style: none; padding: 0; }
-          li { padding: 8px 0; border-bottom: 1px solid #eee; }
-          a { color: #1a73e8; text-decoration: none; word-break: break-all; }
-          small { color: #666; }
-        </style>
-      </head>
-      <body>
-        <h1>Sitemap MarocSphere</h1>
-        <p>${urlEntries.length} pages publiques indexables.</p>
-        <ul>
-          <xsl:for-each select="s:urlset/s:url">
-            <li><a href="{s:loc}"><xsl:value-of select="s:loc"/></a>
-              <small> : priorité <xsl:value-of select="s:priority"/></small></li>
-          </xsl:for-each>
-        </ul>
-      </body>
-    </html>
-  </xsl:template>
-</xsl:stylesheet>
-`;
-writeFileSync(join(PUBLIC_DIR, 'sitemap.xsl'), xsl, 'utf8');
-
-// ---------------------------------------------------------------------------
-// 2) llms.txt
+// 1) llms.txt
 // ---------------------------------------------------------------------------
 const llmsIntro = `# MarocSphere
 
@@ -135,23 +65,18 @@ Langue principale : fr
 
 - [Accueil : MarocSphere](https://www.marocsphere.com/) : présentation de la plateforme, expériences phares, artisanat, guides, témoignages et blog.
 - [Marketplace](https://www.marocsphere.com/marketplace) : expériences, guides locaux et créations d'artisans, à réserver ou à commander.
+- [Lieux à visiter](https://www.marocsphere.com/landmarks) : mosquées, palais, jardins et médinas du Maroc, avec leur prix d'entrée et leur emplacement.
 
 ## Guide de voyage (articles publics)
 
-${urlEntries
-  .filter((u) => u.loc.includes('/blogs/'))
-  .map((u) => {
-    const a = articles.find((x) => asUrl(`/blogs/${x.slug}`) === u.loc);
-    return `- [${a ? a.title : u.loc}](${u.loc})`;
-  })
-  .join('\n')}
+${articles.map((a) => `- [${a.title}](${asUrl(`/blogs/${a.slug}`)})`).join('\n')}
 `;
 
 writeFileSync(join(PUBLIC_DIR, 'llms.txt'), llmsIntro.trim() + '\n', 'utf8');
 console.log('llms.txt written');
 
 // ---------------------------------------------------------------------------
-// 3) llms-full.txt : full crawlable text (real content, no invented facts)
+// 2) llms-full.txt : full crawlable text (real content, no invented facts)
 // ---------------------------------------------------------------------------
 const t = (text) => (text || '').replace(/[«»""]/g, '"');
 

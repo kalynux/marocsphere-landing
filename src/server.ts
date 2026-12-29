@@ -6,7 +6,11 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { ARTICLES } from './app/features/blog/article-content';
+import { environment } from './environments/environment';
+import { internalApi } from './server/internal-api';
 import { reportFromServer } from './server/server-errors';
+import { Sitemap, readSitemapPage } from './server/sitemap';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -33,6 +37,22 @@ if (process.env['SITE_INDEXING'] === 'off') {
     next();
   });
 }
+
+const sitemap = new Sitemap(environment.siteUrl, ['/', '/marketplace', '/landmarks', ...ARTICLES.map((a) => `/blogs/${a.slug}`)], (kind, page) =>
+  readSitemapPage(internalApi || environment.apiUrl, kind, page),
+);
+
+/** Which pages exist, for search engines (docs/client/sitemap.md). None on a preview. */
+app.get(/^\/sitemap(-\d+)?\.xml$/, async (req, res) => {
+  const file = process.env['SITE_INDEXING'] === 'off' ? { ready: true } : await sitemap.file(req.path.slice(1));
+  if (!file.ready) {
+    res.status(503).set({ 'Retry-After': '120', 'Cache-Control': 'no-store' }).type('text/plain').send('Not ready yet');
+  } else if (!file.body) {
+    res.status(404).type('text/plain').send('Not found');
+  } else {
+    res.set('Cache-Control', 'public, max-age=300').type('application/xml').send(file.body);
+  }
+});
 
 /** A file name with a build hash (`main-ABCD1234.js`) never changes: cache it for a year. */
 const HASHED = /-[A-Z0-9]{8}\.(js|mjs|css)$/;
