@@ -1552,6 +1552,9 @@
     "BLOCK_QUESTION": "Bloquer {{name}} ? Vous ne verrez plus ses publications. Cette personne n’est pas prévenue.",
     "BLOCK_LIMIT": "Vous avez déjà bloqué 500 personnes, le maximum.",
     "BLOCK_OWN": "Vous ne pouvez pas vous bloquer.",
-    "OFF": "Les publications des voyageurs ne sont pas disponibles pour le moment."
+    "OFF": "Les publications des voyageurs ne sont pas disponibles pour le moment.",
+    "POST_GONE": "Cette publication n’est plus en ligne.",
+    "SEE_ALL": "Voir les autres moments",
+    "POST_OF": "Une publication de {{name}}"
   }
 }

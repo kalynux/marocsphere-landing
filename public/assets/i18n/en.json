@@ -1552,6 +1552,9 @@
     "BLOCK_QUESTION": "Block {{name}}? You will no longer see their posts. They are not told.",
     "BLOCK_LIMIT": "You have already blocked 500 people, the maximum.",
     "BLOCK_OWN": "You cannot block yourself.",
-    "OFF": "Travellers’ posts are not available at the moment."
+    "OFF": "Travellers’ posts are not available at the moment.",
+    "POST_GONE": "This post is no longer online.",
+    "SEE_ALL": "See the other moments",
+    "POST_OF": "A post by {{name}}"
   }
 }

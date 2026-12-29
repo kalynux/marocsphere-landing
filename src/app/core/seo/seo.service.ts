@@ -15,6 +15,8 @@ export interface SeoConfig {
   description: string;
   path?: string;
   image?: string;
+  /** Of `image`, in pixels: a shared link then shows it at once. */
+  imageSize?: { width: number; height: number };
   type?: string;
   noindex?: boolean;
   /** Additional JSON-LD graphs to inject. */
@@ -59,6 +61,11 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:description', content: config.description });
     this.meta.updateTag({ property: 'og:url', content: url });
     this.meta.updateTag({ property: 'og:image', content: image });
+    for (const side of ['width', 'height'] as const) {
+      const size = config.image ? config.imageSize?.[side] : undefined;
+      if (size) this.meta.updateTag({ property: `og:image:${side}`, content: String(size) });
+      else this.meta.removeTag(`property="og:image:${side}"`);
+    }
     this.meta.updateTag({ property: 'og:locale', content: 'fr_FR' });
 
     // Twitter / X cards
