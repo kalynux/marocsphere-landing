@@ -47,16 +47,17 @@ src/app/
 │   ├── i18n/       LanguageService (fr/en/ar, rtl), localeOf and waitText, BundledTranslateLoader
 │   │               (the server reads the files)
 │   ├── icons/      icons.json, the icons the site shows
-│   ├── models/     the API's shapes: account, catalog, commerce, engagement, itinerary
+│   ├── models/     the API's shapes: account, catalog, commerce, community, engagement, itinerary
 │   ├── payments/   PaymentsService: Stripe Payment Element or the fake provider
 │   ├── seo/        SeoService (title, meta, canonical, JSON-LD), injectNotFound (404 on the server)
 │   └── services/   one per API area: catalog, cart, orders, bookings, client, favorites,
-│                   reviews, reports, messaging, notifications, assistant, platform (what is simulated
-│                   or off), currency (EUR and USD)
+│                   reviews, reports, community, messaging, notifications, assistant, platform (what is
+│                   simulated or off), currency (EUR and USD)
 ├── features/       pages: home, blog, auth, marketplace, product, experience, artisan, guide, landmarks,
-│                   trip (a shared one), cart, checkout, booking, client/ (home, itineraries, bookings,
-│                   orders, favourites, chat, notifications, support, profile), not-found
-└── shared/         components (headers, cards, photo, gallery, maps, payment panel, dialogs, …), pipes
+│                   trip (a shared one), community (feed, post, groups), cart, checkout, booking,
+│                   client/ (home, itineraries, posts, bookings, orders, favourites, chat, notifications,
+│                   support, profile), not-found
+└── shared/         components (headers, cards, community/, photo, gallery, maps, payment panel, dialogs, …), pipes
                     (mad, msDate, msDateTime, msAgo, msDuration), utils (paged lists, item actions,
                     form checks, labels, chat thread, polling, status colours)
 ```
@@ -65,7 +66,7 @@ src/app/
 
 - **Money is integer centimes of MAD.** Show it with the `mad` pipe, never divide by hand.
 - **Rendering** (D-69, `app.routes.server.ts`): the landing page and the blog are prerendered;
-  the marketplace, products, artisans, guides, experiences, landmarks and shared trips render on the server per request;
+  the marketplace, products, artisans, guides, experiences, landmarks, the community and shared trips render on the server per request;
   everything else (forms, cart, checkout, the client area) renders in the browser only. A page
   that renders on the server must not touch `window`, `document` or `localStorage` outside
   `isPlatformBrowser` or `afterNextRender`, and answers 404 through `injectNotFound()` when its
@@ -84,7 +85,13 @@ src/app/
   `npm run icons` after naming one. Never an inline script without the nonce. `ng serve` sends no policy: check a
   change on the production build.
 - **The sitemap** is written by the server from the API. A new kind of public page goes in `src/server/sitemap.ts`.
-- **What is off**: `PlatformService.assistantOff()` takes everything of the assistant off the pages.
+- **What is off**: `PlatformService.assistantOff()` takes everything of the assistant off the pages, `communityOff()`
+  the community: its menu entries and blocks go, its pages show "not found".
+- **Community** (`docs/client/community.md`): the server and a visitor read the public routes, a signed-in client the same
+  lists on their own (`liked`, `mine`, `joined`, without the people they blocked): `CommunityService` chooses. A post is plain
+  text, never HTML. A post's page is `noindex` and not in the sitemap, and stays out of `robots.txt`, or a crawler could not
+  read the `noindex`; the groups are indexed.
+- **A picture of the device** is shown through `smallPicture`: the security policy allows no `blob:` image.
 - **Translations**: every visible string is a key in `public/assets/i18n/{fr,en,ar}.json`.
   Keys built at run time (`'ORDER_STATUS.' + status`, `'CATEGORY.' + p.category`, the lookup
   tables of `product-details.ts`) are listed in `scripts/check-i18n.mjs` (DYNAMIC), so the
