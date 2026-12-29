@@ -110,7 +110,11 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   readonly people = signal<PersonPin[]>([]);
   /** What the map shows; `null`: everything. */
   readonly selectedKind = signal<MapKind | null>(null);
-  readonly mapKinds: readonly MapKind[] = ['LANDMARK', 'ARTISAN', 'GUIDE'];
+  readonly mapKinds: readonly { kind: MapKind; label: string }[] = [
+    { kind: 'LANDMARK', label: 'CLIENT.MAP_KIND_LANDMARK' },
+    { kind: 'ARTISAN', label: 'CLIENT.MAP_KIND_ARTISAN' },
+    { kind: 'GUIDE', label: 'CLIENT.MAP_KIND_GUIDE' },
+  ];
   readonly showsLandmarks = computed(() => (this.selectedKind() ?? 'LANDMARK') === 'LANDMARK');
   /** Under the map, once the traveller asks for the artisans or the guides. */
   readonly listedPeople = computed(() => (this.showsLandmarks() ? [] : this.people().filter((p) => p.kind === this.selectedKind())));

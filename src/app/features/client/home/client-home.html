@@ -248,8 +248,8 @@
                 <span class="filter-label">{{ 'CLIENT.FILTER_KIND' | translate }}</span>
                 <div class="filter-pills">
                   <button class="filter-pill" [class.filter-pill--active]="selectedKind() === null" (click)="showKind(null)">{{ 'CLIENT.FILTER_ALL' | translate }}</button>
-                  @for (kind of mapKinds; track kind) {
-                  <button class="filter-pill" [class.filter-pill--active]="selectedKind() === kind" (click)="showKind(kind)">{{ 'CLIENT.MAP_KIND_' + kind | translate }}</button>
+                  @for (k of mapKinds; track k.kind) {
+                  <button class="filter-pill" [class.filter-pill--active]="selectedKind() === k.kind" (click)="showKind(k.kind)">{{ k.label | translate }}</button>
                   }
                 </div>
               </div>
