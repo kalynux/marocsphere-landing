@@ -64,6 +64,7 @@
 </head>
 <body>
   <div class="fine-grain-overlay"></div>
-  <app-root></app-root>
+  <!-- src/server.ts puts a new value here in each answer (src/server/security.ts). -->
+  <app-root ngCspNonce="__CSP_NONCE__"></app-root>
 </body>
 </html>

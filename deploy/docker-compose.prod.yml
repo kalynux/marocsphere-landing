@@ -63,6 +63,10 @@ services:
       # search engines never list pages whose data is wiped before the launch. Back to `on`
       # (or removed) at the switch to production.
       SITE_INDEXING: ${SITE_INDEXING:-on}
+      # The Content-Security-Policy (docs/client/security-headers.md): `report` only tells what it
+      # would block, in the browser's console and to the team; `enforce` blocks it. First `report`
+      # on the preview, then `enforce` there, then in production.
+      CSP: ${CSP:-report}
 
     networks: [dokploy-network]
     logging: *logging
@@ -78,6 +82,10 @@ services:
       traefik.http.routers.ms-landing.entrypoints: websecure
       traefik.http.routers.ms-landing.tls.certresolver: letsencrypt
       traefik.http.routers.ms-landing.service: ms-landing
+      # https only, for this name only: never includeSubDomains nor preload, which would bind names
+      # of other services. Browsers keep the rule for the time given: one day on a preview.
+      traefik.http.routers.ms-landing.middlewares: ms-landing-hsts
+      traefik.http.middlewares.ms-landing-hsts.headers.customresponseheaders.Strict-Transport-Security: "max-age=${HSTS_SECONDS:-31536000}"
       traefik.http.services.ms-landing.loadbalancer.server.port: "4000"
       traefik.http.services.ms-landing.loadbalancer.healthcheck.path: "/healthz"
       traefik.http.services.ms-landing.loadbalancer.healthcheck.interval: "5s"
@@ -101,7 +109,7 @@ services:
       traefik.http.routers.ms-landing-apex.rule: Host(`${SITE_HOST_APEX:-marocsphere.com}`)
       traefik.http.routers.ms-landing-apex.entrypoints: websecure
       traefik.http.routers.ms-landing-apex.tls.certresolver: letsencrypt
-      traefik.http.routers.ms-landing-apex.middlewares: ms-landing-www
+      traefik.http.routers.ms-landing-apex.middlewares: ms-landing-hsts,ms-landing-www
       traefik.http.routers.ms-landing-apex.service: ms-landing
       traefik.http.routers.ms-landing-apex-http.rule: Host(`${SITE_HOST_APEX:-marocsphere.com}`)
       traefik.http.routers.ms-landing-apex-http.entrypoints: web

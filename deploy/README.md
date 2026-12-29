@@ -22,6 +22,8 @@ The image is built by `.github/workflows/release.yml` and pushed to GHCR. The se
    | `API_INTERNAL_URL` | `http://marocsphere-api:8080`; leave it empty to use the public API | no |
    | `NG_ALLOWED_HOSTS` | extra host names the server may answer for, comma-separated | no |
    | `SITE_INDEXING` | `off` on a preview (D-73): every answer says `noindex`; `on` in production | no (default `on`) |
+   | `CSP` | `report`: the browser only tells what the security policy would block; `enforce`: it blocks it | no (default `report`) |
+   | `HSTS_SECONDS` | how long browsers use https only for this name: `86400` on the preview; `0` makes them forget | no (default one year) |
 
    No secret is needed: the site holds none. The Stripe **publishable** key, the API URL and
    the dashboard URLs are in `src/environments/environment.prod.ts`, so changing them takes a
@@ -50,6 +52,31 @@ and the session cookie must reach `api.marocsphere.com` from it (marocsphere-api
 curl -sI https://www.marocsphere.com/healthz            # 200, "ok"
 curl -sI https://marocsphere.com/blogs/x                 # 301 → https://www.marocsphere.com/blogs/x
 curl -s  https://www.marocsphere.com/marketplace | grep -c '<app-root'   # server-rendered HTML
+```
+
+## The security headers
+
+Every page carries a policy that names the only addresses it may load from (`src/server/security.ts`,
+`docs/client/security-headers.md`). Go in this order:
+
+1. On the preview, leave `CSP` at `report`. Open every page as a visitor and as a client, with the browser's
+   console open: it names what the policy would block. Correct the site or the policy.
+2. Still on the preview, set `CSP=enforce` and open every page again, Stripe's card form and the map included.
+3. Then only, `CSP=enforce` in production.
+
+```sh
+curl -sI https://www.marocsphere.com/ | grep -i 'security-policy\|strict-transport\|x-frame'
+```
+
+What a visitor's browser blocks reaches the team as an error report (`ContentSecurityPolicyViolation`).
+
+## The sitemap
+
+The server writes `/sitemap.xml` from the API and keeps it 50 minutes. Just after a start, while the API does
+not answer, it says `503` with `Retry-After`. With `SITE_INDEXING=off` it is a `404`.
+
+```sh
+curl -s https://www.marocsphere.com/sitemap.xml | grep -c '<loc>'
 ```
 
 ## A preview (D-73)
