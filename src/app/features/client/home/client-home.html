@@ -229,7 +229,7 @@
                 </div>
                 <div>
                   <h3 class="map-card__title">{{ 'CLIENT.LANDMARKS' | translate }}</h3>
-                  <p class="map-card__subtitle">{{ 'CLIENT.POINTS_OF_INTEREST' | translate:{ count: filteredLandmarks().length } }}</p>
+                  <p class="map-card__subtitle">{{ 'CLIENT.POINTS_OF_INTEREST' | translate:{ count: showsLandmarks() ? filteredLandmarks().length + filteredSights().length : listedPeople().length } }}</p>
                 </div>
               </div>
               <div class="map-card__header-right">

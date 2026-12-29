@@ -37,6 +37,8 @@ const PRODUCT_DETAIL_LEAVES = [
 const DYNAMIC = [
   ...[...PRODUCT_CATEGORIES, ...EXPERIENCE_CATEGORIES].map((c) => `CATEGORY.${c}`),
   ...LANDMARK_CATEGORIES.map((c) => `LANDMARK_CATEGORY.${c}`),
+  // Of assets/map/sights.json only.
+  'LANDMARK_CATEGORY.CRAFT',
   ...['FREE', 'LOW', 'MEDIUM', 'HIGH'].map((p) => `LANDMARK_PRICE.${p}`),
   ...PRODUCT_DETAIL_LEAVES.map((l) => `PRODUCT_DETAILS.${l}`),
   ...BOOKING_STATUSES.flatMap((s) => [`BOOKING_STATUS.${s}`, `BOOKING_STATUS_TEXT.${s}`]),

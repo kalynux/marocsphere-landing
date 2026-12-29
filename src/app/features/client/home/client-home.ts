@@ -59,6 +59,10 @@ interface PersonPin {
   directions: string | null;
   hours: string | null;
 }
+/** One more place to see, from OpenStreetMap: `assets/map/sights.json`, as rows. Shown as it is, by the owner's choice. */
+type Sight = [name: string, category: string, city: string, latitude: number, longitude: number];
+/** Below it, a town's points would cover one another. */
+const SIGHTS_FROM_ZOOM = 12;
 type MapKind = 'LANDMARK' | PersonPin['kind'];
 
 const MARRAKECH: [number, number] = [31.6295, -7.9811];
@@ -115,6 +119,12 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     { kind: 'ARTISAN', label: 'CLIENT.MAP_KIND_ARTISAN' },
     { kind: 'GUIDE', label: 'CLIENT.MAP_KIND_GUIDE' },
   ];
+  readonly sights = signal<Sight[]>([]);
+  readonly filteredSights = computed(() => {
+    const category = this.selectedCategorie();
+    const zone = this.selectedZone();
+    return this.sights().filter(([, kind, city]) => (!category || kind === category) && (!zone || city === zone));
+  });
   readonly showsLandmarks = computed(() => (this.selectedKind() ?? 'LANDMARK') === 'LANDMARK');
   /** Under the map, once the traveller asks for the artisans or the guides. */
   readonly listedPeople = computed(() => (this.showsLandmarks() ? [] : this.people().filter((p) => p.kind === this.selectedKind())));
@@ -142,6 +152,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   readonly streets = signal<ReadonlyMap<number, StreetLine>>(new Map());
   readonly durationLabel = durationLabel;
   readonly distanceLabel = distanceLabel;
+  private sightsLayer: Leaflet.LayerGroup | null = null;
   private peopleLayer: Leaflet.LayerGroup | null = null;
   private readonly peopleMarkers = new Map<string, Leaflet.Marker>();
   private routeLayer: Leaflet.LayerGroup | null = null;
@@ -461,9 +472,45 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     this.mapResizeObserver = new ResizeObserver(() => this.map?.invalidateSize());
     this.mapResizeObserver.observe(el);
     this.map.invalidateSize();
+    this.map.on('zoomend', () => this.drawSights());
+    void this.loadSights();
     this.addMarkers(this.filteredLandmarks());
     this.drawPeople();
     this.drawRoute();
+  }
+
+  private async loadSights(): Promise<void> {
+    try {
+      const response = await fetch('/assets/map/sights.json');
+      if (!response.ok) return;
+      this.sights.set(((await response.json()) as { places: Sight[] }).places);
+      this.drawSights();
+    } catch {
+      // The landmarks are there without them.
+    }
+  }
+
+  /** Small points, below the landmarks, the people and the trip. Their source is named, nothing says that we checked them. */
+  private drawSights(): void {
+    const L = this.L;
+    if (!this.map || !L) return;
+    this.sightsLayer?.remove();
+    this.sightsLayer = null;
+    if (!this.showsLandmarks() || this.map.getZoom() < SIGHTS_FROM_ZOOM) return;
+    const layer = L.layerGroup().addTo(this.map);
+    this.sightsLayer = layer;
+    for (const [name, kind, city, latitude, longitude] of this.filteredSights()) {
+      const popup = [
+        `<strong>${escapeHtml(name)}</strong>`,
+        escapeHtml(`${this.categoryLabel(kind)} · ${city}`),
+        this.goThereLink({ latitude, longitude }),
+        '<small>© OpenStreetMap</small>',
+      ].join('<br/>');
+      L.circleMarker([latitude, longitude], { radius: 7, color: '#fff', weight: 2, fillColor: '#c8702a', fillOpacity: 0.95 })
+        .addTo(layer)
+        .bringToBack()
+        .bindPopup(popup, { maxWidth: 260 });
+    }
   }
 
   private addMarkers(pins: LandmarkPin[]): void {
@@ -564,6 +611,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     this.closeRoute();
     const landmarks = this.filteredLandmarks();
     this.addMarkers(landmarks);
+    this.drawSights();
     this.drawPeople();
     const pins: Position[] = this.showsLandmarks() ? landmarks : this.shownPeople();
     if (pins.length > 0 && this.map && this.L) {
@@ -684,7 +732,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
       return marker.bindPopup(`<strong>${escapeHtml(stop.name)}</strong>${note}${go}`, { maxWidth: 260 }).on('click', () => this.currentStop.set(i));
     });
     const bounds = L.latLngBounds(stops.map((s): [number, number] => [s.latitude, s.longitude]));
-    this.map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+    this.map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16, animate: false });
   }
 
   /** Replaces each dashed line by the way along the streets. Without an answer, the dashed line stays. */

@@ -979,6 +979,7 @@
     "HIGH": "رسوم دخول مرتفعة"
   },
   "LANDMARK_CATEGORY": {
+    "CRAFT": "حرف تقليدية",
     "MOSQUE": "مسجد",
     "MADRASA": "مدرسة",
     "PALACE": "قصر",
