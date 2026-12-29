@@ -1555,6 +1555,16 @@
     "OFF": "Travellers’ posts are not available at the moment.",
     "POST_GONE": "This post is no longer online.",
     "SEE_ALL": "See the other moments",
-    "POST_OF": "A post by {{name}}"
+    "POST_OF": "A post by {{name}}",
+    "JOIN": "Join",
+    "LEAVE": "Leave",
+    "GROUPS_TITLE": "Travellers’ groups",
+    "GROUPS_SUBTITLE": "Join the people who like the same things as you in Morocco, and post your moments there.",
+    "MEMBERS": "{{count}} member(s)",
+    "POSTS": "{{count}} post(s)",
+    "NO_GROUPS": "There is no group at the moment.",
+    "GROUP_GONE": "This group does not exist, or no longer does.",
+    "POST_HERE": "Post in this group",
+    "JOIN_TO_POST": "Join the group to post in it. Everybody can read it."
   }
 }

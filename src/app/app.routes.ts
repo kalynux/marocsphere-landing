@@ -91,6 +91,14 @@ export const routes: Routes = [
         loadComponent: () => import('@features/community/community-page').then((m) => m.CommunityPage),
       },
       {
+        path: 'community/groups',
+        loadComponent: () => import('@features/community/groups-page').then((m) => m.GroupsPage),
+      },
+      {
+        path: 'community/groups/:slug',
+        loadComponent: () => import('@features/community/group-page').then((m) => m.GroupPage),
+      },
+      {
         path: 'community/posts/:id',
         loadComponent: () => import('@features/community/post-page').then((m) => m.PostPage),
       },

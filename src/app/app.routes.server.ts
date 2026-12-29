@@ -22,6 +22,8 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'landmarks', renderMode: RenderMode.Server },
   { path: 'landmarks/:id', renderMode: RenderMode.Server },
   { path: 'community', renderMode: RenderMode.Server },
+  { path: 'community/groups', renderMode: RenderMode.Server },
+  { path: 'community/groups/:slug', renderMode: RenderMode.Server },
   { path: 'community/posts/:id', renderMode: RenderMode.Server },
   { path: 'trips/:token', renderMode: RenderMode.Server },
 

@@ -1555,6 +1555,16 @@
     "OFF": "Les publications des voyageurs ne sont pas disponibles pour le moment.",
     "POST_GONE": "Cette publication n’est plus en ligne.",
     "SEE_ALL": "Voir les autres moments",
-    "POST_OF": "Une publication de {{name}}"
+    "POST_OF": "Une publication de {{name}}",
+    "JOIN": "Rejoindre",
+    "LEAVE": "Quitter",
+    "GROUPS_TITLE": "Groupes de voyageurs",
+    "GROUPS_SUBTITLE": "Rejoignez ceux qui aiment les mêmes choses que vous au Maroc, et publiez-y vos moments.",
+    "MEMBERS": "{{count}} membre(s)",
+    "POSTS": "{{count}} publication(s)",
+    "NO_GROUPS": "Il n’y a pas de groupe pour le moment.",
+    "GROUP_GONE": "Ce groupe n’existe pas ou n’existe plus.",
+    "POST_HERE": "Publier dans ce groupe",
+    "JOIN_TO_POST": "Rejoignez le groupe pour y publier. Tout le monde peut le lire."
   }
 }
