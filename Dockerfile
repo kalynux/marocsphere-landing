@@ -29,7 +29,11 @@ RUN node scripts/check-i18n.mjs
 # The production configuration swaps in src/environments/environment.prod.ts and prerenders
 # the landing page and the blog. The landing page asks the API for reviews while prerendering
 # and falls back to its own when the API cannot be reached, so the build does not need it.
-RUN npx ng build --configuration production
+#
+# RELEASE is the image's own tag (`sha-1a2b3c4`, from release.yml): the error reports name it, so a
+# line of the minified files can be found again. Last, so a new value reuses the layers above.
+ARG RELEASE=
+RUN npx ng build --configuration production --define "APP_RELEASE='${RELEASE}'"
 
 # ─── CONFIGURATION GUARD ─────────────────────────────────────────────────────
 # Prove the bundle was built with environment.prod.ts. A build that skipped the file

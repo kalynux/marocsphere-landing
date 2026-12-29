@@ -3,5 +3,10 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import 'iconify-icon';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
+import { reportBlockedAddresses, reportFromBrowser } from './app/core/errors/error-report';
 
-bootstrapApplication(App, appConfig).catch((err) => console.error(err));
+reportBlockedAddresses();
+bootstrapApplication(App, appConfig).catch((err) => {
+  console.error(err);
+  reportFromBrowser(err);
+});
