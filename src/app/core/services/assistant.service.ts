@@ -4,7 +4,7 @@ import { Api, Page, Query } from '../api/api';
 import { AssistantConversation, AssistantMessage, ChatAnswer } from '../models/engagement';
 import { enc } from './catalog.service';
 
-/** The AI travel assistant (`api-doc/assistant`; the server runs it on n8n or a fake). */
+/** The AI travel assistant (`docs/client/assistant.md`; the server runs it on n8n or a fake). */
 @Injectable({ providedIn: 'root' })
 export class AssistantService {
   private readonly api = inject(Api);

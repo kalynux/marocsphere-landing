@@ -4,7 +4,7 @@ import { Api, Page, Query } from '../api/api';
 import { Checkout, Order, Quote } from '../models/commerce';
 import { enc } from './catalog.service';
 
-/** Checkout and the client's orders (`api-doc/orders`). */
+/** Checkout and the client's orders (`docs/client/cart-and-checkout.md`, `orders.md`). */
 @Injectable({ providedIn: 'root' })
 export class OrdersService {
   private readonly api = inject(Api);

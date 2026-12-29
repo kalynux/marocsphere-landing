@@ -4,7 +4,7 @@ import { Api, Page, Query } from '../api/api';
 import { OwnPlatformReview, OwnReview, ReviewToWrite } from '../models/engagement';
 import { enc } from './catalog.service';
 
-/** Reviews of artisans and guides, and of MarocSphere itself (`api-doc/reviews`). */
+/** Reviews of artisans and guides, and of MarocSphere itself (`docs/client/reviews.md`). */
 @Injectable({ providedIn: 'root' })
 export class ReviewsService {
   private readonly api = inject(Api);

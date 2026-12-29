@@ -2,8 +2,9 @@
 
 Angular 22 SSR · Tailwind 4 · ngx-translate (fr, en, ar; fallback fr) · Node 24. The public site,
 the blog, sign-in and sign-up, and the client area of MarocSphere. It talks only to
-[marocsphere-api](https://github.com/kalynux/marocsphere-api), whose documentation for this app is copied, unchanged,
-endpoint this app calls.
+[marocsphere-api](https://github.com/kalynux/marocsphere-api). `docs/client/` describes every endpoint this
+app calls: start with its `README.md`, `basics.md` and `CHANGELOG.md`. It is an unchanged copy of the API
+repository's `docs/client/`: never edit it here, copy the folder again when it changes there.
 
 It was ported from the legacy `MarocSphereIntellegent` frontend at Step 4.1 of the restructure.
 The plan, decisions (D-n, this app's are D-69) and progress log live in the API repo:

@@ -4,7 +4,7 @@ import { Api, Page, Query } from '../api/api';
 import { Conversation, Message } from '../models/engagement';
 import { enc } from './catalog.service';
 
-/** Direct conversations with artisans and guides, and the support conversation (`api-doc/messaging`). */
+/** Direct conversations with artisans and guides, and the support conversation (`docs/client/messages.md`, `support-chat.md`). */
 @Injectable({ providedIn: 'root' })
 export class MessagingService {
   private readonly api = inject(Api);
