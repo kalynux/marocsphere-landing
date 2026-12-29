@@ -1631,6 +1631,7 @@
     "BLOCKED_TEXT": "لم تعد ترى منشوراتهم، ولم يتم إخبارهم.",
     "BLOCKED_SINCE": "منذ {{date}}",
     "UNBLOCK": "إلغاء الحظر",
-    "NOBODY_BLOCKED": "لم تحظر أحدًا."
+    "NOBODY_BLOCKED": "لم تحظر أحدًا.",
+    "MENU": "المجتمع"
   }
 }

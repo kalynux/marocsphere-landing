@@ -10,6 +10,11 @@
     <a routerLink="/landmarks" routerLinkActive="sh__link--active" class="sh__link" (click)="menuOpen.set(false)">
       {{ 'LANDMARKS.TITLE' | translate }}
     </a>
+    @if (!communityOff()) {
+    <a routerLink="/community" routerLinkActive="sh__link--active" class="sh__link" (click)="menuOpen.set(false)">
+      {{ 'COMMUNITY.MENU' | translate }}
+    </a>
+    }
     <a routerLink="/" fragment="blog" class="sh__link" (click)="menuOpen.set(false)">
       {{ 'SITE_HEADER.BLOG' | translate }}
     </a>

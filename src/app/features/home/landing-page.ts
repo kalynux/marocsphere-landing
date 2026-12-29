@@ -19,6 +19,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher';
 import { DEFAULT_IMAGE, SITE_ORIGIN, SeoService } from '@core/seo/seo.service';
 import { CatalogService } from '@core/services/catalog.service';
+import { PlatformService } from '@core/services/platform.service';
 import { PlatformReview } from '@core/models/engagement';
 
 /** A testimonial card: an approved review of MarocSphere, or one of the defaults below. */
@@ -818,6 +819,7 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
 
   // Custom Testimonials auto-rotation with progress bar
   private readonly catalog = inject(CatalogService);
+  protected readonly communityOff = inject(PlatformService).communityOff;
   testimonials = signal<Testimonial[]>([]);
   averageRating = computed(() => {
     const reviews = this.testimonials();

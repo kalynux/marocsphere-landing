@@ -8,6 +8,7 @@ import { ErrorTexts } from '@core/api/error-texts';
 import { injectNotFound } from '@core/seo/not-found';
 import { SeoService } from '@core/seo/seo.service';
 import { CatalogService } from '@core/services/catalog.service';
+import { Moments } from '@shared/components/community/moments';
 import { FormError } from '@shared/components/form-error/form-error';
 import { PlacesMap } from '@shared/components/places-map';
 import { MadPipe } from '@shared/pipes/mad.pipe';
@@ -18,7 +19,7 @@ import { Approx } from '@shared/components/approx';
 /** One place to visit (server-rendered), what is around it, and "add to my trip". */
 @Component({
   selector: 'app-landmark-page',
-  imports: [RouterLink, TranslatePipe, FormError, MadPipe, PlacesMap, Approx],
+  imports: [RouterLink, TranslatePipe, FormError, MadPipe, Moments, PlacesMap, Approx],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './landmark-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

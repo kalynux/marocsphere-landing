@@ -1631,6 +1631,7 @@
     "BLOCKED_TEXT": "You no longer see their posts. They are not told.",
     "BLOCKED_SINCE": "Since {{date}}",
     "UNBLOCK": "Unblock",
-    "NOBODY_BLOCKED": "You have not blocked anybody."
+    "NOBODY_BLOCKED": "You have not blocked anybody.",
+    "MENU": "Community"
   }
 }

@@ -35,6 +35,8 @@
       <app-places-map [stops]="pins()" dots class="h-72 lg:h-96 rounded-2xl border border-border overflow-hidden" />
     </div>
 
+    <app-moments of="LANDMARK" [id]="l.id" />
+
     @if (nearby().length) {
     <section>
       <h2 class="font-heading font-bold text-lg mb-3">{{ 'LANDMARKS.NEARBY' | translate }}</h2>

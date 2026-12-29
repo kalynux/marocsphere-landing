@@ -7,6 +7,7 @@ import { ApiError } from '@core/api/api-error';
 import { ErrorTexts } from '@core/api/error-texts';
 import { SeoService } from '@core/seo/seo.service';
 import { injectNotFound } from '@core/seo/not-found';
+import { Moments } from '@shared/components/community/moments';
 import { FormError } from '@shared/components/form-error/form-error';
 import { Gallery } from '@shared/components/gallery';
 import { HeartButton } from '@shared/components/heart-button';
@@ -23,7 +24,7 @@ import { Approx } from '@shared/components/approx';
 /** One guide experience (server-rendered); it replaces the legacy marketplace pop-up. */
 @Component({
   selector: 'app-experience-page',
-  imports: [RouterLink, TranslatePipe, MadPipe, DurationPipe, LanguagesPipe, FormError, Gallery, HeartButton, Rating, ReportButton, Approx],
+  imports: [RouterLink, TranslatePipe, MadPipe, DurationPipe, LanguagesPipe, FormError, Gallery, HeartButton, Moments, Rating, ReportButton, Approx],
   providers: [ItemActions],
   templateUrl: './experience-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -9,6 +9,7 @@ import { ProductCard } from '@core/models/catalog';
 import { SeoService } from '@core/seo/seo.service';
 import { injectNotFound } from '@core/seo/not-found';
 import { ProductCardView } from '@shared/components/cards/product-card';
+import { Moments } from '@shared/components/community/moments';
 import { FormError } from '@shared/components/form-error/form-error';
 import { HeartButton } from '@shared/components/heart-button';
 import { ListFoot } from '@shared/components/list-foot';
@@ -32,7 +33,7 @@ const PRODUCTS_PAGE = 24;
  */
 @Component({
   selector: 'app-artisan-page',
-  imports: [RouterLink, TranslatePipe, FormError, HeartButton, ListFoot, ProductCardView, Rating, ReportButton, ReviewList, VisitPointCard],
+  imports: [RouterLink, TranslatePipe, FormError, HeartButton, ListFoot, Moments, ProductCardView, Rating, ReportButton, ReviewList, VisitPointCard],
   providers: [ItemActions],
   templateUrl: './artisan-page.html',
   styleUrls: ['./artisan-page.css'],

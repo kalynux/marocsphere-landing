@@ -60,6 +60,17 @@
         <iconify-icon icon="lucide:landmark"></iconify-icon>
         <span>{{ 'LANDMARKS.TITLE' | translate }}</span>
       </a>
+      @if (!communityOff()) {
+      <a
+        routerLink="/community"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'community'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:users"></iconify-icon>
+        <span>{{ 'COMMUNITY.MENU' | translate }}</span>
+      </a>
+      }
       <a
         routerLink="/account/itineraries"
         class="gc-cockpit__nav-item"
@@ -78,6 +89,17 @@
         <iconify-icon icon="lucide:heart"></iconify-icon>
         <span>{{ 'CLIENT_HEADER.MY_FAVOURITES' | translate }}</span>
       </a>
+      @if (!communityOff()) {
+      <a
+        routerLink="/account/posts"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'posts'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:camera"></iconify-icon>
+        <span>{{ 'COMMUNITY.MY_POSTS' | translate }}</span>
+      </a>
+      }
       <a
         routerLink="/cart"
         class="gc-cockpit__nav-item"

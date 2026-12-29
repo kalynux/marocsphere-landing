@@ -1631,6 +1631,7 @@
     "BLOCKED_TEXT": "Vous ne voyez plus leurs publications. Elles n’en sont pas prévenues.",
     "BLOCKED_SINCE": "Depuis le {{date}}",
     "UNBLOCK": "Débloquer",
-    "NOBODY_BLOCKED": "Vous n’avez bloqué personne."
+    "NOBODY_BLOCKED": "Vous n’avez bloqué personne.",
+    "MENU": "Communauté"
   }
 }

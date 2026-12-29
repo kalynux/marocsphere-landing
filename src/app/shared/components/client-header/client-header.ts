@@ -39,6 +39,8 @@ export class ClientHeader {
   /** The assistant can be turned off: `/account` is then a home without a chat. */
   protected readonly assistantOn = computed(() => this.platform.known() && !this.platform.assistantOff());
 
+  protected readonly communityOff = this.platform.communityOff;
+
   /** Active sidebar entry, from the current URL. */
   readonly cockpitActive = computed(() => {
     const url = this.currentUrl().split('?')[0];
@@ -50,6 +52,8 @@ export class ClientHeader {
     if (url.startsWith('/account/bookings')) return 'bookings';
     if (url.startsWith('/account/itineraries')) return 'itineraries';
     if (url.startsWith('/landmarks')) return 'landmarks';
+    if (url.startsWith('/community')) return 'community';
+    if (url.startsWith('/account/posts')) return 'posts';
     if (url.startsWith('/account/messages')) return 'chat';
     if (url.startsWith('/account/notifications')) return 'notifications';
     if (url.startsWith('/account/support')) return 'support';

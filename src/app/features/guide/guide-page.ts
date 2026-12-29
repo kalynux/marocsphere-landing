@@ -9,6 +9,7 @@ import { ExperienceCard } from '@core/models/catalog';
 import { SeoService } from '@core/seo/seo.service';
 import { injectNotFound } from '@core/seo/not-found';
 import { ExperienceCardView } from '@shared/components/cards/experience-card';
+import { Moments } from '@shared/components/community/moments';
 import { FormError } from '@shared/components/form-error/form-error';
 import { HeartButton } from '@shared/components/heart-button';
 import { ListFoot } from '@shared/components/list-foot';
@@ -27,7 +28,7 @@ import { Approx } from '@shared/components/approx';
 /** A guide's public page (server-rendered): profile, experiences, private tour, reviews. */
 @Component({
   selector: 'app-guide-page',
-  imports: [RouterLink, TranslatePipe, MadPipe, LanguagesPipe, ExperienceCardView, FormError, HeartButton, ListFoot, Rating, ReportButton, ReviewList, VisitPointCard, Approx],
+  imports: [RouterLink, TranslatePipe, MadPipe, LanguagesPipe, ExperienceCardView, FormError, HeartButton, ListFoot, Moments, Rating, ReportButton, ReviewList, VisitPointCard, Approx],
   providers: [ItemActions],
   templateUrl: './guide-page.html',
   styleUrls: ['./guide-page.css'],

@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Session, dashboardUrl } from '@core/auth/session';
 import { CartService } from '@core/services/cart.service';
+import { PlatformService } from '@core/services/platform.service';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher';
 import { CurrencySwitcher } from '../currency-switcher';
 
@@ -18,6 +19,7 @@ export class SiteHeader {
   private readonly session = inject(Session);
   private readonly cart = inject(CartService);
 
+  protected readonly communityOff = inject(PlatformService).communityOff;
   readonly cartCount = this.cart.itemCount;
   readonly menuOpen = signal(false);
   /** A signed-in artisan, guide or staff member: a link back to their dashboard. */
