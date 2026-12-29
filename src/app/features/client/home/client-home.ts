@@ -35,6 +35,7 @@ import {
   Position,
   RouteStop,
   StreetLine,
+  betweenDays,
   dayLines,
   directionsUrl,
   distanceLabel,
@@ -42,6 +43,7 @@ import {
   fetchStreet,
   metresBetween,
   routeStops,
+  tripDays,
 } from '@shared/utils/place-route';
 
 interface ChatLine {
@@ -718,6 +720,21 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     this.drawRoute();
   }
 
+  protected readonly tripDays = tripDays;
+
+  /** The programme goes after the first paragraph of a trip: roads, bookings and budget come below it. */
+  chatParts(message: AssistantMessage): { before: string; after: string } {
+    const cut = message.itinerary?.days.length ? message.body.indexOf('\n\n') : -1;
+    return cut < 0 ? { before: message.body, after: '' } : { before: message.body.slice(0, cut), after: message.body.slice(cut + 2) };
+  }
+
+  /** A stop of the written programme, shown on the map. */
+  showStop(message: AssistantMessage, order: number): void {
+    this.showPlaces(message);
+    this.scrollToMap();
+    this.goToStop(order - 1);
+  }
+
   /** On a phone the map is below the chat. */
   scrollToMap(): void {
     this.mapContainer?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -744,6 +761,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
       ...line,
       drawn: L.polyline(line.points, { color: line.color, weight: 4, opacity: 0.75, dashArray: '8 8' }).addTo(layer),
     }));
+    for (const link of betweenDays(stops)) L.polyline(link, { color: '#5b5348', weight: 3, opacity: 0.6, dashArray: '2 8' }).addTo(layer);
     void this.followStreets(lines, layer);
     this.routeMarkers = stops.map((stop, i) => {
       const icon = L.divIcon({

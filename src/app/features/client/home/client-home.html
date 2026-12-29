@@ -134,11 +134,41 @@
                 <div class="message message--ai">
                   <div class="message-avatar">M</div>
                   <div class="message-content">
-                    @for (line of getChatLines(msg.body); track $index) {
+                    @let parts = chatParts(msg);
+                    @for (line of getChatLines(parts.before); track $index) {
                       <p class="message-text" [class.message-title]="line.isTitle">{{ line.text }}</p>
                     }
+                    @for (day of tripDays(msg); track day.number) {
+                      @if (day.stops.length) {
+                        <section class="mt-2 ps-3 border-s-4" [style.border-color]="day.color">
+                          <h3 class="text-sm font-bold text-foreground">{{ 'CLIENT.DAY_N' | translate: { day: day.number } }}@if (day.city) { · {{ day.city }} }</h3>
+                          <ol class="mt-1 grid gap-1">
+                            @for (stop of day.stops; track $index) {
+                              <li class="flex items-baseline gap-2 text-xs text-foreground">
+                                <span class="shrink-0 w-9 tabular-nums text-muted-foreground">{{ stop.time }}</span>
+                                @if (stop.order; as order) {
+                                  <button type="button" class="min-w-0 text-start font-semibold underline underline-offset-2" (click)="showStop(msg, order)">{{ order }}. {{ stop.name }}</button>
+                                } @else {
+                                  <span class="min-w-0">{{ stop.name }}</span>
+                                }
+                              </li>
+                            }
+                          </ol>
+                        </section>
+                      }
+                    }
+                    @if (parts.after) {
+                      <div class="mt-2">
+                        @for (line of getChatLines(parts.after); track $index) {
+                          <p class="message-text" [class.message-title]="line.isTitle">{{ line.text }}</p>
+                        }
+                      </div>
+                    }
                     @if (msg.sources.length) {
-                      <p class="message-text text-[11px] opacity-70">{{ 'CLIENT.SOURCES' | translate }} : {{ msg.sources.join(', ') }}</p>
+                      <details class="mt-1 text-[11px] text-muted-foreground">
+                        <summary class="cursor-pointer">{{ 'CLIENT.SOURCES' | translate }} ({{ msg.sources.length }})</summary>
+                        {{ msg.sources.join(', ') }}
+                      </details>
                     }
                     @if (msg.products?.length) {
                       <ul class="mt-2 grid gap-2">

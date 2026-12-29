@@ -1,5 +1,5 @@
 import { AssistantPlace } from '@core/models/engagement';
-import { dayLines, directionsUrl, distanceLabel, durationLabel, metresBetween, readStreet, routeStops, streetUrl } from './place-route';
+import { betweenDays, dayLines, directionsUrl, distanceLabel, durationLabel, metresBetween, readStreet, routeStops, streetUrl, tripDays } from './place-route';
 
 const place = (name: string, day: number | null, latitude = 31.6, longitude = -8): AssistantPlace => ({
   kind: 'LANDMARK', refId: null, name, city: 'Marrakech', latitude, longitude, day, verified: true,
@@ -17,6 +17,24 @@ describe('place route', () => {
   it('draws one line a day, none between suggestions', () => {
     expect(dayLines(routeStops([place('A', 1), place('B', 1), place('C', 2)]))).toHaveLength(1);
     expect(dayLines(routeStops([place('A', null), place('B', null)]))).toEqual([]);
+  });
+
+  it('links the last stop of a day to the first of the next', () => {
+    const stops = routeStops([place('A', 1, 31), place('B', 1, 32), place('C', 2, 33), place('D', null, 34)]);
+    expect(betweenDays(stops)).toEqual([[[32, -8], [33, -8]]]);
+  });
+
+  it('writes the days with the numbers of the map, and leaves out a stop without a name', () => {
+    const stop = (kind: string, refId: string | null, title: string | null) => ({ kind, refId, title, time: '10:00', note: null });
+    const days = tripDays({
+      places: [{ ...place('Bahia', 1), refId: 'a' }, { ...place('Chouara', 2), refId: 'b' }],
+      itinerary: { title: 'x', startDate: null, notes: null, days: [
+        { city: 'Marrakech', note: null, stops: [stop('LANDMARK', 'a', null), stop('NOTE', null, 'Thé'), stop('EXPERIENCE', 'z', null)] },
+        { city: 'Fès', note: null, stops: [stop('LANDMARK', 'b', 'Chouara')] },
+      ] },
+    });
+    expect(days.map((d) => d.stops.map((s) => [s.name, s.order]))).toEqual([[['Bahia', 1], ['Thé', null]], [['Chouara', 2]]]);
+    expect(tripDays({ places: [], itinerary: null })).toEqual([]);
   });
 
   it('walks between near places and drives between far ones', () => {
