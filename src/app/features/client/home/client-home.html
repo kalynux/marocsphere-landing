@@ -490,13 +490,14 @@
 
           <!-- Reservations Summary -->
           @if (!isMapExpanded() && route().length === 0) {
+          <div class="map-notes">
           <div class="reservation-card">
             <div class="reservation-card__header">
               <span class="reservation-card__icon">
                 <iconify-icon icon="lucide:calendar-check"></iconify-icon>
               </span>
               <span class="reservation-card__header-text">{{ 'CLIENT.RESERVATIONS' | translate }}</span>
-              <a routerLink="/account/bookings" class="ms-auto text-xs font-semibold underline">{{ 'CLIENT.SEE_ALL' | translate }}</a>
+              <a routerLink="/account/bookings" class="ms-auto text-xs font-semibold underline whitespace-nowrap">{{ 'CLIENT.SEE_ALL' | translate }}</a>
             </div>
             <div class="reservation-card__stats">
               <div class="reservation-stat">
@@ -518,12 +519,12 @@
             <div class="reservation-card__header">
               <span class="reservation-card__icon"><iconify-icon icon="lucide:map"></iconify-icon></span>
               <span class="reservation-card__header-text">{{ 'CLIENT.MY_ITINERARIES' | translate }}</span>
-              <a routerLink="/account/itineraries" class="text-xs underline">{{ 'CLIENT.SEE_ALL' | translate }}</a>
+              <a routerLink="/account/itineraries" class="ms-auto text-xs font-semibold underline whitespace-nowrap">{{ 'CLIENT.SEE_ALL' | translate }}</a>
             </div>
-            <ul class="flex flex-col gap-2 text-sm">
+            <ul class="flex flex-col text-xs ps-2 pe-1 pb-1">
               @for (it of itineraries(); track it.id) {
-              <li class="flex items-center justify-between gap-2">
-                <a [routerLink]="['/account/itineraries', it.id]" class="font-semibold truncate flex-1 hover:underline">{{ it.title }}</a>
+              <li class="flex items-center justify-between gap-1">
+                <a [routerLink]="['/account/itineraries', it.id]" class="font-semibold truncate flex-1 min-w-0 hover:underline">{{ it.title }}</a>
                 <span class="text-xs text-muted-foreground whitespace-nowrap">{{ 'CLIENT.DAYS' | translate: { count: it.dayCount } }}</span>
                 <button type="button" (click)="openSharing(it.id)" [attr.aria-label]="('SHARE.TITLE' | translate) + ' : ' + it.title"
                   class="p-2 rounded-lg text-primary hover:bg-muted"><iconify-icon icon="lucide:share-2"></iconify-icon></button>
@@ -532,6 +533,7 @@
             </ul>
           </div>
           }
+          </div>
           }
         </aside>
       </div>

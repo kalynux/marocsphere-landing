@@ -873,8 +873,14 @@
 
 /* ── Reservations summary (floating over map) ─────────────────── */
 
+.map-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .reservation-card {
-  width: 150px;
+  width: 190px;
   flex-shrink: 0;
   overflow: hidden;
   border: 1px solid rgba(228, 216, 204, 0.95);
@@ -1019,7 +1025,7 @@
     z-index: 3;
   }
 
-  .reservation-card {
+  .map-notes {
     position: absolute;
     inset-inline-end: 46px;
     bottom: 10px;
@@ -1070,7 +1076,7 @@
   color: #fff;
   font-size: 16px;
   cursor: pointer;
-  z-index: 300;
+  z-index: 35;
   box-shadow: 0 4px 16px rgba(185, 58, 37, 0.35);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1442,6 +1448,10 @@
     border-radius: 0;
     box-shadow: none;
     backdrop-filter: none;
+  }
+
+  .map-notes {
+    gap: 0;
   }
 
   .map-card__header {

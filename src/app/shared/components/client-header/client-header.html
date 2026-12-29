@@ -155,7 +155,6 @@
 
     <div class="gc-cockpit__utility-row">
       <app-language-switcher [openUp]="true" />
-      <app-currency-switcher />
       <a
         routerLink="/account/notifications"
         class="gc-cockpit__utility"
@@ -166,6 +165,7 @@
           <span class="gc-cockpit__utility-badge">{{ unreadCount() }}</span>
         }
       </a>
+      <app-currency-switcher class="basis-full" />
     </div>
 
     <div class="gc-cockpit__user" #userMenuWrap>

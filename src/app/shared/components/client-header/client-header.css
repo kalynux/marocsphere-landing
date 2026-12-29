@@ -258,6 +258,7 @@ html[dir="rtl"] .gc-header__user-menu { transform-origin: top left; }
   min-height: 32px;
   padding: 0 3px 6px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
