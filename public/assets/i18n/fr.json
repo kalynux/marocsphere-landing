@@ -552,6 +552,7 @@
     "ITINERARY_SAVED": "Itinéraire enregistré",
     "ITINERARY_SAVE_ERROR": "L'itinéraire n'a pas pu être enregistré.",
     "ASSISTANT_BUSY": "Trop de messages d'un coup. Patientez un instant.",
+    "ASSISTANT_DAY_USED": "Vous avez posé toutes vos questions du jour. Revenez dans {{hours}} h. En cas d'urgence : 19 pour la police, 15 pour une ambulance.",
     "SEE_ALL": "Tout voir",
     "MY_ITINERARIES": "Mes itinéraires",
     "OPENING_HOURS": "Horaires : {{hours}}"

@@ -552,6 +552,7 @@
     "ITINERARY_SAVED": "تم حفظ المسار",
     "ITINERARY_SAVE_ERROR": "تعذر حفظ المسار.",
     "ASSISTANT_BUSY": "رسائل كثيرة دفعة واحدة. انتظر لحظة.",
+    "ASSISTANT_DAY_USED": "لقد طرحت كل أسئلتك لهذا اليوم. عد بعد {{hours}} ساعة. في حالة الطوارئ: 19 للشرطة و15 للإسعاف.",
     "SEE_ALL": "عرض الكل",
     "MY_ITINERARIES": "مساراتي",
     "OPENING_HOURS": "المواعيد: {{hours}}"

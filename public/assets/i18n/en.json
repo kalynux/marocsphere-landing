@@ -552,6 +552,7 @@
     "ITINERARY_SAVED": "Itinerary saved",
     "ITINERARY_SAVE_ERROR": "The itinerary could not be saved.",
     "ASSISTANT_BUSY": "Too many messages at once. Wait a moment.",
+    "ASSISTANT_DAY_USED": "You have asked all your questions for today. Come back in {{hours}} h. In an emergency: 19 for the police, 15 for an ambulance.",
     "SEE_ALL": "See all",
     "MY_ITINERARIES": "My itineraries",
     "OPENING_HOURS": "Hours: {{hours}}"

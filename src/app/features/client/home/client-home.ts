@@ -320,8 +320,15 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
         this.isSending.set(false);
         this.chatMessages.update((list) => list.filter((m) => m.id !== pending.id));
         this.chatInput.set(text);
-        const busy = ApiError.from(err).status === 429;
-        this.chatError.set(this.translate.instant(busy ? 'CLIENT.ASSISTANT_BUSY' : 'CLIENT.ASSISTANT_UNAVAILABLE'));
+        const { status, details } = ApiError.from(err);
+        const wait = Number(details?.['retryAfterSeconds'] ?? 0);
+        this.chatError.set(
+          status !== 429
+            ? this.translate.instant('CLIENT.ASSISTANT_UNAVAILABLE')
+            : wait > 600
+              ? this.translate.instant('CLIENT.ASSISTANT_DAY_USED', { hours: Math.ceil(wait / 3600) })
+              : this.translate.instant('CLIENT.ASSISTANT_BUSY'),
+        );
         this.shouldScroll = true;
       },
     });
