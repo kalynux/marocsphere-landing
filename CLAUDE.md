@@ -2,7 +2,7 @@
 
 Angular 22 SSR · Tailwind 4 · ngx-translate (fr, en, ar; fallback fr) · Node 24. The public site,
 the blog, sign-in and sign-up, and the client area of MarocSphere. It talks only to
-[marocsphere-api](https://github.com/kalynux/marocsphere-api), whose `api-doc/` describes every
+[marocsphere-api](https://github.com/kalynux/marocsphere-api), whose documentation for this app is copied, unchanged,
 endpoint this app calls.
 
 It was ported from the legacy `MarocSphereIntellegent` frontend at Step 4.1 of the restructure.
