@@ -389,9 +389,6 @@
                         {{ stop.order }}/{{ route().length }}
                         @if (distanceTo(stop); as distance) { · {{ 'CLIENT.DISTANCE_AWAY' | translate: { distance } }} }
                       </span>
-                      @if (stop.day && streets().get(stop.day); as street) {
-                      <span>{{ (street.onFoot ? 'CLIENT.WAY_ON_FOOT' : 'CLIENT.WAY_BY_CAR') | translate: { distance: distanceLabel(street.metres), time: durationLabel(street.minutes) } }}</span>
-                      }
                       @if (stop.directions) { <span>{{ stop.directions }}</span> }
                       @if (stop.hours) { <span>{{ 'CLIENT.OPENING_HOURS' | translate: { hours: stop.hours } }}</span> }
                       @if (!stop.verified) { <span>{{ 'CLIENT.PLACE_UNVERIFIED' | translate }}</span> }

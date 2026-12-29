@@ -78,7 +78,7 @@
             <h3 class="font-heading font-bold text-lg text-foreground truncate">{{ fullName(a.firstName, a.lastName) }}</h3>
             <p class="text-xs text-primary font-semibold flex items-center gap-1">
               <iconify-icon icon="lucide:hammer" class="text-xs"></iconify-icon>
-              {{ a.cooperativeName || ('PRODUCT_DETAILS.MASTER_ARTISAN' | translate) }}
+              {{ a.cooperativeName || ('PRODUCT_DETAILS.ARTISAN' | translate) }}
             </p>
             <p class="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
               <iconify-icon icon="lucide:map-pin" class="text-xs text-secondary"></iconify-icon>
@@ -137,21 +137,23 @@
       </div>
       }
 
-      <!-- Authenticity Badges -->
-      <div class="grid grid-cols-3 gap-3">
-        <div class="bg-card border border-border rounded-2xl p-3 text-center flex flex-col items-center gap-1">
-          <iconify-icon icon="lucide:shield-check" class="text-emerald-600 text-xl"></iconify-icon>
+      <!-- What the product's own data says, nothing else -->
+      @if (handmade() || ecoBadge()) {
+      <div class="flex gap-3">
+        @if (handmade()) {
+        <div class="flex-1 bg-card border border-border rounded-2xl p-3 text-center flex flex-col items-center gap-1">
+          <iconify-icon icon="lucide:hammer" class="text-emerald-600 text-xl"></iconify-icon>
           <span class="text-[10px] font-bold text-foreground">{{ 'PRODUCT_DETAILS.HANDMADE' | translate }}</span>
         </div>
-        <div class="bg-card border border-border rounded-2xl p-3 text-center flex flex-col items-center gap-1">
-          <iconify-icon icon="lucide:leaf" class="text-secondary text-xl"></iconify-icon>
-          <span class="text-[10px] font-bold text-foreground">{{ 'PRODUCT_DETAILS.ECO_RESPONSIBLE' | translate }}</span>
+        }
+        @if (ecoBadge(); as badge) {
+        <div class="flex-1 bg-card border border-border rounded-2xl p-3 text-center flex flex-col items-center gap-1">
+          <iconify-icon [icon]="badgeIcon(badge)" class="text-secondary text-xl"></iconify-icon>
+          <span class="text-[10px] font-bold text-foreground">{{ 'PRODUCT_DETAILS.SUSTAINABILITY_BADGE' | translate: { badge: badgeLabelKey(badge) | translate } }}</span>
         </div>
-        <div class="bg-card border border-border rounded-2xl p-3 text-center flex flex-col items-center gap-1">
-          <iconify-icon icon="lucide:heart-handshake" class="text-amber-600 text-xl"></iconify-icon>
-          <span class="text-[10px] font-bold text-foreground">{{ 'PRODUCT_DETAILS.FAIR_TRADE' | translate }}</span>
-        </div>
+        }
       </div>
+      }
 
     </div>
 
@@ -372,7 +374,7 @@
             </div>
             <div class="bg-muted/50 rounded-2xl p-3 border border-border">
               <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.PRODUCTION_TYPE' | translate }}</span>
-              <p class="text-sm font-bold text-foreground">{{ productionKey(s.productionType) | translate }}</p>
+              <p class="text-sm font-bold text-foreground">@if (productionKey(s.productionType); as key) { {{ key | translate }} } @else { — }</p>
             </div>
           </div>
         </div>

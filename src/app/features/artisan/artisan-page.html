@@ -32,10 +32,6 @@
     <!-- HERO -->
     <section class="relative bg-card border border-border rounded-3xl overflow-hidden shadow-md">
       <div class="h-44 sm:h-64 w-full bg-gradient-to-r from-amber-900 via-primary to-amber-700 relative overflow-hidden">
-        <span class="absolute top-4 end-4 bg-black/40 backdrop-blur text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-white/20">
-          <iconify-icon icon="lucide:check-circle-2" class="text-emerald-400 text-sm"></iconify-icon>
-          {{ 'ARTISAN_PROFILE.VERIFIED_BADGE' | translate }}
-        </span>
       </div>
 
       <div class="px-6 pb-6 pt-0 relative flex flex-col md:flex-row items-center md:items-end gap-6 -mt-20 sm:-mt-24">
@@ -70,9 +66,6 @@
           </div>
           <h1 class="text-3xl sm:text-4xl font-heading font-extrabold text-foreground tracking-tight">{{ displayName() }}</h1>
           <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200 flex items-center gap-1">
-              <iconify-icon icon="lucide:shield-check" class="text-xs"></iconify-icon> {{ 'ARTISAN_PROFILE.HANDMADE_BADGE' | translate }}
-            </span>
             @if (a.exportEligible) {
             <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-semibold border border-sky-200 flex items-center gap-1">
               <iconify-icon icon="lucide:globe" class="text-xs"></iconify-icon> {{ 'ARTISAN_PROFILE.SHIPS_ABROAD' | translate }}
@@ -143,20 +136,12 @@
         } @else {
         <p class="text-sm text-muted-foreground leading-relaxed">{{ 'ARTISAN_PROFILE.STORY_NONE' | translate }}</p>
         }
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <div class="bg-muted/50 rounded-2xl p-4 border border-border">
-            <h3 class="font-bold text-sm text-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_HANDMADE_TITLE' | translate }}</h3>
-            <p class="text-xs text-muted-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_HANDMADE_TEXT' | translate }}</p>
-          </div>
-          <div class="bg-muted/50 rounded-2xl p-4 border border-border">
-            <h3 class="font-bold text-sm text-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_FAIR_TITLE' | translate }}</h3>
-            <p class="text-xs text-muted-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_FAIR_TEXT' | translate }}</p>
-          </div>
-          <div class="bg-muted/50 rounded-2xl p-4 border border-border">
-            <h3 class="font-bold text-sm text-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_SHIPPING_TITLE' | translate }}</h3>
-            <p class="text-xs text-muted-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_SHIPPING_TEXT' | translate }}</p>
-          </div>
+        @if (a.exportEligible) {
+        <div class="bg-muted/50 rounded-2xl p-4 border border-border">
+          <h3 class="font-bold text-sm text-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_SHIPPING_TITLE' | translate }}</h3>
+          <p class="text-xs text-muted-foreground">{{ 'ARTISAN_PROFILE.ASSURANCE_SHIPPING_TEXT' | translate }}</p>
         </div>
+        }
       </div>
 
       <aside class="bg-card border border-border rounded-3xl p-6 shadow-sm space-y-3 text-xs">

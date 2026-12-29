@@ -55,7 +55,7 @@ const PAGES: Record<string, string> = { LANDMARK: '/landmarks', ARTISAN: '/artis
               </li>
             }
           </ol>
-          @if (pins().length) { <app-places-map [stops]="pins()" streets class="h-80 md:h-[32rem] md:sticky md:top-24 rounded-2xl border border-border overflow-hidden" /> }
+          @if (pins().length) { <app-places-map [stops]="pins()" class="h-80 md:h-[32rem] md:sticky md:top-24 rounded-2xl border border-border overflow-hidden" /> }
         </div>
       }
       @if (trip() || missing()) {

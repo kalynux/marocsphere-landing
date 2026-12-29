@@ -94,6 +94,10 @@ src/app/
   stored French text is the fallback for an unknown kind.
 - **Real data only.** No stand-in reviews, figures or profiles: an empty section is hidden.
   The home page's craft showcase is illustration: no rating, price or stock on it.
+- **A promise to the buyer comes from the data**: "handmade", a sustainability badge, "ships abroad" show only when the
+  product or the artisan has them (`features/product/claims.spec.ts`). No "fair trade" or "verified" without a proof.
+- **No street router**: a day of a trip is a dashed line between its stops. The free public one refuses this use (about
+  10 requests a minute for the whole site); another needs its address in the security policy.
 - **No secret in this repo, which is public.** `src/environments/*.ts` ship to every browser:
   the API URL, the site URL, the dashboard URLs and the Stripe *publishable* key, nothing else.
   No `.env` file. No local paths or machine names in committed files.

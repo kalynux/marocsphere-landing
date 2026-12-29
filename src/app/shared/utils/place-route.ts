@@ -63,57 +63,6 @@ export function tripDays(message: Pick<AssistantMessage, 'itinerary' | 'places'>
   }));
 }
 
-/** The way along the streets, as the map draws it. */
-export interface StreetLine {
-  points: [number, number][];
-  metres: number;
-  minutes: number;
-  onFoot: boolean;
-}
-
-const WALKABLE_METRES = 4000;
-
-/** The public OpenStreetMap router (FOSSGIS): it receives the places' points only, never the traveller's position. */
-export function streetUrl(points: [number, number][]): { url: string; onFoot: boolean } {
-  const onFoot = points.every(([latitude, longitude], i) => {
-    const before = points[i - 1];
-    return !before || metresBetween({ latitude: before[0], longitude: before[1] }, { latitude, longitude }) <= WALKABLE_METRES;
-  });
-  const way = onFoot ? 'routed-foot/route/v1/foot' : 'routed-car/route/v1/driving';
-  const stops = points.map(([latitude, longitude]) => `${longitude},${latitude}`).join(';');
-  return { url: `https://routing.openstreetmap.de/${way}/${stops}?overview=full&geometries=geojson`, onFoot };
-}
-
-/** `null` for an answer that is not a way: the map keeps its dashed line. */
-export function readStreet(answer: unknown, onFoot: boolean): StreetLine | null {
-  const route = (answer as { routes?: { distance?: unknown; duration?: unknown; geometry?: { coordinates?: unknown } }[] } | null)?.routes?.[0];
-  const line = route?.geometry?.coordinates;
-  if (!Array.isArray(line) || line.length < 2 || typeof route?.distance !== 'number' || typeof route.duration !== 'number') return null;
-  if (!line.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))) return null;
-  return {
-    points: line.map((p: number[]): [number, number] => [p[1], p[0]]),
-    metres: route.distance,
-    minutes: Math.max(1, Math.round(route.duration / 60)),
-    onFoot,
-  };
-}
-
-/** `null` when the router is off, too slow or refuses: the map keeps its dashed line. */
-export async function fetchStreet(points: [number, number][]): Promise<StreetLine | null> {
-  const { url, onFoot } = streetUrl(points);
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(8000), credentials: 'omit', referrerPolicy: 'origin' });
-    return response.ok ? readStreet(await response.json(), onFoot) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function durationLabel(minutes: number): string {
-  const rest = minutes % 60;
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${rest ? ` ${String(rest).padStart(2, '0')}` : ''}`;
-}
-
 /** Metres as the crow flies. */
 export function metresBetween(a: Position, b: Position): number {
   const rad = Math.PI / 180;

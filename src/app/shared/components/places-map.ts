@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, afterRenderEffect, booleanAttribute, inject, input, output, viewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import type * as Leaflet from 'leaflet';
-import { RouteStop, dayLines, fetchStreet } from '@shared/utils/place-route';
+import { RouteStop, dayLines } from '@shared/utils/place-route';
 
-/** Places on a map, in the browser only: numbered day by day with a line for each day, or plain dots. */
+/**
+ * Places on a map, in the browser only: numbered day by day with a dashed line for each day (the order of the
+ * stops, not a road), or plain dots.
+ */
 @Component({
   selector: 'app-places-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,8 +17,6 @@ export class PlacesMap implements OnDestroy {
   readonly stops = input.required<RouteStop[]>();
   /** Dots without numbers: the places are choices, not a way to follow. */
   readonly dots = input(false, { transform: booleanAttribute });
-  /** Asks the public router for the ways along the streets. Without it, a day is a dashed line. */
-  readonly streets = input(false, { transform: booleanAttribute });
   /** The text of the button in a place's bubble; without it the bubble holds its name only. */
   readonly action = input('');
   readonly opened = output<RouteStop>();
@@ -48,7 +49,7 @@ export class PlacesMap implements OnDestroy {
     if (turn !== this.drawing) return;
     this.map?.remove();
     const map = (this.map = L.map(element, { scrollWheelZoom: false }));
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap, FOSSGIS', maxZoom: 18 }).addTo(map);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 18 }).addTo(map);
     if (!stops.length) {
       map.setView([31.8, -7], 5);
       return;
@@ -60,19 +61,7 @@ export class PlacesMap implements OnDestroy {
       const icon = L.divIcon({ className: 'route-marker', html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
       L.marker([stop.latitude, stop.longitude], { icon, title: stop.name, alt: stop.name }).addTo(map).bindPopup(() => this.bubble(stop));
     }
-    const lines = dayLines(stops).map((line) => ({
-      ...line,
-      drawn: L.polyline(line.points, { color: line.color, weight: 4, opacity: 0.75, dashArray: '8 8' }).addTo(map),
-    }));
-    if (!this.streets()) return;
-    for (const [i, line] of lines.entries()) {
-      // The public router asks for one request a second at most.
-      if (i > 0) await new Promise((resolve) => setTimeout(resolve, 1100));
-      if (turn !== this.drawing) return;
-      const street = await fetchStreet(line.points);
-      if (turn !== this.drawing) return;
-      if (street) line.drawn.setLatLngs(street.points).setStyle({ dashArray: '', opacity: 0.85, weight: 5 });
-    }
+    for (const line of dayLines(stops)) L.polyline(line.points, { color: line.color, weight: 4, opacity: 0.75, dashArray: '8 8' }).addTo(map);
   }
 
   /** Built from elements, never from a string: names come from the database. */

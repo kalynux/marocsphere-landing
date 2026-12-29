@@ -31,7 +31,7 @@ export function badgeClasses(badge: Badge | null | undefined): string {
     case 'GOLD': return 'bg-gradient-to-r from-yellow-500 to-amber-400 text-white';
     case 'SILVER': return 'bg-gradient-to-r from-gray-400 to-gray-300 text-white';
     case 'BRONZE': return 'bg-gradient-to-r from-orange-600 to-orange-400 text-white';
-    default: return 'bg-emerald-100 text-emerald-700';
+    default: return 'bg-muted text-muted-foreground';
   }
 }
 

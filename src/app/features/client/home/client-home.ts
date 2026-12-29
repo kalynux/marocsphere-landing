@@ -38,13 +38,10 @@ import { craftLabelKey } from '@shared/utils/catalog-labels';
 import {
   Position,
   RouteStop,
-  StreetLine,
   betweenDays,
   dayLines,
   directionsUrl,
   distanceLabel,
-  durationLabel,
-  fetchStreet,
   metresBetween,
   routeStops,
   tripDays,
@@ -171,9 +168,6 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   readonly userPosition = signal<Position | null>(null);
   readonly locationRefused = signal(false);
   readonly directionsUrl = directionsUrl;
-  /** The streets of each day, once the router has answered. */
-  readonly streets = signal<ReadonlyMap<number, StreetLine>>(new Map());
-  readonly durationLabel = durationLabel;
   readonly distanceLabel = distanceLabel;
   private sightsLayer: Leaflet.LayerGroup | null = null;
   private peopleLayer: Leaflet.LayerGroup | null = null;
@@ -539,7 +533,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     this.map = L.map(el, { center: MARRAKECH, zoom: 11, zoomControl: false, attributionControl: true });
     L.control.zoom({ position: 'bottomleft' }).addTo(this.map);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap, FOSSGIS',
+      attribution: '&copy; OpenStreetMap',
       maxZoom: 18,
     }).addTo(this.map);
     this.mapResizeObserver = new ResizeObserver(() => this.map?.invalidateSize());
@@ -758,7 +752,6 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     if (stops.length === 0) return;
     this.route.set(stops);
     this.currentStop.set(0);
-    this.streets.set(new Map());
     this.addMarkers(this.filteredLandmarks());
     this.drawPeople();
     this.drawRoute();
@@ -800,13 +793,9 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     this.routeLayer?.remove();
     const layer = L.layerGroup().addTo(this.map);
     this.routeLayer = layer;
-    // Dashed: the order of the stops only, until the streets are known.
-    const lines = dayLines(stops).map((line) => ({
-      ...line,
-      drawn: L.polyline(line.points, { color: line.color, weight: 4, opacity: 0.75, dashArray: '8 8' }).addTo(layer),
-    }));
+    // Dashed: the order of the stops, not a road.
+    for (const line of dayLines(stops)) L.polyline(line.points, { color: line.color, weight: 4, opacity: 0.75, dashArray: '8 8' }).addTo(layer);
     for (const link of betweenDays(stops)) L.polyline(link, { color: '#5b5348', weight: 3, opacity: 0.6, dashArray: '2 8' }).addTo(layer);
-    void this.followStreets(lines, layer);
     this.routeMarkers = stops.map((stop, i) => {
       const icon = L.divIcon({
         className: 'route-marker',
@@ -822,22 +811,6 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     });
     const bounds = L.latLngBounds(stops.map((s): [number, number] => [s.latitude, s.longitude]));
     this.map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16, animate: false });
-  }
-
-  /** Replaces each dashed line by the way along the streets. Without an answer, the dashed line stays. */
-  private async followStreets(
-    lines: { day: number; points: [number, number][]; drawn: Leaflet.Polyline }[],
-    layer: Leaflet.LayerGroup,
-  ): Promise<void> {
-    for (const [i, line] of lines.entries()) {
-      // The public router asks for one request a second at most.
-      if (i > 0) await new Promise((resolve) => setTimeout(resolve, 1100));
-      if (this.destroyed || this.routeLayer !== layer) return;
-      const street = await fetchStreet(line.points);
-      if (!street || this.destroyed || this.routeLayer !== layer) continue;
-      line.drawn.setLatLngs(street.points).setStyle({ dashArray: '', opacity: 0.85, weight: 5 });
-      this.streets.update((all) => new Map(all).set(line.day, street));
-    }
   }
 
   goToStop(index: number): void {

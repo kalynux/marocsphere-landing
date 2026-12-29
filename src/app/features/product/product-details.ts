@@ -125,6 +125,13 @@ export class ProductDetails {
     stream: ({ params }) => (params ? this.catalog.artisanSustainability(params) : of(null)),
   });
   readonly eco = computed(() => ecoView(this.product()?.sustainability ?? null));
+  /** Only when the artisan said so: "handmade" is a promise to the buyer. */
+  readonly handmade = computed(() => this.product()?.sustainability?.production?.productionType === 'HANDMADE');
+  /** The badge the product was given; null when it has none or was not assessed. */
+  readonly ecoBadge = computed(() => {
+    const badge = this.eco()?.badge;
+    return badge && hasBadge(badge) ? badge : null;
+  });
   readonly missing = computed(() => {
     const error = this.productRes.error();
     return !!error && ApiError.from(error).status === 404;
@@ -227,7 +234,9 @@ export class ProductDetails {
     return 'PRODUCT_DETAILS.' + (ENERGY_KEYS[source ?? ''] ?? 'ENERGY_MIXED');
   }
 
-  productionKey(type: string | null): string {
-    return 'PRODUCT_DETAILS.' + (PRODUCTION_KEYS[type ?? ''] ?? 'PROD_HANDMADE');
+  /** `null` when the artisan did not say how the piece is made. */
+  productionKey(type: string | null): string | null {
+    const key = PRODUCTION_KEYS[type ?? ''];
+    return key ? 'PRODUCT_DETAILS.' + key : null;
   }
 }
