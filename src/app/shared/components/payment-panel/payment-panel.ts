@@ -19,6 +19,7 @@ import { FakeResult } from '@core/models/commerce';
 import { Money } from '@core/models/catalog';
 import { MadPipe } from '@shared/pipes/mad.pipe';
 import { environment } from '@env/environment';
+import { Approx } from '@shared/components/approx';
 
 /** What happened when the client pressed Pay. The page then reloads the booking or the order. */
 export type PaymentOutcome = 'succeeded' | 'processing' | 'failed' | 'canceled';
@@ -30,7 +31,7 @@ export type PaymentOutcome = 'succeeded' | 'processing' | 'failed' | 'canceled';
  */
 @Component({
   selector: 'app-payment-panel',
-  imports: [TranslatePipe, MadPipe],
+  imports: [TranslatePipe, MadPipe, Approx],
   templateUrl: './payment-panel.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

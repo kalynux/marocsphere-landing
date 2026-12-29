@@ -86,7 +86,7 @@
         @if (g.privateTour; as tour) {
         <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-3 lg:sticky lg:top-24">
           <h2 class="font-heading font-bold text-lg text-foreground">{{ 'GUIDE_PROFILE.PRIVATE_TOUR' | translate }}</h2>
-          <p class="text-2xl font-extrabold text-primary">{{ tour.pricePerHour | mad }} <span class="text-xs font-normal text-muted-foreground">{{ 'MARKETPLACE.PER_HOUR' | translate }}</span></p>
+          <p class="text-2xl font-extrabold text-primary">{{ tour.pricePerHour | mad }} <span class="text-xs font-normal text-muted-foreground">{{ 'MARKETPLACE.PER_HOUR' | translate }}</span> <app-approx [of]="tour.pricePerHour" /></p>
           <p class="text-xs text-muted-foreground">{{ 'GUIDE_PROFILE.PRIVATE_TOUR_HOURS' | translate: { min: tour.minHours, max: tour.maxHours } }}</p>
           @if (tour.minNoticeHours) {
           <p class="text-[11px] text-muted-foreground">{{ 'MARKETPLACE.MIN_NOTICE' | translate: { hours: tour.minNoticeHours } }}</p>

@@ -13,6 +13,7 @@ import { PlacesMap } from '@shared/components/places-map';
 import { MadPipe } from '@shared/pipes/mad.pipe';
 import { pagedList } from '@shared/utils/paged-list';
 import { Position, RouteStop, distanceLabel, metresBetween, routeStops } from '@shared/utils/place-route';
+import { Approx } from '@shared/components/approx';
 
 interface Filters {
   q: string | null;
@@ -35,7 +36,7 @@ export function readLandmarkFilters(params: ParamMap): Filters {
 /** The places to visit, in a list (server-rendered) and on a map. The address holds the filters, never the visitor's position. */
 @Component({
   selector: 'app-landmarks-page',
-  imports: [RouterLink, TranslatePipe, FormError, ListFoot, MadPipe, PlacesMap],
+  imports: [RouterLink, TranslatePipe, FormError, ListFoot, MadPipe, PlacesMap, Approx],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './landmarks-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

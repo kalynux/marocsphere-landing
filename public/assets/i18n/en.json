@@ -1530,5 +1530,10 @@
     "HERITAGE": "Living heritage",
     "ADD_TO_TRIP": "Add to a trip",
     "NEARBY": "Close by"
+  },
+  "FX": {
+    "CHOOSE": "Approximate price also in",
+    "NOTE": "≈: approximate price. You always pay in dirhams (MAD).",
+    "EXAMPLES": "Test site: the rates are examples."
   }
 }

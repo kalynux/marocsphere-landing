@@ -18,11 +18,12 @@ import { MadPipe } from '@shared/pipes/mad.pipe';
 import { avatarUrl, fullName } from '@shared/utils/display.utils';
 import { ItemActions } from '@shared/utils/item-actions';
 import { valueOf } from '@shared/utils/resource';
+import { Approx } from '@shared/components/approx';
 
 /** One guide experience (server-rendered); it replaces the legacy marketplace pop-up. */
 @Component({
   selector: 'app-experience-page',
-  imports: [RouterLink, TranslatePipe, MadPipe, DurationPipe, LanguagesPipe, FormError, Gallery, HeartButton, Rating, ReportButton],
+  imports: [RouterLink, TranslatePipe, MadPipe, DurationPipe, LanguagesPipe, FormError, Gallery, HeartButton, Rating, ReportButton, Approx],
   providers: [ItemActions],
   templateUrl: './experience-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -8,11 +8,12 @@ import { avatarUrl, fullName } from '@shared/utils/display.utils';
 import { ItemActions } from '@shared/utils/item-actions';
 import { HeartButton } from '../heart-button';
 import { Rating } from '../rating';
+import { Approx } from '@shared/components/approx';
 
 /** A guide in a list. The page provides `ItemActions`. */
 @Component({
   selector: 'app-guide-card',
-  imports: [RouterLink, TranslatePipe, MadPipe, LanguagesPipe, HeartButton, Rating],
+  imports: [RouterLink, TranslatePipe, MadPipe, LanguagesPipe, HeartButton, Rating, Approx],
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   host: { class: 'block h-full' },
@@ -44,7 +45,7 @@ import { Rating } from '../rating';
     <div class="flex gap-2 pt-4 border-t border-border/40">
       @if (g.privateTour; as tour) {
       <a [routerLink]="['/book/guide', g.id]" class="flex-1 py-2.5 px-3 rounded-xl bg-primary text-primary-foreground text-xs font-semibold text-center shadow-sm hover:bg-primary/95 transition-all">
-        {{ 'MARKETPLACE.BOOK_GUIDE' | translate }} · {{ tour.pricePerHour | mad }} {{ 'MARKETPLACE.PER_HOUR' | translate }}
+        {{ 'MARKETPLACE.BOOK_GUIDE' | translate }} · {{ tour.pricePerHour | mad }} {{ 'MARKETPLACE.PER_HOUR' | translate }} <app-approx [of]="tour.pricePerHour" style="color: inherit" />
       </a>
       } @else {
       <a [routerLink]="['/guides', g.id]" class="flex-1 py-2.5 px-3 rounded-xl bg-primary text-primary-foreground text-xs font-semibold text-center shadow-sm hover:bg-primary/95 transition-all">{{ 'MARKETPLACE.VIEW_DETAILS' | translate }}</a>

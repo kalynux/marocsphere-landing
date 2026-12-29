@@ -1530,5 +1530,10 @@
     "HERITAGE": "Patrimoine vivant",
     "ADD_TO_TRIP": "Ajouter à un itinéraire",
     "NEARBY": "Tout près"
+  },
+  "FX": {
+    "CHOOSE": "Prix approximatif aussi en",
+    "NOTE": "≈ : prix approximatif. Vous payez toujours en dirhams (MAD).",
+    "EXAMPLES": "Site de test : les taux sont des exemples."
   }
 }

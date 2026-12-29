@@ -199,7 +199,7 @@
             <div>
               @if (p.sale) {
               <span class="text-xs text-muted-foreground block mb-0.5">{{ 'PRODUCT_DETAILS.PRICE_INC_TAX' | translate }}</span>
-              <span class="text-3xl font-extrabold text-primary">{{ p.sale.price | mad }}</span>
+              <span class="text-3xl font-extrabold text-primary">{{ p.sale.price | mad }}</span> <app-approx [of]="p.sale.price" />
               } @else {
               <span class="text-sm text-muted-foreground">{{ 'PRODUCT_DETAILS.NOT_FOR_SALE' | translate }}</span>
               }
@@ -250,7 +250,7 @@
                 <iconify-icon icon="lucide:hammer" class="text-secondary"></iconify-icon> {{ 'PRODUCT_DETAILS.WORKSHOP_TITLE' | translate }}
               </p>
               <p class="text-xs text-muted-foreground mt-1">
-                {{ w.pricePerPerson | mad }} {{ 'MARKETPLACE.PER_PERSON' | translate }}
+                {{ w.pricePerPerson | mad }} {{ 'MARKETPLACE.PER_PERSON' | translate }} <app-approx [of]="w.pricePerPerson" />
                 · {{ w.durationMinutes | msDuration }}
                 · {{ 'MARKETPLACE.MAX_PARTICIPANTS' | translate: { count: w.maxParticipants } }}
                 @if (w.city) { · {{ w.city }} }

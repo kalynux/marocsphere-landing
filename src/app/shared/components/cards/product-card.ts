@@ -8,11 +8,12 @@ import { fullName } from '@shared/utils/display.utils';
 import { HeartButton } from '../heart-button';
 import { Photo } from '../photo';
 import { Rating } from '../rating';
+import { Approx } from '@shared/components/approx';
 
 /** A product in a list: the price to buy it, the price of its workshop, or both. The page provides `ItemActions`. */
 @Component({
   selector: 'app-product-card',
-  imports: [RouterLink, TranslatePipe, MadPipe, HeartButton, Photo, Rating],
+  imports: [RouterLink, TranslatePipe, MadPipe, HeartButton, Photo, Rating, Approx],
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   host: { class: 'block h-full' },
@@ -43,7 +44,7 @@ import { Rating } from '../rating';
       <div class="border-t border-border/40 pt-4 space-y-2">
         @if (p.sale; as sale) {
         <div class="flex items-baseline justify-between gap-2">
-          <span class="text-sm font-bold text-foreground">{{ sale.price | mad }}</span>
+          <span class="text-sm font-bold text-foreground">{{ sale.price | mad }} <app-approx [of]="sale.price" /></span>
           <span class="text-[11px] font-bold" [class.text-emerald-700]="sale.inStock" [class.text-amber-700]="!sale.inStock">
             {{ sale.inStock ? ('MARKETPLACE.IN_STOCK' | translate: { count: sale.stock }) : ('MARKETPLACE.OUT_OF_STOCK' | translate) }}
           </span>
@@ -52,7 +53,7 @@ import { Rating } from '../rating';
         @if (p.workshop; as workshop) {
         <div class="flex items-baseline justify-between gap-2">
           <span class="text-sm font-bold text-foreground">{{ workshop.pricePerPerson | mad }}
-            <span class="text-xs font-normal text-muted-foreground">{{ 'MARKETPLACE.PER_PERSON' | translate }}</span></span>
+            <span class="text-xs font-normal text-muted-foreground">{{ 'MARKETPLACE.PER_PERSON' | translate }}</span> <app-approx [of]="workshop.pricePerPerson" /></span>
           <span class="text-[11px] text-secondary font-bold">{{ 'MARKETPLACE.WORKSHOP' | translate }}</span>
         </div>
         }

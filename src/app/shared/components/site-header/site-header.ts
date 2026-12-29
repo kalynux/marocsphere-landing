@@ -4,11 +4,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Session, dashboardUrl } from '@core/auth/session';
 import { CartService } from '@core/services/cart.service';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher';
+import { CurrencySwitcher } from '../currency-switcher';
 
 /** The header of the public marketplace pages, for visitors and for roles other than CLIENT. */
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive, TranslatePipe, LanguageSwitcherComponent],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe, LanguageSwitcherComponent, CurrencySwitcher],
   templateUrl: './site-header.html',
   styleUrls: ['./site-header.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

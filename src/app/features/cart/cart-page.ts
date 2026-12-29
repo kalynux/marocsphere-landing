@@ -8,11 +8,12 @@ import { CartAdjustment, CartLine } from '@core/models/commerce';
 import { FormError } from '@shared/components/form-error/form-error';
 import { Photo } from '@shared/components/photo';
 import { MadPipe } from '@shared/pipes/mad.pipe';
+import { Approx } from '@shared/components/approx';
 
 /** The cart, a visitor's (this browser) or a client's (the API), grouped by artisan. */
 @Component({
   selector: 'app-cart-page',
-  imports: [RouterLink, TranslatePipe, MadPipe, FormError, Photo],
+  imports: [RouterLink, TranslatePipe, MadPipe, FormError, Photo, Approx],
   templateUrl: './cart-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

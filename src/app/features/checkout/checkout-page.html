@@ -89,7 +89,7 @@
         @if (quote(); as q) {
         <div class="flex justify-between text-sm"><span>{{ 'CHECKOUT.ITEMS_TOTAL' | translate }}</span><span class="font-semibold">{{ q.itemsTotal | mad }}</span></div>
         <div class="flex justify-between text-sm"><span>{{ 'CART.SHIPPING' | translate }}</span><span class="font-semibold">{{ q.shippingTotal !== null ? (q.shippingTotal | mad) : '—' }}</span></div>
-        <div class="flex justify-between text-base font-extrabold border-t border-border pt-3"><span>{{ 'CHECKOUT.TOTAL' | translate }}</span><span class="text-primary">{{ q.total !== null ? (q.total | mad) : '—' }}</span></div>
+        <div class="flex justify-between text-base font-extrabold border-t border-border pt-3"><span>{{ 'CHECKOUT.TOTAL' | translate }}</span><span class="text-primary">{{ q.total !== null ? (q.total | mad) : '—' }} <app-approx [of]="q.total" /></span></div>
         @if (!q.shippable) { <p class="text-xs text-red-600">{{ 'CHECKOUT.NOT_SHIPPABLE' | translate }}</p> }
         } @else {
         <p class="text-sm text-muted-foreground">{{ 'CHECKOUT.CHOOSE_ADDRESS' | translate }}</p>

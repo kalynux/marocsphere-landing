@@ -1,7 +1,7 @@
 <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4">
   <div class="flex items-center justify-between">
     <h2 class="font-heading font-bold text-lg flex items-center gap-2"><iconify-icon icon="lucide:credit-card" class="text-primary"></iconify-icon> {{ 'PAYMENT.TITLE' | translate }}</h2>
-    <span class="text-xl font-extrabold text-primary">{{ amount() | mad }}</span>
+    <span class="text-xl font-extrabold text-primary text-end">{{ amount() | mad }} <app-approx [of]="amount()" /></span>
   </div>
 
   @if (isFake()) {

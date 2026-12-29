@@ -23,6 +23,8 @@ export class PlatformService {
   readonly testSite = computed(() => isTestSite(this.platform()?.simulated ?? []));
   /** The answers of the assistant are examples: it must say so. */
   readonly assistantSimulated = computed(() => (this.platform()?.simulated ?? []).includes('ASSISTANT'));
+  /** The exchange rates are made up. */
+  readonly ratesSimulated = computed(() => (this.platform()?.simulated ?? []).includes('EXCHANGE_RATES'));
   readonly assistantOff = computed(() => (this.platform()?.disabled ?? []).includes('ASSISTANT'));
 
   constructor() {

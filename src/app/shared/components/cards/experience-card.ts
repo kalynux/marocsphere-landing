@@ -9,11 +9,12 @@ import { ItemActions } from '@shared/utils/item-actions';
 import { HeartButton } from '../heart-button';
 import { Photo } from '../photo';
 import { Rating } from '../rating';
+import { Approx } from '@shared/components/approx';
 
 /** An experience in a list. The page provides `ItemActions`. */
 @Component({
   selector: 'app-experience-card',
-  imports: [RouterLink, TranslatePipe, MadPipe, DurationPipe, HeartButton, Photo, Rating],
+  imports: [RouterLink, TranslatePipe, MadPipe, DurationPipe, HeartButton, Photo, Rating, Approx],
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   host: { class: 'block h-full' },
@@ -35,7 +36,7 @@ import { Rating } from '../rating';
       </div>
       <div class="flex items-center justify-between gap-2 border-t border-border/60 pt-4 text-xs">
         <span class="font-bold text-foreground text-sm">{{ e.pricePerPerson | mad }}
-          <span class="text-xs font-normal text-muted-foreground">{{ 'MARKETPLACE.PER_PERSON' | translate }}</span></span>
+          <span class="text-xs font-normal text-muted-foreground">{{ 'MARKETPLACE.PER_PERSON' | translate }}</span> <app-approx [of]="e.pricePerPerson" /></span>
         <span class="flex items-center gap-1 text-muted-foreground whitespace-nowrap"><iconify-icon icon="lucide:clock"></iconify-icon> {{ e.durationMinutes | msDuration }}</span>
       </div>
       @if (!ownPage()) {

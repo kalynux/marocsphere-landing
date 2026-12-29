@@ -22,11 +22,12 @@ import { avatarUrl, fullName } from '@shared/utils/display.utils';
 import { ItemActions } from '@shared/utils/item-actions';
 import { pagedList } from '@shared/utils/paged-list';
 import { valueOf } from '@shared/utils/resource';
+import { Approx } from '@shared/components/approx';
 
 /** A guide's public page (server-rendered): profile, experiences, private tour, reviews. */
 @Component({
   selector: 'app-guide-page',
-  imports: [RouterLink, TranslatePipe, MadPipe, LanguagesPipe, ExperienceCardView, FormError, HeartButton, ListFoot, Rating, ReportButton, ReviewList, VisitPointCard],
+  imports: [RouterLink, TranslatePipe, MadPipe, LanguagesPipe, ExperienceCardView, FormError, HeartButton, ListFoot, Rating, ReportButton, ReviewList, VisitPointCard, Approx],
   providers: [ItemActions],
   templateUrl: './guide-page.html',
   styleUrls: ['./guide-page.css'],

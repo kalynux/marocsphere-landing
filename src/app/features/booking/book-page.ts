@@ -12,6 +12,7 @@ import { BookingCreated, OfferingType, Slots } from '@core/models/commerce';
 import { PaymentOutcome, PaymentPanel } from '@shared/components/payment-panel/payment-panel';
 import { DatePipe, DurationPipe } from '@shared/pipes/date-time.pipe';
 import { MadPipe } from '@shared/pipes/mad.pipe';
+import { Approx } from '@shared/components/approx';
 
 const TYPES: Record<string, OfferingType> = { workshop: 'WORKSHOP', experience: 'EXPERIENCE', guide: 'GUIDE' };
 const WINDOW_DAYS = 14;
@@ -59,7 +60,7 @@ type Stage = 'choose' | 'pay' | 'invalid';
 /** Book a workshop, an experience or a private tour: pick a time, then pay to hold it. */
 @Component({
   selector: 'app-book-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, MadPipe, DatePipe, DurationPipe, FormError, PaymentPanel],
+  imports: [FormsModule, RouterLink, TranslatePipe, MadPipe, DatePipe, DurationPipe, FormError, PaymentPanel, Approx],
   templateUrl: './book-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

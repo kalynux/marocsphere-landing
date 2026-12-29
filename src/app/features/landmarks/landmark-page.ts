@@ -13,11 +13,12 @@ import { PlacesMap } from '@shared/components/places-map';
 import { MadPipe } from '@shared/pipes/mad.pipe';
 import { directionsUrl, routeStops } from '@shared/utils/place-route';
 import { valueOf } from '@shared/utils/resource';
+import { Approx } from '@shared/components/approx';
 
 /** One place to visit (server-rendered), what is around it, and "add to my trip". */
 @Component({
   selector: 'app-landmark-page',
-  imports: [RouterLink, TranslatePipe, FormError, MadPipe, PlacesMap],
+  imports: [RouterLink, TranslatePipe, FormError, MadPipe, PlacesMap, Approx],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './landmark-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

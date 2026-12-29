@@ -16,7 +16,7 @@
       <h1 class="text-3xl lg:text-4xl font-heading font-bold break-words">{{ l.name }}</h1>
       <div class="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
         <span class="flex items-center gap-1"><iconify-icon icon="lucide:map-pin" class="text-primary"></iconify-icon> {{ l.zone }}</span>
-        <span class="flex items-center gap-1"><iconify-icon icon="lucide:ticket"></iconify-icon> {{ l.entryFee ? (l.entryFee | mad) : ('LANDMARK_PRICE.FREE' | translate) }}</span>
+        <span class="flex items-center gap-1"><iconify-icon icon="lucide:ticket"></iconify-icon> {{ l.entryFee ? (l.entryFee | mad) : ('LANDMARK_PRICE.FREE' | translate) }} <app-approx [of]="l.entryFee" /></span>
         @if (l.unesco) { <span class="px-2 py-0.5 rounded-full bg-muted text-xs font-semibold text-foreground">UNESCO</span> }
       </div>
     </header>

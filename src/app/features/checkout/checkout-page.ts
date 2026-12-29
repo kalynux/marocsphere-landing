@@ -12,6 +12,7 @@ import { AddressForm, MAX_ADDRESSES } from '@shared/components/address-form/addr
 import { FormError } from '@shared/components/form-error/form-error';
 import { Photo } from '@shared/components/photo';
 import { MadPipe } from '@shared/pipes/mad.pipe';
+import { Approx } from '@shared/components/approx';
 
 const ERRORS: Record<string, string> = {
   CHECKOUT_CART_NOT_READY: 'CHECKOUT.CART_NOT_READY',
@@ -28,7 +29,7 @@ const ERRORS: Record<string, string> = {
  */
 @Component({
   selector: 'app-checkout-page',
-  imports: [RouterLink, TranslatePipe, MadPipe, AddressForm, FormError, Photo],
+  imports: [RouterLink, TranslatePipe, MadPipe, AddressForm, FormError, Photo, Approx],
   templateUrl: './checkout-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

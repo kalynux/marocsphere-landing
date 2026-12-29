@@ -84,7 +84,7 @@
           <div class="flex items-center justify-between">
             <span class="text-xs text-muted-foreground">{{ 'MARKETPLACE.FROM' | translate }}</span>
             <p class="text-xl font-bold text-primary">{{ exp.pricePerPerson | mad }}
-              <span class="text-xs font-normal text-muted-foreground">{{ 'MARKETPLACE.PER_PERSON' | translate }}</span></p>
+              <span class="text-xs font-normal text-muted-foreground">{{ 'MARKETPLACE.PER_PERSON' | translate }}</span> <app-approx [of]="exp.pricePerPerson" /></p>
           </div>
           @if (exp.meetingPoint) {
           <div class="text-xs">

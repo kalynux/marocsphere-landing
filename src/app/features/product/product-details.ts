@@ -22,6 +22,7 @@ import { badgeClasses, badgeIcon, badgeLabelKey, hasBadge, scoreBarColor } from 
 import { fullName, initials } from '@shared/utils/display.utils';
 import { ItemActions } from '@shared/utils/item-actions';
 import { valueOf } from '@shared/utils/resource';
+import { Approx } from '@shared/components/approx';
 
 /** The flat sustainability view the template shows (the API nests it in four parts). */
 export interface EcoView {
@@ -97,7 +98,7 @@ const PRODUCTION_KEYS: Record<string, string> = {
 /** One product (server-rendered): photos, buying (cart), the workshop, its sustainability. */
 @Component({
   selector: 'app-product-details',
-  imports: [RouterLink, TranslatePipe, MadPipe, DurationPipe, FormError, Gallery, HeartButton, Rating, ReportButton],
+  imports: [RouterLink, TranslatePipe, MadPipe, DurationPipe, FormError, Gallery, HeartButton, Rating, ReportButton, Approx],
   providers: [ItemActions],
   templateUrl: './product-details.html',
   styleUrls: ['./product-details.css'],

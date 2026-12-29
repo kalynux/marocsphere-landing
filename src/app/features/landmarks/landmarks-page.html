@@ -46,7 +46,7 @@
             <a [routerLink]="['/landmarks', l.id]" class="block bg-card border border-border rounded-2xl p-4 hover:border-primary transition-colors">
               <span class="flex items-start justify-between gap-3">
                 <span class="font-semibold break-words min-w-0">{{ l.name }}</span>
-                <span class="text-sm font-semibold whitespace-nowrap">{{ l.entryFee ? (l.entryFee | mad) : ('LANDMARK_PRICE.FREE' | translate) }}</span>
+                <span class="text-sm font-semibold whitespace-nowrap">{{ l.entryFee ? (l.entryFee | mad) : ('LANDMARK_PRICE.FREE' | translate) }} <app-approx [of]="l.entryFee" /></span>
               </span>
               <span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                 <span>{{ 'LANDMARK_CATEGORY.' + l.category | translate }} · {{ l.zone }}</span>

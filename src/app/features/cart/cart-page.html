@@ -72,7 +72,7 @@
 
       <aside class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4 lg:sticky lg:top-24">
         <h2 class="font-heading font-bold text-lg">{{ 'CART.SUMMARY' | translate }}</h2>
-        <div class="flex justify-between text-sm"><span>{{ 'CART.ITEMS' | translate: { count: c.itemCount } }}</span><span class="font-semibold">{{ c.itemsSubtotal | mad }}</span></div>
+        <div class="flex justify-between text-sm"><span>{{ 'CART.ITEMS' | translate: { count: c.itemCount } }}</span><span class="font-semibold text-end">{{ c.itemsSubtotal | mad }} <app-approx [of]="c.itemsSubtotal" /></span></div>
         <div class="flex justify-between text-sm text-muted-foreground"><span>{{ 'CART.SHIPPING' | translate }}</span><span>{{ 'CART.SHIPPING_AT_CHECKOUT' | translate }}</span></div>
         @if (c.groups.length > 1) {
         <p class="text-[11px] text-muted-foreground">{{ 'CART.SEVERAL_PARCELS' | translate: { count: c.groups.length } }}</p>

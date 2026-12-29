@@ -105,7 +105,7 @@
           }
           <div class="flex justify-between"><span class="text-muted-foreground">{{ 'BOOK.PARTICIPANTS' | translate }}</span><span>{{ participants() }}</span></div>
           @if (hourly()) { <div class="flex justify-between"><span class="text-muted-foreground">{{ 'BOOK.HOURS' | translate }}</span><span>{{ hours() }}</span></div> }
-          <div class="flex justify-between text-base font-extrabold border-t border-border pt-3"><span>{{ 'CHECKOUT.TOTAL' | translate }}</span><span class="text-primary">{{ total() | mad }}</span></div>
+          <div class="flex justify-between text-base font-extrabold border-t border-border pt-3"><span>{{ 'CHECKOUT.TOTAL' | translate }}</span><span class="text-primary text-end">{{ total() | mad }} <app-approx [of]="total()" /></span></div>
           @if (stage() === 'choose') {
           <app-form-error [text]="error()" />
           <button type="button" (click)="book()" [disabled]="!start() || booking()"

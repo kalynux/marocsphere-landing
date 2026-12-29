@@ -10,11 +10,12 @@ import { PlatformService } from '@core/services/platform.service';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher';
 import { DashboardUiBridge } from '../../ui-bridge';
 import { initials } from '../../utils/display.utils';
+import { CurrencySwitcher } from '../currency-switcher';
 
 /** The client cockpit: the sidebar every client-area page sits next to. */
 @Component({
   selector: 'app-client-header',
-  imports: [RouterLink, TranslatePipe, LanguageSwitcherComponent],
+  imports: [RouterLink, TranslatePipe, LanguageSwitcherComponent, CurrencySwitcher],
   templateUrl: './client-header.html',
   styleUrls: ['./client-header.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

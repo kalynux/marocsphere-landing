@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ClientHeader } from '../client-header/client-header';
 import { SiteHeader } from '../site-header/site-header';
+import { FxNote } from '../fx-note';
 import { Session } from '@core/auth/session';
 
 /**
@@ -10,7 +11,7 @@ import { Session } from '@core/auth/session';
  */
 @Component({
   selector: 'app-client-layout',
-  imports: [RouterOutlet, ClientHeader, SiteHeader],
+  imports: [RouterOutlet, ClientHeader, SiteHeader, FxNote],
   templateUrl: './client-layout.html',
   styleUrls: ['./client-layout.css'],
 })
