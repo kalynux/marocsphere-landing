@@ -1,0 +1,123 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <main class="max-w-6xl mx-auto w-full p-4 lg:p-8 flex flex-col gap-5">
+    <a routerLink="/account/itineraries" class="text-xs text-muted-foreground hover:text-primary flex items-center gap-1 w-fit">
+      <iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon> {{ 'CLIENT.MY_ITINERARIES' | translate }}
+    </a>
+
+    @if (loadError()) {
+    <app-form-error [text]="loadError()" />
+    @if (!missing()) { <button type="button" (click)="load()" class="self-start px-4 py-2 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted">{{ 'COMMON.RETRY' | translate }}</button> }
+    } @else if (draft(); as d) {
+    <header class="flex flex-wrap items-start justify-between gap-3">
+      <h1 class="text-2xl lg:text-3xl font-heading font-bold min-w-0 break-words">{{ d.title || ('ITINERARY.TITLE' | translate) }}</h1>
+      <div class="flex gap-2 text-sm font-semibold">
+        <button type="button" (click)="sharing.set(true)" [disabled]="changed()" [title]="changed() ? ('ITINERARY.SAVE_FIRST' | translate) : ''"
+          class="px-4 py-2.5 rounded-xl border border-border bg-card hover:border-primary disabled:opacity-50 inline-flex items-center gap-2"><iconify-icon icon="lucide:share-2"></iconify-icon> {{ 'SHARE.BUTTON' | translate }}</button>
+        <button type="button" (click)="asking.set('delete')" [attr.aria-label]="'ITINERARY.DELETE' | translate" class="px-3 py-2.5 rounded-xl border border-border bg-card hover:text-red-700"><iconify-icon icon="lucide:trash-2"></iconify-icon></button>
+      </div>
+    </header>
+
+    <div class="grid gap-6 lg:grid-cols-[1fr_24rem] items-start">
+      <div class="flex flex-col gap-5 min-w-0">
+        <section class="bg-card border border-border rounded-2xl p-4 grid gap-4 sm:grid-cols-2 text-sm">
+          <label class="flex flex-col gap-1 font-semibold">{{ 'ITINERARY.TITLE' | translate }}
+            <input type="text" maxlength="120" required [value]="d.title" (input)="set({ title: $any($event.target).value })" class="border border-border rounded-xl px-3 py-2 bg-background font-normal" />
+          </label>
+          <label class="flex flex-col gap-1 font-semibold"><span>{{ 'ITINERARY.START' | translate }} <span class="font-normal text-muted-foreground">({{ 'COMMON.OPTIONAL' | translate }})</span></span>
+            <input type="date" [value]="d.startDate" (change)="set({ startDate: $any($event.target).value })" class="border border-border rounded-xl px-3 py-2 bg-background font-normal" />
+          </label>
+          <label class="flex flex-col gap-1 font-semibold sm:col-span-2"><span>{{ 'ITINERARY.NOTES' | translate }} <span class="font-normal text-muted-foreground">({{ 'COMMON.OPTIONAL' | translate }})</span></span>
+            <textarea rows="2" maxlength="2000" [value]="d.notes" (input)="set({ notes: $any($event.target).value })" class="border border-border rounded-xl px-3 py-2 bg-background resize-y font-normal"></textarea>
+          </label>
+        </section>
+
+        @if (!d.days.length) { <p class="text-sm text-muted-foreground">{{ 'ITINERARY.NO_DAY' | translate }}</p> }
+        <ol class="flex flex-col gap-4">
+          @for (day of d.days; track $index; let i = $index) {
+          <li class="bg-card border border-border rounded-2xl p-4 flex flex-col gap-3">
+            <div class="flex items-center gap-2">
+              <h2 class="font-bold flex-1">{{ 'SHARE.DAY' | translate: { n: i + 1 } }} @if (dayDate(d.startDate, i); as date) { <span class="font-normal text-sm text-muted-foreground">· {{ date | msDate }}</span> }</h2>
+              <button type="button" (click)="moveDay(i, -1)" [disabled]="i === 0" [attr.aria-label]="'ITINERARY.DAY_UP' | translate: { n: i + 1 }" class="p-2 rounded-lg hover:bg-muted disabled:opacity-30"><iconify-icon icon="lucide:arrow-up"></iconify-icon></button>
+              <button type="button" (click)="moveDay(i, 1)" [disabled]="i === d.days.length - 1" [attr.aria-label]="'ITINERARY.DAY_DOWN' | translate: { n: i + 1 }" class="p-2 rounded-lg hover:bg-muted disabled:opacity-30"><iconify-icon icon="lucide:arrow-down"></iconify-icon></button>
+              <button type="button" (click)="removeDay(i)" [attr.aria-label]="'ITINERARY.DAY_REMOVE' | translate: { n: i + 1 }" class="p-2 rounded-lg hover:bg-muted hover:text-red-700"><iconify-icon icon="lucide:trash-2"></iconify-icon></button>
+            </div>
+            <div class="grid gap-2 sm:grid-cols-[12rem_1fr] text-sm">
+              <input type="text" maxlength="80" [value]="day.city" (input)="setDay(i, { city: $any($event.target).value })" [placeholder]="'ITINERARY.CITY' | translate" [attr.aria-label]="'ITINERARY.CITY' | translate" class="min-w-0 border border-border rounded-xl px-3 py-2 bg-background" />
+              <input type="text" maxlength="1000" [value]="day.note" (input)="setDay(i, { note: $any($event.target).value })" [placeholder]="'ITINERARY.DAY_NOTE' | translate" [attr.aria-label]="'ITINERARY.DAY_NOTE' | translate" class="min-w-0 border border-border rounded-xl px-3 py-2 bg-background" />
+            </div>
+
+            <ul class="flex flex-col divide-y divide-border">
+              @for (stop of day.stops; track $index; let j = $index) { @let pin = pinOf()[i + '.' + j]; @let bad = refused().includes(i + '.' + j);
+              <li class="py-3 flex gap-3" [class.opacity-60]="!stop.available">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold text-white" [style.background]="pin?.color ?? '#8a7f76'" aria-hidden="true">{{ pin?.order ?? '•' }}</span>
+                <div class="flex-1 min-w-0 flex flex-col gap-2 text-sm">
+                  <div>
+                    @if (stop.kind === 'NOTE') {
+                    <input type="text" maxlength="150" [value]="stop.title" (input)="setStop(i, j, { title: $any($event.target).value })" [attr.aria-label]="'ITINERARY.KIND_NOTE' | translate" class="w-full border border-border rounded-lg px-2 py-1.5 bg-background font-semibold" />
+                    } @else if (pageOf(stop); as page) {
+                    <a [routerLink]="page" class="font-semibold underline break-words">{{ stop.title }}</a>
+                    } @else {
+                    <span class="font-semibold break-words">{{ stop.title }}</span>
+                    }
+                    @if (stop.kind !== 'NOTE') { <span class="block text-xs text-muted-foreground">{{ 'ITINERARY.KIND_' + stop.kind | translate }}</span> }
+                    @if (!stop.available) { <span class="block text-xs font-semibold">{{ 'ITINERARY.STOP_GONE' | translate }}</span> }
+                    @if (bad) { <span class="block text-xs font-semibold text-red-700">{{ 'ITINERARY.STOP_REFUSED' | translate }}</span> }
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <input type="time" [value]="stop.time ?? ''" (change)="setStop(i, j, { time: $any($event.target).value || null })" [attr.aria-label]="'ITINERARY.TIME' | translate" class="border border-border rounded-lg px-2 py-1.5 bg-background" />
+                    <input type="text" maxlength="1000" [value]="stop.note ?? ''" (input)="setStop(i, j, { note: $any($event.target).value })" [placeholder]="'ITINERARY.STOP_NOTE' | translate" [attr.aria-label]="'ITINERARY.STOP_NOTE' | translate" class="flex-1 min-w-32 border border-border rounded-lg px-2 py-1.5 bg-background" />
+                  </div>
+                  <div class="flex items-center gap-1 -ms-2">
+                    <button type="button" (click)="moveStop(i, j, -1)" [disabled]="j === 0" [attr.aria-label]="('ITINERARY.UP' | translate) + ' : ' + stop.title" class="p-2 rounded-lg hover:bg-muted disabled:opacity-30"><iconify-icon icon="lucide:arrow-up"></iconify-icon></button>
+                    <button type="button" (click)="moveStop(i, j, 1)" [disabled]="j === day.stops.length - 1" [attr.aria-label]="('ITINERARY.DOWN' | translate) + ' : ' + stop.title" class="p-2 rounded-lg hover:bg-muted disabled:opacity-30"><iconify-icon icon="lucide:arrow-down"></iconify-icon></button>
+                    @if (d.days.length > 1) {
+                    <select #to (change)="toDay(i, j, +to.value); to.value = ''" [attr.aria-label]="('ITINERARY.TO_DAY' | translate) + ' : ' + stop.title" class="min-w-0 border border-border rounded-lg px-2 py-1.5 text-xs bg-background">
+                      <option value="" selected>{{ 'ITINERARY.TO_DAY' | translate }}</option>
+                      @for (other of d.days; track $index) { @if ($index !== i) { <option [value]="$index" [disabled]="other.stops.length >= maxStops">{{ 'SHARE.DAY' | translate: { n: $index + 1 } }}</option> } }
+                    </select>
+                    }
+                    <button type="button" (click)="removeStop(i, j)" [attr.aria-label]="('ITINERARY.REMOVE' | translate) + ' : ' + stop.title" class="p-2 rounded-lg hover:bg-muted hover:text-red-700"><iconify-icon icon="lucide:x"></iconify-icon></button>
+                  </div>
+                </div>
+              </li>
+              }
+            </ul>
+            @if (day.stops.length < maxStops) {
+            <button type="button" (click)="picking.set(i)" class="self-start px-4 py-2 rounded-xl border border-primary text-primary text-sm font-semibold inline-flex items-center gap-2"><iconify-icon icon="lucide:plus"></iconify-icon> {{ 'ITINERARY.ADD_STOP' | translate }}</button>
+            } @else { <p class="text-xs text-muted-foreground">{{ 'ITINERARY.DAY_FULL' | translate }}</p> }
+          </li>
+          }
+        </ol>
+        @if (d.days.length < maxDays) {
+        <button type="button" (click)="addDay()" class="px-4 py-3 rounded-2xl border-2 border-dashed border-border text-sm font-semibold hover:border-primary inline-flex items-center justify-center gap-2"><iconify-icon icon="lucide:calendar-plus"></iconify-icon> {{ 'ITINERARY.ADD_DAY' | translate }}</button>
+        } @else { <p class="text-xs text-muted-foreground">{{ 'ITINERARY.DAYS_FULL' | translate }}</p> }
+
+        <div class="sticky bottom-0 z-10 -mx-4 lg:mx-0 px-4 py-3 bg-background border-t border-border flex flex-col gap-2">
+          <app-form-error [text]="error()" />
+          <div class="flex flex-wrap items-center gap-3 text-sm">
+            <button type="button" (click)="save()" [disabled]="saving() || !changed()" class="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold disabled:opacity-50">{{ 'COMMON.SAVE' | translate }}</button>
+            @if (conflict()) { <button type="button" (click)="asking.set('reload')" class="underline font-semibold">{{ 'ITINERARY.RELOAD' | translate }}</button> }
+            <span role="status" class="min-w-0 text-xs text-muted-foreground">{{ (status() || (changed() ? 'ITINERARY.UNSAVED' : '')) | translate }}</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="lg:sticky lg:top-6 flex flex-col gap-2 order-first lg:order-none">
+        @if (pins().length) {
+        <app-places-map [stops]="pins()" class="h-64 lg:h-[30rem] rounded-2xl border border-border overflow-hidden" />
+        <p class="text-xs text-muted-foreground">{{ 'ITINERARY.MAP_NOTE' | translate }}</p>
+        }
+      </aside>
+    </div>
+
+
+    @if (picking() !== null && d.days[picking()!]; as day) {
+    <app-stop-picker [day]="picking()! + 1" [city]="day.city" [room]="maxStops - day.stops.length" (picked)="picked($event)" (closed)="picking.set(null)" />
+    }
+    @if (sharing()) { <app-share-trip [itineraryId]="id()" [token]="trip()?.shareToken ?? null" (tokenChange)="shared($event)" (closed)="sharing.set(false)" /> }
+    } @else {
+    <p class="p-6 text-center text-muted-foreground" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+    }
+  </main>
+  @if (asking(); as asked) { <app-confirm-dialog [question]="question()" [yes]="asked === 'delete' ? 'ITINERARY.DELETE' : 'ITINERARY.LOSE'" (answer)="answered($event)" /> }
+</div>

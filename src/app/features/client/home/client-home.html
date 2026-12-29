@@ -213,7 +213,7 @@
                     }
                     @if (msg.itinerary) {
                       @if (msg.savedItineraryId) {
-                        <p class="message-text text-[11px] font-semibold text-emerald-700">✓ {{ 'CLIENT.ITINERARY_SAVED' | translate }}</p>
+                        <p class="message-text text-[11px] font-semibold text-emerald-700">✓ {{ 'CLIENT.ITINERARY_SAVED' | translate }} · <a [routerLink]="['/account/itineraries', msg.savedItineraryId]" class="underline">{{ 'ITINERARY.OPEN' | translate }}</a></p>
                       } @else {
                         <button type="button" (click)="saveItinerary(msg)" [disabled]="savingItinerary() === msg.id"
                           class="mt-2 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-60">
@@ -518,11 +518,12 @@
             <div class="reservation-card__header">
               <span class="reservation-card__icon"><iconify-icon icon="lucide:map"></iconify-icon></span>
               <span class="reservation-card__header-text">{{ 'CLIENT.MY_ITINERARIES' | translate }}</span>
+              <a routerLink="/account/itineraries" class="text-xs underline">{{ 'CLIENT.SEE_ALL' | translate }}</a>
             </div>
             <ul class="flex flex-col gap-2 text-sm">
               @for (it of itineraries(); track it.id) {
               <li class="flex items-center justify-between gap-2">
-                <span class="font-semibold truncate flex-1">{{ it.title }}</span>
+                <a [routerLink]="['/account/itineraries', it.id]" class="font-semibold truncate flex-1 hover:underline">{{ it.title }}</a>
                 <span class="text-xs text-muted-foreground whitespace-nowrap">{{ 'CLIENT.DAYS' | translate: { count: it.dayCount } }}</span>
                 <button type="button" (click)="openSharing(it.id)" [attr.aria-label]="('SHARE.TITLE' | translate) + ' : ' + it.title"
                   class="p-2 rounded-lg text-primary hover:bg-muted"><iconify-icon icon="lucide:share-2"></iconify-icon></button>

@@ -1,0 +1,68 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <div class="max-w-7xl mx-auto px-4 lg:px-8 py-8 flex flex-col gap-6">
+    <header class="flex flex-col gap-1">
+      <h1 class="text-3xl font-heading font-bold">{{ 'LANDMARKS.TITLE' | translate }}</h1>
+      <p class="text-sm text-muted-foreground max-w-2xl">{{ 'LANDMARKS.SUBTITLE' | translate }}</p>
+    </header>
+
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-sm">
+      <input type="search" maxlength="100" [value]="search()" (input)="onType($any($event.target).value)" [attr.aria-label]="'CLIENT.SEARCH_LANDMARKS' | translate" [placeholder]="'CLIENT.SEARCH_LANDMARKS' | translate"
+        class="min-w-0 px-4 py-3 rounded-xl bg-card border border-border" />
+      <select (change)="change({ category: $any($event.target).value || null })" [attr.aria-label]="'MARKETPLACE.FILTER_CATEGORY' | translate" class="min-w-0 px-3 py-3 rounded-xl bg-card border border-border">
+        <option value="" [selected]="!filters().category">{{ 'LANDMARKS.ALL_CATEGORIES' | translate }}</option>
+        @for (c of categories; track c) { <option [value]="c" [selected]="filters().category === c">{{ 'LANDMARK_CATEGORY.' + c | translate }}</option> }
+      </select>
+      <select (change)="change({ zone: $any($event.target).value || null })" [attr.aria-label]="'LANDMARKS.ZONE' | translate" class="min-w-0 px-3 py-3 rounded-xl bg-card border border-border">
+        <option value="" [selected]="!filters().zone">{{ 'LANDMARKS.ALL_ZONES' | translate }}</option>
+        @for (z of zones(); track z.zone) { <option [value]="z.zone" [selected]="filters().zone === z.zone">{{ z.zone }} ({{ z.count }})</option> }
+      </select>
+      <label class="flex items-center gap-3 px-3 py-3 cursor-pointer">
+        <input type="checkbox" [checked]="filters().unesco" (change)="change({ unesco: $any($event.target).checked })" class="w-4 h-4 accent-primary" /> {{ 'LANDMARKS.UNESCO_ONLY' | translate }}
+      </label>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 text-sm">
+      <button type="button" (click)="nearMe()" [disabled]="locating()" [attr.aria-pressed]="!!position()" class="px-4 py-2.5 rounded-xl bg-card border border-border font-semibold inline-flex items-center gap-2 hover:border-primary disabled:opacity-60" [class.border-primary]="position()">
+        <iconify-icon icon="lucide:locate-fixed"></iconify-icon> {{ (locating() ? 'LANDMARKS.LOCATING' : 'LANDMARKS.NEAR_ME') | translate }}
+      </button>
+      @if (position()) {
+      <select (change)="setRadius(+$any($event.target).value)" [attr.aria-label]="'LANDMARKS.RADIUS' | translate" class="px-3 py-2.5 rounded-xl bg-card border border-border">
+        @for (km of radii; track km) { <option [value]="km" [selected]="km === radius()">{{ km }} km</option> }
+      </select>
+      }
+      <p class="font-semibold" role="status">@if (list.meta(); as m) { {{ 'MARKETPLACE.RESULTS' | translate: { count: m.total } }} }</p>
+      @if (filtered()) {
+      <button type="button" (click)="clear()" class="ms-auto px-3 py-2 rounded-xl bg-muted text-xs font-semibold inline-flex items-center gap-1 hover:bg-primary hover:text-primary-foreground"><iconify-icon icon="lucide:x"></iconify-icon> {{ 'MARKETPLACE.CLEAR_FILTERS' | translate }}</button>
+      }
+    </div>
+    <app-form-error [text]="locationError()" />
+
+    <div class="grid gap-6 lg:grid-cols-2 items-start">
+      <div class="flex flex-col gap-3 min-w-0">
+        @if (list.empty()) { <p class="py-12 text-center text-sm text-muted-foreground">{{ 'MARKETPLACE.NO_RESULTS' | translate }}</p> }
+        <ul class="flex flex-col gap-3 transition-opacity" [class.opacity-50]="list.loading()">
+          @for (l of list.items(); track l.id) {
+          <li>
+            <a [routerLink]="['/landmarks', l.id]" class="block bg-card border border-border rounded-2xl p-4 hover:border-primary transition-colors">
+              <span class="flex items-start justify-between gap-3">
+                <span class="font-semibold break-words min-w-0">{{ l.name }}</span>
+                <span class="text-sm font-semibold whitespace-nowrap">{{ l.entryFee ? (l.entryFee | mad) : ('LANDMARK_PRICE.FREE' | translate) }}</span>
+              </span>
+              <span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <span>{{ 'LANDMARK_CATEGORY.' + l.category | translate }} · {{ l.zone }}</span>
+                @if (l.unesco) { <span class="px-2 py-0.5 rounded-full bg-muted font-semibold text-foreground">UNESCO</span> }
+                @if (position()) { <span>{{ distance(l) }}</span> }
+              </span>
+              @if (l.description) { <span class="mt-2 text-sm text-muted-foreground line-clamp-2">{{ l.description }}</span> }
+            </a>
+          </li>
+          }
+        </ul>
+        <app-list-foot [list]="list" />
+      </div>
+      @if (pins(); as p) {
+      <app-places-map [stops]="p" dots action="LANDMARKS.OPEN" (opened)="open($event)" class="h-80 lg:h-[36rem] lg:sticky lg:top-24 rounded-2xl border border-border overflow-hidden order-first lg:order-none" />
+      } @else { <div class="hidden lg:block h-[36rem] rounded-2xl bg-muted"></div> }
+    </div>
+  </div>
+</div>

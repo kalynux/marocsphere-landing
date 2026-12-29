@@ -105,7 +105,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   protected readonly links = [
     { path: '/marketplace', icon: 'lucide:compass', key: 'CLIENT_HEADER.MARKETPLACE' },
     { path: '/account/itineraries', icon: 'lucide:map', key: 'CLIENT.MY_ITINERARIES' },
-    { path: '/landmarks', icon: 'lucide:landmark', key: 'CLIENT.LANDMARKS' },
+    { path: '/landmarks', icon: 'lucide:landmark', key: 'LANDMARKS.TITLE' },
     { path: '/account/bookings', icon: 'lucide:calendar-check', key: 'BOOKINGS.TITLE' },
   ];
   readonly isLoading = signal(false);

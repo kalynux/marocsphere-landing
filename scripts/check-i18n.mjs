@@ -47,6 +47,7 @@ const DYNAMIC = [
   'LANDMARK_CATEGORY.CRAFT',
   ...['FREE', 'LOW', 'MEDIUM', 'HIGH'].map((p) => `LANDMARK_PRICE.${p}`),
   ...['PENDING', 'APPROVED', 'REJECTED'].map((s) => `PLATFORM_REVIEW.STATUS_${s}`),
+  ...['LANDMARK', 'EXPERIENCE', 'GUIDE', 'ARTISAN', 'NOTE'].map((k) => `ITINERARY.KIND_${k}`),
   // From src/app/core/services/reports.service.ts.
   ...['SCAM', 'FALSE_INFORMATION', 'COUNTERFEIT', 'OFFENSIVE', 'SEXUAL_OR_VIOLENT', 'PAYMENT_OUTSIDE', 'SPAM', 'OTHER'].map((r) => `REPORT.REASON_${r}`),
   ...PRODUCT_DETAIL_LEAVES.map((l) => `PRODUCT_DETAILS.${l}`),

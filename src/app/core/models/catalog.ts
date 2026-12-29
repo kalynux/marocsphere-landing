@@ -278,23 +278,11 @@ export interface FilterChoices {
   cooperatives?: { id: string; name: string; count: number }[];
 }
 
-export type LandmarkCategory =
-  | 'MOSQUE'
-  | 'MADRASA'
-  | 'PALACE'
-  | 'KASBAH'
-  | 'MEDINA'
-  | 'SOUK'
-  | 'SQUARE'
-  | 'GARDEN'
-  | 'MUSEUM'
-  | 'MONUMENT'
-  | 'FORTIFICATION'
-  | 'ARCHAEOLOGICAL_SITE'
-  | 'RELIGIOUS_SITE'
-  | 'NATURAL_SITE'
-  | 'BEACH'
-  | 'OTHER';
+export const LANDMARK_CATEGORIES = [
+  'MOSQUE', 'MADRASA', 'PALACE', 'KASBAH', 'MEDINA', 'SOUK', 'SQUARE', 'GARDEN',
+  'MUSEUM', 'MONUMENT', 'FORTIFICATION', 'ARCHAEOLOGICAL_SITE', 'RELIGIOUS_SITE', 'NATURAL_SITE', 'BEACH', 'OTHER',
+] as const;
+export type LandmarkCategory = (typeof LANDMARK_CATEGORIES)[number];
 
 export interface Landmark {
   id: string;

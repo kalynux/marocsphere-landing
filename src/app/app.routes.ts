@@ -79,6 +79,14 @@ export const routes: Routes = [
         loadComponent: () => import('@features/guide/guide-page').then((m) => m.GuidePage),
       },
       {
+        path: 'landmarks',
+        loadComponent: () => import('@features/landmarks/landmarks-page').then((m) => m.LandmarksPage),
+      },
+      {
+        path: 'landmarks/:id',
+        loadComponent: () => import('@features/landmarks/landmark-page').then((m) => m.LandmarkPage),
+      },
+      {
         path: 'trips/:token',
         loadComponent: () => import('@features/trip/trip-page').then((m) => m.TripPage),
       },
@@ -135,6 +143,17 @@ export const routes: Routes = [
             path: 'bookings/:id',
             title: 'BOOKINGS.TITLE',
             loadComponent: () => import('@features/client/bookings/booking-page').then((m) => m.BookingPage),
+          },
+          {
+            path: 'itineraries',
+            title: 'CLIENT.MY_ITINERARIES',
+            loadComponent: () => import('@features/client/itineraries/itineraries-page').then((m) => m.ItinerariesPage),
+          },
+          {
+            path: 'itineraries/:id',
+            title: 'CLIENT.MY_ITINERARIES',
+            canDeactivate: [(page: { mayLeave(): boolean | Promise<boolean> }) => page.mayLeave()],
+            loadComponent: () => import('@features/client/itineraries/itinerary-page').then((m) => m.ItineraryPage),
           },
           {
             path: 'favourites',

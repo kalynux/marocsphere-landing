@@ -42,11 +42,13 @@ export class ClientHeader {
   readonly cockpitActive = computed(() => {
     const url = this.currentUrl().split('?')[0];
     if (url === '/account') return 'dashboard';
-    if (/^\/(marketplace|products|artisans|guides|book)\b/.test(url)) return 'marketplace';
+    if (/^\/(marketplace|products|experiences|artisans|guides|book)\b/.test(url)) return 'marketplace';
     if (url.startsWith('/cart') || url.startsWith('/checkout')) return 'cart';
     if (url.startsWith('/account/favourites')) return 'favourites';
     if (url.startsWith('/account/orders')) return 'orders';
     if (url.startsWith('/account/bookings')) return 'bookings';
+    if (url.startsWith('/account/itineraries')) return 'itineraries';
+    if (url.startsWith('/landmarks')) return 'landmarks';
     if (url.startsWith('/account/messages')) return 'chat';
     if (url.startsWith('/account/notifications')) return 'notifications';
     if (url.startsWith('/account/support')) return 'support';

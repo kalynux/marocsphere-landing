@@ -52,6 +52,24 @@
         <span>{{ 'CLIENT_HEADER.MARKETPLACE' | translate }}</span>
       </a>
       <a
+        routerLink="/landmarks"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'landmarks'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:landmark"></iconify-icon>
+        <span>{{ 'LANDMARKS.TITLE' | translate }}</span>
+      </a>
+      <a
+        routerLink="/account/itineraries"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'itineraries'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:map"></iconify-icon>
+        <span>{{ 'CLIENT.MY_ITINERARIES' | translate }}</span>
+      </a>
+      <a
         routerLink="/account/favourites"
         class="gc-cockpit__nav-item"
         [class.gc-cockpit__nav-item--active]="cockpitActive() === 'favourites'"

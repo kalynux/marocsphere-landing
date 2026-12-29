@@ -1,24 +1,24 @@
-import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, afterRenderEffect, computed, effect, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import type * as Leaflet from 'leaflet';
+
 import { ApiError } from '@core/api/api-error';
 import { ErrorTexts } from '@core/api/error-texts';
 import { SharedTrip } from '@core/models/itinerary';
 import { injectNotFound } from '@core/seo/not-found';
 import { SeoService } from '@core/seo/seo.service';
 import { CatalogService } from '@core/services/catalog.service';
-import { escapeHtml } from '@shared/utils/display.utils';
-import { dayLines, directionsUrl, fetchStreet, routeStops } from '@shared/utils/place-route';
+import { PlacesMap } from '@shared/components/places-map';
+import { directionsUrl, routeStops } from '@shared/utils/place-route';
 import { valueOf } from '@shared/utils/resource';
 
-const PAGES: Record<string, string> = { ARTISAN: '/artisans', GUIDE: '/guides', EXPERIENCE: '/experiences' };
+const PAGES: Record<string, string> = { LANDMARK: '/landmarks', ARTISAN: '/artisans', GUIDE: '/guides', EXPERIENCE: '/experiences' };
 
 /** A trip its client shares by a link (server-rendered for the previews of WhatsApp and Facebook). */
 @Component({
   selector: 'app-trip-page',
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, PlacesMap],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-5xl px-4 py-8 text-start">
@@ -55,7 +55,7 @@ const PAGES: Record<string, string> = { ARTISAN: '/artisans', GUIDE: '/guides', 
               </li>
             }
           </ol>
-          @if (pins().length) { <div #map class="z-0 h-80 md:h-[32rem] md:sticky md:top-24 rounded-2xl border border-border overflow-hidden"></div> }
+          @if (pins().length) { <app-places-map [stops]="pins()" streets class="h-80 md:h-[32rem] md:sticky md:top-24 rounded-2xl border border-border overflow-hidden" /> }
         </div>
       }
       @if (trip() || missing()) {
@@ -64,7 +64,7 @@ const PAGES: Record<string, string> = { ARTISAN: '/artisans', GUIDE: '/guides', 
     </div>
   `,
 })
-export class TripPage implements OnDestroy {
+export class TripPage {
   readonly token = input.required<string>();
 
   private readonly catalog = inject(CatalogService);
@@ -72,9 +72,7 @@ export class TripPage implements OnDestroy {
   private readonly translate = inject(TranslateService);
   private readonly notFound = injectNotFound();
   private readonly texts = inject(ErrorTexts);
-  private readonly mapElement = viewChild<ElementRef<HTMLElement>>('map');
-  private map: Leaflet.Map | null = null;
-  private drawing = 0;
+
 
   protected readonly directionsUrl = directionsUrl;
   protected readonly tripRes = rxResource({ params: () => this.token(), stream: ({ params }) => this.catalog.sharedTrip(params) });
@@ -123,45 +121,5 @@ export class TripPage implements OnDestroy {
       }
       if (this.missing()) this.notFound();
     });
-    // The browser only: the server never runs it.
-    afterRenderEffect(() => {
-      const element = this.mapElement()?.nativeElement;
-      this.pins();
-      if (element) void this.draw(element);
-    });
-  }
-
-  ngOnDestroy(): void {
-    this.drawing++;
-    this.map?.remove();
-  }
-
-  private async draw(element: HTMLElement): Promise<void> {
-    const turn = ++this.drawing;
-    // See client-home: the production build hands Leaflet over on `default`.
-    const mod: typeof Leaflet & { default?: typeof Leaflet } = await import('leaflet');
-    const L = mod.default ?? mod;
-    if (turn !== this.drawing) return;
-    this.map?.remove();
-    const map = (this.map = L.map(element));
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap, FOSSGIS', maxZoom: 18 }).addTo(map);
-    const stops = this.pins();
-    map.fitBounds(L.latLngBounds(stops.map((s): [number, number] => [s.latitude, s.longitude])), { padding: [40, 40], maxZoom: 15, animate: false });
-    for (const stop of stops) {
-      const icon = L.divIcon({ className: 'route-marker', html: `<div class="route-marker__pin" style="background:${stop.color}">${stop.order}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
-      L.marker([stop.latitude, stop.longitude], { icon, title: stop.name }).addTo(map).bindPopup(`<strong>${escapeHtml(stop.name)}</strong>`);
-    }
-    const lines = dayLines(stops).map((line) => ({
-      ...line,
-      drawn: L.polyline(line.points, { color: line.color, weight: 4, opacity: 0.75, dashArray: '8 8' }).addTo(map),
-    }));
-    for (const [i, line] of lines.entries()) {
-      // The public router asks for one request a second at most.
-      if (i > 0) await new Promise((resolve) => setTimeout(resolve, 1100));
-      if (turn !== this.drawing) return;
-      const street = await fetchStreet(line.points);
-      if (turn !== this.drawing) return;
-      if (street) line.drawn.setLatLngs(street.points).setStyle({ dashArray: '', opacity: 0.85, weight: 5 });
-    }
   }
 }

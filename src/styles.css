@@ -294,6 +294,23 @@ html[dir="rtl"] .hero-image-bleed__img {
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(43, 37, 33, 0.35);
 }
+.place-dot {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #b63739;
+  box-shadow: 0 1px 4px rgba(43, 37, 33, 0.45);
+}
+
+.place-bubble__open {
+  display: block;
+  margin-top: 4px;
+  color: #b63739;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 .user-dot {
   width: 16px;
   height: 16px;

@@ -1,0 +1,50 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <div class="max-w-6xl mx-auto px-4 lg:px-8 py-8 flex flex-col gap-6">
+    <a routerLink="/landmarks" class="text-xs text-muted-foreground hover:text-primary flex items-center gap-1 w-fit">
+      <iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon> {{ 'LANDMARKS.TITLE' | translate }}
+    </a>
+    @if (place.isLoading()) {
+    <p class="p-6 text-center text-muted-foreground" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+    } @else if (missing()) {
+    <p class="p-6 text-center text-muted-foreground">{{ 'LANDMARKS.NOT_FOUND' | translate }}</p>
+    } @else if (failure()) {
+    <app-form-error [text]="failure()" />
+    <button type="button" (click)="place.reload()" class="self-start px-4 py-2 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted">{{ 'COMMON.RETRY' | translate }}</button>
+    } @else if (shown(); as l) {
+    <header class="flex flex-col gap-2">
+      <span class="text-xs font-bold uppercase tracking-wider text-primary">{{ 'LANDMARK_CATEGORY.' + l.category | translate }}</span>
+      <h1 class="text-3xl lg:text-4xl font-heading font-bold break-words">{{ l.name }}</h1>
+      <div class="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+        <span class="flex items-center gap-1"><iconify-icon icon="lucide:map-pin" class="text-primary"></iconify-icon> {{ l.zone }}</span>
+        <span class="flex items-center gap-1"><iconify-icon icon="lucide:ticket"></iconify-icon> {{ l.entryFee ? (l.entryFee | mad) : ('LANDMARK_PRICE.FREE' | translate) }}</span>
+        @if (l.unesco) { <span class="px-2 py-0.5 rounded-full bg-muted text-xs font-semibold text-foreground">UNESCO</span> }
+      </div>
+    </header>
+
+    <div class="grid gap-8 lg:grid-cols-2 items-start">
+      <div class="flex flex-col gap-6 min-w-0">
+        @if (l.description) { <p class="leading-relaxed whitespace-pre-line">{{ l.description }}</p> }
+        @if (l.historicalPeriod) { <section><h2 class="font-heading font-bold text-lg mb-1">{{ 'LANDMARKS.PERIOD' | translate }}</h2><p class="text-sm text-muted-foreground whitespace-pre-line">{{ l.historicalPeriod }}</p></section> }
+        @if (l.architecturalNotes) { <section><h2 class="font-heading font-bold text-lg mb-1">{{ 'LANDMARKS.ARCHITECTURE' | translate }}</h2><p class="text-sm text-muted-foreground whitespace-pre-line">{{ l.architecturalNotes }}</p></section> }
+        @if (l.intangibleHeritage) { <section><h2 class="font-heading font-bold text-lg mb-1">{{ 'LANDMARKS.HERITAGE' | translate }}</h2><p class="text-sm text-muted-foreground whitespace-pre-line">{{ l.intangibleHeritage }}</p></section> }
+        <div class="flex flex-wrap gap-3 text-sm font-semibold">
+          <a routerLink="/account/itineraries" [queryParams]="{ add: 'LANDMARK:' + l.id }" class="px-5 py-3 rounded-xl bg-primary text-primary-foreground inline-flex items-center gap-2"><iconify-icon icon="lucide:map"></iconify-icon> {{ 'LANDMARKS.ADD_TO_TRIP' | translate }}</a>
+          <a [href]="directionsUrl(l)" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl border border-border bg-card hover:border-primary">{{ 'CLIENT.GO_THERE' | translate }}</a>
+        </div>
+      </div>
+      <app-places-map [stops]="pins()" dots class="h-72 lg:h-96 rounded-2xl border border-border overflow-hidden" />
+    </div>
+
+    @if (nearby().length) {
+    <section>
+      <h2 class="font-heading font-bold text-lg mb-3">{{ 'LANDMARKS.NEARBY' | translate }}</h2>
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-sm">
+        @for (n of nearby(); track n.id) {
+        <li><a [routerLink]="['/landmarks', n.id]" class="block h-full bg-card border border-border rounded-2xl p-4 hover:border-primary"><span class="block font-semibold break-words">{{ n.name }}</span><span class="text-xs text-muted-foreground">{{ 'LANDMARK_CATEGORY.' + n.category | translate }} · {{ n.zone }}</span></a></li>
+        }
+      </ul>
+    </section>
+    }
+    }
+  </div>
+</div>

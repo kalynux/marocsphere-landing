@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { Api, Page, Query } from '../api/api';
 import { Account, AccountFields, Address, AddressRequest, ClientProfile } from '../models/account';
-import { ItinerarySummary } from '../models/itinerary';
+import { Itinerary, ItineraryBody, ItinerarySummary } from '../models/itinerary';
 import { Session } from '../auth/session';
 import { enc } from './catalog.service';
 
@@ -43,6 +43,23 @@ export class ClientService {
 
   itineraries(query: Query = {}): Observable<Page<ItinerarySummary>> {
     return this.api.page('/client/itineraries', query);
+  }
+
+  itinerary(id: string): Observable<Itinerary> {
+    return this.api.get(`/client/itineraries/${enc(id)}`);
+  }
+
+  createItinerary(body: ItineraryBody): Observable<Itinerary> {
+    return this.api.post('/client/itineraries', body);
+  }
+
+  /** The whole trip, as it is now: what is left out is removed. */
+  saveItinerary(id: string, body: ItineraryBody): Observable<Itinerary> {
+    return this.api.put(`/client/itineraries/${enc(id)}`, body);
+  }
+
+  deleteItinerary(id: string): Observable<null> {
+    return this.api.delete(`/client/itineraries/${enc(id)}`);
   }
 
   /** Makes the public link, or answers the one there is. */
