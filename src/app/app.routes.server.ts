@@ -19,6 +19,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'experiences/:id', renderMode: RenderMode.Server },
   { path: 'artisans/:id', renderMode: RenderMode.Server },
   { path: 'guides/:id', renderMode: RenderMode.Server },
+  { path: 'organised-trips', renderMode: RenderMode.Server },
   { path: 'trips/:token', renderMode: RenderMode.Server },
 
   // Forms, the cart and the whole client area: the browser only. The session cookie belongs to

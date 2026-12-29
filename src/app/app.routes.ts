@@ -51,6 +51,10 @@ export const routes: Routes = [
         loadComponent: () => import('@features/guide/guide-page').then((m) => m.GuidePage),
       },
       {
+        path: 'organised-trips',
+        loadComponent: () => import('@features/organised-trips/organised-trips-page').then((m) => m.OrganisedTripsPage),
+      },
+      {
         path: 'trips/:token',
         loadComponent: () => import('@features/trip/trip-page').then((m) => m.TripPage),
       },

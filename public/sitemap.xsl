@@ -19,7 +19,7 @@
       </head>
       <body>
         <h1>Sitemap MarocSphere</h1>
-        <p>23 pages publiques indexables.</p>
+        <p>24 pages publiques indexables.</p>
         <ul>
           <xsl:for-each select="s:urlset/s:url">
             <li><a href="{s:loc}"><xsl:value-of select="s:loc"/></a>

@@ -1244,5 +1244,32 @@
   },
   "TEST_SITE": {
     "BANNER": "Site de test : les paiements et les livraisons sont simulés. Rien n’est débité, expédié ni versé."
+  },
+  "ORGANISED_TRIPS": {
+    "NAV": "Voyages organisés",
+    "TITLE": "Voyages organisés",
+    "INTRO": "Vous préférez que tout soit prêt avant votre arrivée ? Voici trois voyages en petit groupe ou sur mesure.",
+    "PARTNER": "Ces voyages sont proposés par Happycore, partenaire de MarocSphere sous la même direction. La demande et la réservation se font sur le site de Happycore.",
+    "FROM": "À partir de {{price}} par personne",
+    "SEE": "Voir sur Happycore",
+    "PRICES_NOTE": "Prix de départ affichés par Happycore. Le prix final et les dates vous sont confirmés par Happycore.",
+    "SISTERHOOD_WHO": "Pour les femmes qui voyagent seules",
+    "SISTERHOOD_FORMAT": "Marrakech · 5 jours, 4 nuits · 6 voyageuses au maximum",
+    "SISTERHOOD_1": "Riad dans la médina et petits-déjeuners",
+    "SISTERHOOD_2": "Transferts depuis l’aéroport avec une chauffeuse",
+    "SISTERHOOD_3": "Visite guidée, hammam et atelier de cuisine",
+    "ROOTS_WHO": "Pour la diaspora afro et tous ceux que la culture gnawa intéresse",
+    "ROOTS_FORMAT": "Marrakech et Essaouira · 6 jours, 5 nuits · 8 personnes au maximum",
+    "ROOTS_1": "Musique gnawa et rencontre avec un maâlem",
+    "ROOTS_2": "Visite de la médina avec des habitants",
+    "ROOTS_3": "Transport privé et guide en français ou en anglais",
+    "EXECUTIVE_WHO": "Pour les dirigeants, seuls ou en équipe",
+    "EXECUTIVE_FORMAT": "Marrakech · 3 jours, 2 nuits, ou sur mesure · jusqu’à 12 personnes",
+    "EXECUTIVE_1": "Hébergement et conciergerie",
+    "EXECUTIVE_2": "Golf ou tennis",
+    "EXECUTIVE_3": "Deux dîners gastronomiques",
+    "BAND_TITLE": "Vous préférez un voyage tout organisé ?",
+    "BAND_TEXT": "Découvrez les trois voyages de Happycore, partenaire de MarocSphere sous la même direction.",
+    "BAND_CTA": "Voir les voyages"
   }
 }

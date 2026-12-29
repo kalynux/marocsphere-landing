@@ -1244,5 +1244,32 @@
   },
   "TEST_SITE": {
     "BANNER": "Test site: payments and deliveries are simulated. Nothing is charged, shipped or paid out."
+  },
+  "ORGANISED_TRIPS": {
+    "NAV": "Organised trips",
+    "TITLE": "Organised trips",
+    "INTRO": "Would you rather have everything ready before you arrive? Here are three trips, in a small group or tailor-made.",
+    "PARTNER": "These trips are offered by Happycore, a partner of MarocSphere under the same management. You enquire and book on Happycore’s site.",
+    "FROM": "From {{price}} per person",
+    "SEE": "See on Happycore",
+    "PRICES_NOTE": "Starting prices shown by Happycore, which confirms the final price and the dates.",
+    "SISTERHOOD_WHO": "For women travelling alone",
+    "SISTERHOOD_FORMAT": "Marrakech · 5 days, 4 nights · 6 travellers at most",
+    "SISTERHOOD_1": "Riad in the medina, with breakfast",
+    "SISTERHOOD_2": "Airport transfers with a woman driver",
+    "SISTERHOOD_3": "Guided visit, hammam and cooking class",
+    "ROOTS_WHO": "For the Afro diaspora and anyone drawn to Gnawa culture",
+    "ROOTS_FORMAT": "Marrakech and Essaouira · 6 days, 5 nights · 8 people at most",
+    "ROOTS_1": "Gnawa music and a meeting with a maâlem",
+    "ROOTS_2": "A visit of the medina with people who live there",
+    "ROOTS_3": "Private transport and a guide in French or English",
+    "EXECUTIVE_WHO": "For business leaders, alone or with a team",
+    "EXECUTIVE_FORMAT": "Marrakech · 3 days, 2 nights, or tailor-made · up to 12 people",
+    "EXECUTIVE_1": "Accommodation and concierge",
+    "EXECUTIVE_2": "Golf or tennis",
+    "EXECUTIVE_3": "Two fine-dining dinners",
+    "BAND_TITLE": "Would you rather have it all organised?",
+    "BAND_TEXT": "See the three trips of Happycore, a partner of MarocSphere under the same management.",
+    "BAND_CTA": "See the trips"
   }
 }

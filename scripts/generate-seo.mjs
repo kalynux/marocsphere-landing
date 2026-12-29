@@ -58,6 +58,7 @@ const urlEntries = [
   { loc: asUrl('/'), changefreq: 'weekly', priority: '1.0' },
   // Server-rendered from the API; products, artisans, guides and experiences are linked from it.
   { loc: asUrl('/marketplace'), changefreq: 'daily', priority: '0.9' },
+  { loc: asUrl('/organised-trips'), changefreq: 'monthly', priority: '0.7' },
   ...articles.map((a) => ({
     loc: asUrl(`/blogs/${a.slug}`),
     lastmod: now,
