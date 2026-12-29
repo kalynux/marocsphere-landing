@@ -19,18 +19,20 @@ import { FormError } from '@shared/components/form-error/form-error';
 import { ErrorTexts } from '@core/api/error-texts';
 import { NEW_PASSWORD, markRefused } from '@shared/utils/form-checks';
 import { fullName, initials } from '@shared/utils/display.utils';
+import { PlatformService } from '@core/services/platform.service';
+import { BlockedPeople } from './blocked-people';
 import { EmailChangeForm } from './email-settings';
 import { EmailSwitches } from './email-switches';
 import { MyReviews } from './my-reviews';
 import { DatePipe } from '@shared/pipes/date-time.pipe';
 
-const TABS = ['overview', 'personal-info', 'addresses', 'security', 'emails', 'reviews'] as const;
+const TABS = ['overview', 'personal-info', 'addresses', 'security', 'emails', 'reviews', 'blocked'] as const;
 type ProfileTab = (typeof TABS)[number];
 
 /** The client's account: details, delivery addresses, password, reviews. */
 @Component({
   selector: 'app-client-profile',
-  imports: [DatePipe, RouterLink, TranslatePipe, ReactiveFormsModule, AddressForm, EmailChangeForm, EmailSwitches, FieldError, FormError, MyReviews],
+  imports: [DatePipe, RouterLink, TranslatePipe, ReactiveFormsModule, AddressForm, BlockedPeople, EmailChangeForm, EmailSwitches, FieldError, FormError, MyReviews],
   templateUrl: './client-profile.html',
   styleUrls: ['./client-profile.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -47,6 +49,7 @@ export class ClientProfilePage implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  protected readonly communityOff = inject(PlatformService).communityOff;
   readonly languages = LanguageService.LANGUAGES;
   /** `?tab=` opens one directly: the banner and the mails link to them. */
   readonly activeTab = signal<ProfileTab>(tabOf(this.route.snapshot.queryParamMap.get('tab')));

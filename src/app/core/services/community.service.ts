@@ -49,6 +49,20 @@ export class CommunityService {
     return this.api.post(`${MINE}/blocks`, { postId });
   }
 
+  /** Mine, the last written first; `status` for the drafts or the published ones only. */
+  myPosts(query: Query): Observable<Page<OwnPost>> {
+    return this.api.page(`${MINE}/posts/mine`, query);
+  }
+
+  blocks(): Observable<Block[]> {
+    return this.api.get(`${MINE}/blocks`);
+  }
+
+  /** By the block's id. */
+  unblock(id: string): Observable<unknown> {
+    return this.api.delete(`${MINE}/blocks/${enc(id)}`);
+  }
+
   /** One of my own, a draft or not. */
   myPost(id: string): Observable<OwnPost> {
     return this.api.get(`${MINE}/posts/mine/${enc(id)}`);

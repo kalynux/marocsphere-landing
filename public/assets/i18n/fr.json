@@ -1610,6 +1610,27 @@
     "ALREADY_PUBLISHED": "Une publication en ligne ne peut plus être modifiée.",
     "DRAFT_CONFLICT": "Le brouillon a changé entre-temps. Recommencez.",
     "DRAFT_GONE": "Ce brouillon avait été supprimé. Votre texte est toujours ici : recommencez pour en faire un nouveau.",
-    "LEAVE_QUESTION": "Votre publication n’est pas enregistrée. Perdre ce que vous avez écrit ?"
+    "LEAVE_QUESTION": "Votre publication n’est pas enregistrée. Perdre ce que vous avez écrit ?",
+    "DRAFTS": "Brouillons",
+    "PUBLISHED": "Publiées",
+    "MY_POSTS_SUBTITLE": "Vos brouillons et ce que vous avez publié. Un brouillon est supprimé après 7 jours sans changement.",
+    "NO_DRAFT": "Aucun brouillon.",
+    "NO_POST": "Vous n’avez encore rien publié.",
+    "IS_HIDDEN": "Masquée",
+    "IS_DRAFT": "Brouillon",
+    "IS_ONLINE": "En ligne",
+    "LIKES": "J’aime",
+    "PHOTOS_ONLY": "{{count}} photo(s), sans texte",
+    "NOTHING_YET": "Rien pour l’instant",
+    "HIDDEN_AUTOMATIC": "Plusieurs personnes l’ont signalée : notre équipe l’examine. En attendant, vous seul la voyez.",
+    "HIDDEN_BY_STAFF": "Notre équipe l’a masquée : vous seul la voyez.",
+    "CONTINUE": "Continuer",
+    "OPEN": "Voir",
+    "DELETE_DRAFT_QUESTION": "Supprimer ce brouillon et ses photos ? C’est définitif.",
+    "BLOCKED_PEOPLE": "Personnes bloquées",
+    "BLOCKED_TEXT": "Vous ne voyez plus leurs publications. Elles n’en sont pas prévenues.",
+    "BLOCKED_SINCE": "Depuis le {{date}}",
+    "UNBLOCK": "Débloquer",
+    "NOBODY_BLOCKED": "Vous n’avez bloqué personne."
   }
 }

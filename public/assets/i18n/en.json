@@ -1610,6 +1610,27 @@
     "ALREADY_PUBLISHED": "A published post cannot be changed.",
     "DRAFT_CONFLICT": "The draft changed meanwhile. Try again.",
     "DRAFT_GONE": "This draft had been deleted. Your text is still here: try again to make a new one.",
-    "LEAVE_QUESTION": "Your post is not saved. Lose what you wrote?"
+    "LEAVE_QUESTION": "Your post is not saved. Lose what you wrote?",
+    "DRAFTS": "Drafts",
+    "PUBLISHED": "Published",
+    "MY_POSTS_SUBTITLE": "Your drafts and what you posted. A draft is deleted after 7 days without a change.",
+    "NO_DRAFT": "No draft.",
+    "NO_POST": "You have not posted anything yet.",
+    "IS_HIDDEN": "Hidden",
+    "IS_DRAFT": "Draft",
+    "IS_ONLINE": "Online",
+    "LIKES": "Likes",
+    "PHOTOS_ONLY": "{{count}} photo(s), no text",
+    "NOTHING_YET": "Nothing yet",
+    "HIDDEN_AUTOMATIC": "Several people reported it: our team is looking at it. Meanwhile, only you see it.",
+    "HIDDEN_BY_STAFF": "Our team hid it: only you see it.",
+    "CONTINUE": "Continue",
+    "OPEN": "See it",
+    "DELETE_DRAFT_QUESTION": "Delete this draft and its photos? This cannot be undone.",
+    "BLOCKED_PEOPLE": "Blocked people",
+    "BLOCKED_TEXT": "You no longer see their posts. They are not told.",
+    "BLOCKED_SINCE": "Since {{date}}",
+    "UNBLOCK": "Unblock",
+    "NOBODY_BLOCKED": "You have not blocked anybody."
   }
 }

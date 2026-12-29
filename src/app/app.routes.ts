@@ -175,6 +175,11 @@ export const routes: Routes = [
             loadComponent: () => import('@features/client/itineraries/itinerary-page').then((m) => m.ItineraryPage),
           },
           {
+            path: 'posts',
+            title: 'COMMUNITY.MY_POSTS',
+            loadComponent: () => import('@features/client/posts/posts-page').then((m) => m.PostsPage),
+          },
+          {
             path: 'posts/new',
             title: 'COMMUNITY.NEW_POST',
             canDeactivate: [askedToLeave],

@@ -38,14 +38,17 @@
             { id: 'addresses', icon: 'lucide:map-pin', key: 'CLIENT_PROFILE.TAB_ADDRESSES' },
             { id: 'security', icon: 'lucide:lock', key: 'CLIENT_PROFILE.TAB_SECURITY' },
             { id: 'emails', icon: 'lucide:mail', key: 'EMAIL_PREFERENCES.TITLE' },
-            { id: 'reviews', icon: 'lucide:star', key: 'CLIENT_PROFILE.TAB_REVIEWS' }
+            { id: 'reviews', icon: 'lucide:star', key: 'CLIENT_PROFILE.TAB_REVIEWS' },
+            { id: 'blocked', icon: 'lucide:user-x', key: 'COMMUNITY.BLOCKED_PEOPLE' }
           ]; track tab.id) {
+          @if (tab.id !== 'blocked' || !communityOff()) {
           <button type="button" (click)="setTab($any(tab.id))" [attr.aria-current]="activeTab() === tab.id ? 'page' : null"
             class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all text-start"
             [class.bg-primary]="activeTab() === tab.id" [class.text-primary-foreground]="activeTab() === tab.id"
             [class.hover:bg-muted]="activeTab() !== tab.id">
             <iconify-icon [icon]="tab.icon"></iconify-icon> {{ tab.key | translate }}
           </button>
+          }
           }
         </nav>
       </aside>
@@ -191,6 +194,8 @@
         @case ('reviews') {
         <app-my-reviews />
         }
+
+        @case ('blocked') { <app-blocked-people /> }
         }
       </section>
     </div>
