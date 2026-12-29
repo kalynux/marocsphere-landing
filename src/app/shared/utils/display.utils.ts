@@ -65,23 +65,22 @@ export function formatDate(iso: string | null | undefined, locale = 'fr-FR'): st
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(locale, { timeZone: 'Africa/Casablanca', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-/** An ISO date as a relative label ("Il y a 5 min", "Hier", …). */
-export function timeAgo(date: string | Date | null | undefined): string {
+/** An ISO date as a relative label ("5 minutes ago", "yesterday"), then the day after a week. */
+export function timeAgo(date: string | null | undefined, locale = 'fr-FR'): string {
   if (!date) return '';
-  const then = typeof date === 'string' ? new Date(date) : date;
-  if (Number.isNaN(then.getTime())) return '';
-  const minutes = Math.floor((Date.now() - then.getTime()) / 60_000);
-  if (minutes < 1) return "À l'instant";
-  if (minutes < 60) return `Il y a ${minutes} min`;
+  const then = new Date(date).getTime();
+  if (Number.isNaN(then)) return '';
+  const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  const minutes = Math.max(0, Math.floor((Date.now() - then) / 60_000));
+  if (minutes < 1) return relative.format(0, 'second');
+  if (minutes < 60) return relative.format(-minutes, 'minute');
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `Il y a ${hours} h`;
+  if (hours < 24) return relative.format(-hours, 'hour');
   const days = Math.floor(hours / 24);
-  if (days === 1) return 'Hier';
-  if (days < 7) return `Il y a ${days} j`;
-  return then.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+  return days < 7 ? relative.format(-days, 'day') : formatDate(date, locale);
 }
 
 /** For the map's popups: Leaflet takes HTML. */

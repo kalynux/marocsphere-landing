@@ -27,7 +27,7 @@ import { AssistantConversation, AssistantMessage } from '@core/models/engagement
 import { LandmarkPin, PublicArtisan, PublicGuide } from '@core/models/catalog';
 import { ItinerarySummary } from '@core/models/itinerary';
 import { DashboardUiBridge } from '@shared/ui-bridge';
-import { avatarUrl, escapeHtml, formatDate, fullName } from '@shared/utils/display.utils';
+import { avatarUrl, escapeHtml, fullName } from '@shared/utils/display.utils';
 import { MadPipe } from '@shared/pipes/mad.pipe';
 import { ShareTrip } from '@shared/components/share-trip';
 import { craftLabelKey } from '@shared/utils/catalog-labels';
@@ -177,7 +177,6 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   });
   readonly avatar = computed(() => avatarUrl(this.displayName()));
   readonly greetingName = computed(() => this.session.user()?.firstName || this.translate.instant('CLIENT.TRAVELER'));
-  readonly formatDate = formatDate;
 
   constructor() {
     effect(() => {

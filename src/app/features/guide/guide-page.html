@@ -116,7 +116,7 @@
                 <img [src]="avatarUrl(r.authorName)" alt="" class="w-9 h-9 rounded-full" />
                 <div>
                   <p class="text-sm font-bold text-foreground">{{ r.authorName }}</p>
-                  <span class="text-[10px] text-muted-foreground">{{ formatDate(r.createdAt) }}</span>
+                  <span class="text-[10px] text-muted-foreground">{{ r.createdAt | msDate }}</span>
                 </div>
               </div>
               <span class="flex text-amber-500" [attr.aria-label]="r.rating + '/5'">

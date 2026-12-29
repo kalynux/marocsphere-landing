@@ -5,7 +5,8 @@ import { MessagingService } from '@core/services/messaging.service';
 import { Conversation, Message } from '@core/models/engagement';
 import { DateTimePipe } from '@shared/pipes/date-time.pipe';
 import { ChatThread } from '@shared/utils/chat-thread';
-import { initials, timeAgo } from '@shared/utils/display.utils';
+import { initials } from '@shared/utils/display.utils';
+import { AgoPipe } from '@shared/pipes/date-time.pipe';
 
 const THREAD_POLL_MS = 5_000;
 const LIST_POLL_MS = 20_000;
@@ -13,7 +14,7 @@ const LIST_POLL_MS = 20_000;
 /** The client's conversations with artisans and guides (`?conversation=<id>` opens one). */
 @Component({
   selector: 'app-client-chat',
-  imports: [TranslatePipe, DateTimePipe, RouterLink],
+  imports: [AgoPipe, TranslatePipe, DateTimePipe, RouterLink],
   templateUrl: './client-chat.html',
   styleUrls: ['./client-chat.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -44,7 +45,6 @@ export class ClientChat implements OnInit {
   });
 
   readonly initials = initials;
-  readonly timeAgo = timeAgo;
 
   constructor() {
     const threadTimer = setInterval(() => {

@@ -71,7 +71,7 @@
                 @let t = text(notification);
                 <span class="notif-page__title">{{ t.title }}</span>
                 <span class="notif-page__msg">{{ t.message }}</span>
-                <span class="notif-page__time">{{ timeAgo(notification.createdAt) }}</span>
+                <span class="notif-page__time">{{ notification.createdAt | msAgo }}</span>
               </button>
               @if (!notification.read) {
                 <span class="notif-page__dot" aria-hidden="true"></span>

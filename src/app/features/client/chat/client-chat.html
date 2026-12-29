@@ -29,7 +29,7 @@
             <div class="cc-conv-item__info">
               <div class="cc-conv-item__top">
                 <span class="cc-conv-item__name">{{ conv.with.name }}</span>
-                <span class="cc-conv-item__time">{{ conv.lastMessageAt ? timeAgo(conv.lastMessageAt) : '' }}</span>
+                <span class="cc-conv-item__time">{{ conv.lastMessageAt | msAgo }}</span>
               </div>
               <div class="cc-conv-item__preview">{{ conv.lastMessagePreview }}</div>
             </div>

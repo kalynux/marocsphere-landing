@@ -4,8 +4,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NotificationsService } from '@core/services/notifications.service';
 import { AppNotification } from '@core/models/engagement';
 import { PageMeta } from '@core/api/api';
-import { timeAgo } from '@shared/utils/display.utils';
 import { notificationLink, notificationText } from '@shared/utils/notification-text';
+import { AgoPipe } from '@shared/pipes/date-time.pipe';
 
 export type NotifFilter = 'all' | 'unread';
 const PAGE_SIZE = 15;
@@ -14,7 +14,7 @@ const POLL_MS = 60_000;
 /** The client's notifications, newest first, paged by the API. */
 @Component({
   selector: 'app-notifications',
-  imports: [TranslatePipe],
+  imports: [AgoPipe, TranslatePipe],
   templateUrl: './notifications.html',
   styleUrls: ['./notifications.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -47,9 +47,6 @@ export class Notifications implements OnInit {
     return notificationText(n, this.translate);
   }
 
-  timeAgo(date: string): string {
-    return timeAgo(date);
-  }
 
   setFilter(filter: NotifFilter): void {
     this.filter.set(filter);

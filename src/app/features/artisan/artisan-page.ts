@@ -14,9 +14,10 @@ import { SeoService } from '@core/seo/seo.service';
 import { injectNotFound } from '@core/seo/not-found';
 import { VisitPointCard } from '@shared/components/visit-point';
 import { MadPipe } from '@shared/pipes/mad.pipe';
-import { avatarUrl, formatDate, fullName, imageOr } from '@shared/utils/display.utils';
+import { avatarUrl, fullName, imageOr } from '@shared/utils/display.utils';
 import { badgeClasses, badgeIcon, badgeLabelKey, hasBadge, scoreBarColor } from '@shared/utils/badge.utils';
 import { craftLabelKey, stars } from '@shared/utils/catalog-labels';
+import { DatePipe } from '@shared/pipes/date-time.pipe';
 
 type ArtisanTab = 'story' | 'products' | 'sustainability' | 'reviews';
 const PRODUCTS_PAGE = 24;
@@ -28,7 +29,7 @@ const REVIEWS_PAGE = 10;
  */
 @Component({
   selector: 'app-artisan-page',
-  imports: [RouterLink, TranslatePipe, MadPipe, DecimalPipe, VisitPointCard],
+  imports: [DatePipe, RouterLink, TranslatePipe, MadPipe, DecimalPipe, VisitPointCard],
   templateUrl: './artisan-page.html',
   styleUrls: ['./artisan-page.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -74,7 +75,6 @@ export class ArtisanPage {
 
   readonly avatarUrl = avatarUrl;
   readonly imageOr = imageOr;
-  readonly formatDate = formatDate;
   readonly craftLabelKey = craftLabelKey;
   readonly stars = stars;
   readonly badgeClasses = badgeClasses;

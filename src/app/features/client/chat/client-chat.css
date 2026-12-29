@@ -2,7 +2,7 @@
   display: flex;
   gap: 20px;
   padding: 0 1.25rem 1.25rem;
-  height: calc(100dvh - var(--cl-offset, 0px));
+  height: calc(var(--screen) - var(--cl-offset, 0px));
   overflow: hidden;
   max-width: 1280px;
   margin: 0 auto;
@@ -428,11 +428,11 @@
     padding: 0 1rem 1.5rem;
     flex-direction: column;
     height: auto;
-    min-height: calc(100dvh - var(--cl-offset, 0px));
+    min-height: calc(var(--screen) - var(--cl-offset, 0px));
   }
   .cc-sidebar { width: 100%; min-width: 100%; border-radius: 16px; }
   .cc-sidebar--hidden { display: none; }
-  .cc-chat-panel { min-height: calc(100dvh - var(--cl-offset, 0px)); border-radius: 16px; }
+  .cc-chat-panel { min-height: calc(var(--screen) - var(--cl-offset, 0px)); border-radius: 16px; }
   .cc-chat-panel--hidden { display: none; }
   .cc-chat-header__back { display: inline-flex; }
 }
