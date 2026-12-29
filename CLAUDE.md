@@ -23,7 +23,9 @@ npm run check:i18n           # the three languages agree, every key the code nam
 npm run knip                 # no unused file, export or dependency (knip.jsonc)
 npx ng build                 # production build (environment.prod.ts), prerenders / and the blog
 npm run serve:ssr            # runs the built server on :4000
-npm run seo                  # regenerates public/sitemap.xml, llms.txt, llms-full.txt from the blog
+npm run check:icons          # every icon named in the code ships with the app
+npm run icons                # writes src/app/core/icons/icons.json again, after naming a new icon
+npm run seo                  # regenerates public/llms.txt and llms-full.txt from the blog
 ```
 
 The local API: in marocsphere-api, `docker compose -f docker-compose.dev.yml up -d`, then
@@ -32,37 +34,57 @@ The local API: in marocsphere-api, `docker compose -f docker-compose.dev.yml up 
 ## Layout
 
 ```
+src/server.ts       Express around Angular: headers, sitemap, static files, pages
+src/server/         security.ts (the policy and its nonce), sitemap.ts, server-errors.ts, internal-api.ts
 src/app/
 ├── core/
 │   ├── api/        Api (envelope → data, pages → { items, meta }), ApiError (error envelope),
-│   │               API_ORIGIN (internal origin on the server), credentials interceptor
-│   ├── auth/       Session (GET /api/account/me), guards, ClientGate (sign-in prompts for visitors)
-│   ├── i18n/       LanguageService (fr/en/ar, rtl), BundledTranslateLoader (the server reads the files)
+│   │               ErrorTexts (what to tell the visitor), API_ORIGIN (internal origin on the server),
+│   │               credentials interceptor
+│   ├── auth/       Session (GET /api/account/me), guards, ClientGate (sign-in prompts for visitors),
+│   │               the links of the mails, AddressConfirmation (the banner)
+│   ├── errors/     reports of unexpected errors to the team
+│   ├── i18n/       LanguageService (fr/en/ar, rtl), localeOf and waitText, BundledTranslateLoader
+│   │               (the server reads the files)
+│   ├── icons/      icons.json, the icons the site shows
 │   ├── models/     the API's shapes: account, catalog, commerce, engagement, itinerary
 │   ├── payments/   PaymentsService: Stripe Payment Element or the fake provider
 │   ├── seo/        SeoService (title, meta, canonical, JSON-LD), injectNotFound (404 on the server)
 │   └── services/   one per API area: catalog, cart, orders, bookings, client, favorites,
-│                   reviews, messaging, notifications, assistant
-├── features/       pages: home, blog, auth, marketplace, product, experience, artisan, guide,
-│                   cart, checkout, booking, client/ (home, bookings, orders, favourites, chat,
-│                   notifications, support, profile), not-found
-└── shared/         components (site and client headers, payment panel, address form, …), pipes
-                    (mad, msDateTime), utils (labels, badges, chat thread, polling, status colours)
+│                   reviews, reports, messaging, notifications, assistant, platform (what is simulated
+│                   or off), currency (EUR and USD)
+├── features/       pages: home, blog, auth, marketplace, product, experience, artisan, guide, landmarks,
+│                   trip (a shared one), cart, checkout, booking, client/ (home, itineraries, bookings,
+│                   orders, favourites, chat, notifications, support, profile), not-found
+└── shared/         components (headers, cards, photo, gallery, maps, payment panel, dialogs, …), pipes
+                    (mad, msDate, msDateTime, msAgo, msDuration), utils (paged lists, item actions,
+                    form checks, labels, chat thread, polling, status colours)
 ```
 
 ## Rules
 
 - **Money is integer centimes of MAD.** Show it with the `mad` pipe, never divide by hand.
 - **Rendering** (D-69, `app.routes.server.ts`): the landing page and the blog are prerendered;
-  the marketplace, products, artisans, guides, experiences and shared trips render on the server per request;
+  the marketplace, products, artisans, guides, experiences, landmarks and shared trips render on the server per request;
   everything else (forms, cart, checkout, the client area) renders in the browser only. A page
   that renders on the server must not touch `window`, `document` or `localStorage` outside
   `isPlatformBrowser` or `afterNextRender`, and answers 404 through `injectNotFound()` when its
   item is missing.
 - **The session is an httpOnly cookie** (`ms_session`) the page cannot read. The truth is
   `GET /api/account/me`; every request goes `withCredentials`.
-- **Errors**: read `ApiError.from(err).code` and map it to a translation key; never show the
-  API's English message to a visitor.
+  In euros or dollars it is approximate only: `<app-approx [of]="price" />` beside it; what is paid is in dirhams.
+- **Errors**: `ErrorTexts.of(err, { CODE: 'KEY' })` gives the text, with the wait of a limit and the reference of
+  a server error, and `<app-form-error [text]>` shows it. Switch on `ApiError.from(err).code`; never show the
+  API's English message to a visitor. A list read page by page is a `pagedList` with `<app-list-foot>`.
+- **Error reports** (`docs/client/error-reports.md`): what nobody expected goes to the team through
+  `core/errors/error-report.ts`, from the browser and from the server. Never put a name, an email or anything
+  typed in an error's message; an address goes through `safePath`, which drops the secret of a shared trip.
+- **The security policy** (`src/server/security.ts`, `docs/client/security-headers.md`) names every address a page
+  may load from: a new one goes there in the same release as what needs it. An icon ships with the app:
+  `npm run icons` after naming one. Never an inline script without the nonce. `ng serve` sends no policy: check a
+  change on the production build.
+- **The sitemap** is written by the server from the API. A new kind of public page goes in `src/server/sitemap.ts`.
+- **What is off**: `PlatformService.assistantOff()` takes everything of the assistant off the pages.
 - **Translations**: every visible string is a key in `public/assets/i18n/{fr,en,ar}.json`.
   Keys built at run time (`'ORDER_STATUS.' + status`, `'CATEGORY.' + p.category`, the lookup
   tables of `product-details.ts`) are listed in `scripts/check-i18n.mjs` (DYNAMIC), so the
