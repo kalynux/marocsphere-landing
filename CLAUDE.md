@@ -53,7 +53,7 @@ src/app/
 
 - **Money is integer centimes of MAD.** Show it with the `mad` pipe, never divide by hand.
 - **Rendering** (D-69, `app.routes.server.ts`): the landing page and the blog are prerendered;
-  the marketplace, products, artisans, guides and experiences render on the server per request;
+  the marketplace, products, artisans, guides, experiences and shared trips render on the server per request;
   everything else (forms, cart, checkout, the client area) renders in the browser only. A page
   that renders on the server must not touch `window`, `document` or `localStorage` outside
   `isPlatformBrowser` or `afterNextRender`, and answers 404 through `injectNotFound()` when its

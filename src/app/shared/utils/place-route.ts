@@ -62,6 +62,17 @@ export function readStreet(answer: unknown, onFoot: boolean): StreetLine | null 
   };
 }
 
+/** `null` when the router is off, too slow or refuses: the map keeps its dashed line. */
+export async function fetchStreet(points: [number, number][]): Promise<StreetLine | null> {
+  const { url, onFoot } = streetUrl(points);
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(8000), credentials: 'omit', referrerPolicy: 'origin' });
+    return response.ok ? readStreet(await response.json(), onFoot) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function durationLabel(minutes: number): string {
   const rest = minutes % 60;
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${rest ? ` ${String(rest).padStart(2, '0')}` : ''}`;

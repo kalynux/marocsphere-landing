@@ -1220,6 +1220,27 @@
     "EXCEPTION": "Incident",
     "RETURNED": "Retourné"
   },
+  "SHARE": {
+    "BUTTON": "Partager",
+    "TITLE": "Partager cet itinéraire",
+    "WHO_SEES": "Toute personne qui a le lien verra le titre, les villes et les lieux. Jamais votre nom, vos dates ni vos notes.",
+    "CREATE": "Créer le lien",
+    "LINK": "Lien de l'itinéraire",
+    "COPY": "Copier",
+    "COPIED": "Copié",
+    "STORY": "Statut ou story",
+    "STORY_PHONE": "Choisissez Instagram, Facebook ou WhatsApp dans la liste. Le lien est déjà copié : dans la story, ajoutez l'autocollant « Lien » et collez-le.",
+    "STORY_COMPUTER": "L'image est téléchargée et le lien est copié. Publiez l'image dans votre story ou votre statut, puis collez le lien.",
+    "PICTURE": "Image pour votre story",
+    "STOP": "Couper le lien",
+    "ERROR": "Cela n'a pas marché. Réessayez.",
+    "CLOSE": "Fermer",
+    "MESSAGE": "Mon voyage au Maroc : {{title}}",
+    "DAY": "Jour {{n}}",
+    "INTRO": "Un voyage au Maroc préparé avec MarocSphere",
+    "NOT_FOUND": "Cet itinéraire n'est plus partagé.",
+    "PLAN_MINE": "Préparer mon voyage"
+  },
   "TEST_SITE": {
     "BANNER": "Site de test : les paiements et les livraisons sont simulés. Rien n’est débité, expédié ni versé."
   }

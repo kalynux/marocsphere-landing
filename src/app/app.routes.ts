@@ -51,6 +51,10 @@ export const routes: Routes = [
         loadComponent: () => import('@features/guide/guide-page').then((m) => m.GuidePage),
       },
       {
+        path: 'trips/:token',
+        loadComponent: () => import('@features/trip/trip-page').then((m) => m.TripPage),
+      },
+      {
         path: 'cart',
         loadComponent: () => import('@features/cart/cart-page').then((m) => m.CartPage),
       },

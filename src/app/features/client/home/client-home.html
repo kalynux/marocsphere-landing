@@ -154,6 +154,10 @@
                           <iconify-icon icon="lucide:bookmark-plus"></iconify-icon> {{ 'CLIENT.SAVE_ITINERARY' | translate }}
                         </button>
                       }
+                      <button type="button" (click)="shareMessage(msg)" [disabled]="savingItinerary() === msg.id"
+                        class="mt-2 ms-2 px-3 py-1.5 rounded-lg border border-primary text-primary text-xs font-semibold disabled:opacity-60">
+                        <iconify-icon icon="lucide:share-2"></iconify-icon> {{ 'SHARE.BUTTON' | translate }}
+                      </button>
                     }
                   </div>
                 </div>
@@ -447,8 +451,10 @@
             <ul class="flex flex-col gap-2 text-sm">
               @for (it of itineraries(); track it.id) {
               <li class="flex items-center justify-between gap-2">
-                <span class="font-semibold truncate">{{ it.title }}</span>
+                <span class="font-semibold truncate flex-1">{{ it.title }}</span>
                 <span class="text-xs text-muted-foreground whitespace-nowrap">{{ 'CLIENT.DAYS' | translate: { count: it.dayCount } }}</span>
+                <button type="button" (click)="openSharing(it.id)" [attr.aria-label]="('SHARE.TITLE' | translate) + ' : ' + it.title"
+                  class="p-2 rounded-lg text-primary hover:bg-muted"><iconify-icon icon="lucide:share-2"></iconify-icon></button>
               </li>
               }
             </ul>
@@ -459,6 +465,10 @@
       </div>
     </main>
   </div>
+
+  @if (sharing(); as s) {
+    <app-share-trip [itineraryId]="s.id" [token]="s.token" (tokenChange)="shareChanged(s.id, $event)" (closed)="sharing.set(null)" />
+  }
 
   @if (confirmDeleteConvId() !== null) {
     <div class="confirm-overlay" (click)="cancelDelete()">

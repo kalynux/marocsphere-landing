@@ -44,4 +44,13 @@ export class ClientService {
   itineraries(query: Query = {}): Observable<Page<ItinerarySummary>> {
     return this.api.page('/client/itineraries', query);
   }
+
+  /** Makes the public link, or answers the one there is. */
+  shareItinerary(id: string): Observable<{ shareToken: string }> {
+    return this.api.post(`/client/itineraries/${enc(id)}/share`);
+  }
+
+  stopSharingItinerary(id: string): Observable<null> {
+    return this.api.delete(`/client/itineraries/${enc(id)}/share`);
+  }
 }

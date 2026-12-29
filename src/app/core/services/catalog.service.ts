@@ -15,11 +15,17 @@ import {
 } from '../models/catalog';
 import { CooperativeSummary } from '../models/account';
 import { PlatformReview } from '../models/engagement';
+import { SharedTrip } from '../models/itinerary';
 
 /** Everything a visitor can browse without signing in (`/api/public`, D-25). */
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly api = inject(Api);
+
+  /** A trip its client shares by a link. */
+  sharedTrip(token: string): Observable<SharedTrip> {
+    return this.api.get(`/public/itineraries/${enc(token)}`);
+  }
 
   products(query: Query = {}): Observable<Page<ProductCard>> {
     return this.api.page('/public/products', query);

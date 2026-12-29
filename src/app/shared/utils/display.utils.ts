@@ -83,3 +83,8 @@ export function timeAgo(date: string | Date | null | undefined): string {
   if (days < 7) return `Il y a ${days} j`;
   return then.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 }
+
+/** For the map's popups: Leaflet takes HTML. */
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+}

@@ -26,7 +26,8 @@ import { AssistantConversation, AssistantMessage } from '@core/models/engagement
 import { LandmarkPin, PublicArtisan, PublicGuide } from '@core/models/catalog';
 import { ItinerarySummary } from '@core/models/itinerary';
 import { DashboardUiBridge } from '@shared/ui-bridge';
-import { avatarUrl, formatDate, fullName } from '@shared/utils/display.utils';
+import { avatarUrl, escapeHtml, formatDate, fullName } from '@shared/utils/display.utils';
+import { ShareTrip } from '@shared/components/share-trip';
 import { craftLabelKey } from '@shared/utils/catalog-labels';
 import {
   Position,
@@ -36,10 +37,9 @@ import {
   directionsUrl,
   distanceLabel,
   durationLabel,
+  fetchStreet,
   metresBetween,
-  readStreet,
   routeStops,
-  streetUrl,
 } from '@shared/utils/place-route';
 
 interface ChatLine {
@@ -70,7 +70,7 @@ const MARRAKECH: [number, number] = [31.6295, -7.9811];
 /** The client's home: the AI travel assistant, saved itineraries, booking counts, the landmark map. */
 @Component({
   selector: 'app-client-home',
-  imports: [TranslatePipe, RouterLink],
+  imports: [TranslatePipe, RouterLink, ShareTrip],
   templateUrl: './client-home.html',
   styleUrls: ['./client-home.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -100,6 +100,8 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   readonly isSending = signal(false);
   readonly chatError = signal('');
   readonly savingItinerary = signal<string | null>(null);
+  /** The trip whose sharing window is open. */
+  readonly sharing = signal<{ id: string; token: string | null } | null>(null);
   sidebarOpen = false;
   readonly openMenuConvId = signal<string | null>(null);
   readonly renamingConvId = signal<string | null>(null);
@@ -338,13 +340,28 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     this.chatInput.set((event.target as HTMLInputElement).value);
   }
 
-  saveItinerary(message: AssistantMessage): void {
+  /** A trip the assistant drafted is saved first: the link shows a saved trip. */
+  shareMessage(message: AssistantMessage): void {
+    if (message.savedItineraryId) this.openSharing(message.savedItineraryId);
+    else this.saveItinerary(message, true);
+  }
+
+  openSharing(id: string): void {
+    this.sharing.set({ id, token: this.itineraries().find((it) => it.id === id)?.shareToken ?? null });
+  }
+
+  shareChanged(id: string, shareToken: string | null): void {
+    this.itineraries.update((list) => list.map((it) => (it.id === id ? { ...it, shareToken } : it)));
+  }
+
+  saveItinerary(message: AssistantMessage, thenShare = false): void {
     if (this.savingItinerary()) return;
     this.savingItinerary.set(message.id);
     this.assistant.saveItinerary(message.id).subscribe({
       next: (itinerary) => {
         this.savingItinerary.set(null);
         this.chatMessages.update((list) => list.map((m) => (m.id === message.id ? { ...m, savedItineraryId: itinerary.id } : m)));
+        if (thenShare) this.openSharing(itinerary.id);
         this.client.itineraries({ limit: 3 }).subscribe({ next: (p) => this.itineraries.set(p.items) });
       },
       error: () => {
@@ -744,16 +761,10 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
       // The public router asks for one request a second at most.
       if (i > 0) await new Promise((resolve) => setTimeout(resolve, 1100));
       if (this.destroyed || this.routeLayer !== layer) return;
-      const { url, onFoot } = streetUrl(line.points);
-      try {
-        const response = await fetch(url, { signal: AbortSignal.timeout(8000), credentials: 'omit', referrerPolicy: 'origin' });
-        const street = response.ok ? readStreet(await response.json(), onFoot) : null;
-        if (!street || this.destroyed || this.routeLayer !== layer) continue;
-        line.drawn.setLatLngs(street.points).setStyle({ dashArray: '', opacity: 0.85, weight: 5 });
-        this.streets.update((all) => new Map(all).set(line.day, street));
-      } catch {
-        // Offline, too slow or refused: the order of the stops is still shown.
-      }
+      const street = await fetchStreet(line.points);
+      if (!street || this.destroyed || this.routeLayer !== layer) continue;
+      line.drawn.setLatLngs(street.points).setStyle({ dashArray: '', opacity: 0.85, weight: 5 });
+      this.streets.update((all) => new Map(all).set(line.day, street));
     }
   }
 
@@ -783,8 +794,4 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   priceLabel(priceCategory: string): string {
     return this.translate.instant(`LANDMARK_PRICE.${priceCategory}`) as string;
   }
-}
-
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }

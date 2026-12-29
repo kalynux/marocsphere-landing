@@ -1220,6 +1220,27 @@
     "EXCEPTION": "Incident",
     "RETURNED": "Returned"
   },
+  "SHARE": {
+    "BUTTON": "Share",
+    "TITLE": "Share this trip",
+    "WHO_SEES": "Anyone with the link will see the title, the cities and the places. Never your name, your dates or your notes.",
+    "CREATE": "Create the link",
+    "LINK": "Trip link",
+    "COPY": "Copy",
+    "COPIED": "Copied",
+    "STORY": "Status or story",
+    "STORY_PHONE": "Choose Instagram, Facebook or WhatsApp in the list. The link is already copied: in your story, add the “Link” sticker and paste it.",
+    "STORY_COMPUTER": "The picture is downloaded and the link is copied. Post the picture in your story or status, then paste the link.",
+    "PICTURE": "Picture for your story",
+    "STOP": "Turn the link off",
+    "ERROR": "That did not work. Please try again.",
+    "CLOSE": "Close",
+    "MESSAGE": "My trip to Morocco: {{title}}",
+    "DAY": "Day {{n}}",
+    "INTRO": "A trip to Morocco planned with MarocSphere",
+    "NOT_FOUND": "This trip is no longer shared.",
+    "PLAN_MINE": "Plan my trip"
+  },
   "TEST_SITE": {
     "BANNER": "Test site: payments and deliveries are simulated. Nothing is charged, shipped or paid out."
   }
