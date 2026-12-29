@@ -471,21 +471,24 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     if (!this.map || !L) return;
     this.markers.forEach((m) => m.marker.remove());
     this.markers = [];
-    if (this.route().length > 0 || !this.showsLandmarks()) return;
-    this.markers = pins.map((pin) => {
+    if (!this.showsLandmarks()) return;
+    // Beside a trip they all stay, smaller: its own stops already have their number.
+    const besideTrip = this.route().length > 0;
+    const inRoute = this.routeKeys();
+    this.markers = pins.filter((pin) => !inRoute.has(`LANDMARK ${pin.id}`)).map((pin) => {
       const icon = L.divIcon({
         className: 'landmark-marker',
-        html: '<div class="landmark-marker__pin">📍</div>',
-        iconSize: [32, 40],
-        iconAnchor: [16, 40],
-        popupAnchor: [0, -42],
+        html: `<div class="landmark-marker__pin${besideTrip ? ' landmark-marker__pin--small' : ''}">📍</div>`,
+        iconSize: besideTrip ? [24, 30] : [32, 40],
+        iconAnchor: besideTrip ? [12, 30] : [16, 40],
+        popupAnchor: [0, besideTrip ? -31 : -42],
       });
       const popup = [
         `<strong>${escapeHtml(pin.name)}</strong>`,
         escapeHtml([this.categoryLabel(pin.category), pin.zone].filter(Boolean).join(' · ')),
         escapeHtml(this.priceLabel(pin.priceCategory)),
       ].join('<br/>');
-      const marker = L.marker([pin.latitude, pin.longitude], { icon }).addTo(this.map!).bindPopup(popup, { maxWidth: 260 });
+      const marker = L.marker([pin.latitude, pin.longitude], { icon }).addTo(this.map!).bindPopup(`${popup}<br/>${this.goThereLink(pin)}`, { maxWidth: 260 });
       return { pin, marker };
     });
   }
@@ -500,9 +503,17 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     this.drawPeople();
   }
 
+  private routeKeys(): Set<string> {
+    return new Set(this.route().map((s) => `${s.kind} ${s.refId}`));
+  }
+
+  private goThereLink(to: Position): string {
+    return `<a href="${directionsUrl(to)}" target="_blank" rel="noopener">${escapeHtml(this.translate.instant('CLIENT.GO_THERE'))}</a>`;
+  }
+
   private shownPeople(): PersonPin[] {
     const kind = this.selectedKind();
-    const inRoute = new Set(this.route().map((s) => `${s.kind} ${s.refId}`));
+    const inRoute = this.routeKeys();
     return this.people().filter((p) => (!kind || p.kind === kind) && !inRoute.has(`${p.kind} ${p.id}`));
   }
 
@@ -528,7 +539,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
         p.directions ? escapeHtml(p.directions) : '',
         p.hours ? escapeHtml(this.translate.instant('CLIENT.OPENING_HOURS', { hours: p.hours })) : '',
         `<a href="/${artisan ? 'artisans' : 'guides'}/${encodeURIComponent(p.id)}">${escapeHtml(this.translate.instant('CLIENT.SEE_PROFILE'))}</a>`,
-        `<a href="${directionsUrl(p)}" target="_blank" rel="noopener">${escapeHtml(this.translate.instant('CLIENT.GO_THERE'))}</a>`,
+        this.goThereLink(p),
       ];
       const marker = L.marker([p.latitude, p.longitude], { icon, title: p.name }).addTo(layer);
       this.peopleMarkers.set(p.id, marker.bindPopup(popup.filter(Boolean).join('<br/>'), { maxWidth: 260 }));
@@ -627,7 +638,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     this.route.set(stops);
     this.currentStop.set(0);
     this.streets.set(new Map());
-    this.addMarkers([]);
+    this.addMarkers(this.filteredLandmarks());
     this.drawPeople();
     this.drawRoute();
   }
@@ -669,7 +680,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
       });
       const note = stop.verified ? '' : `<br/>${escapeHtml(this.translate.instant('CLIENT.PLACE_UNVERIFIED'))}`;
       const go = `<br/><a href="${directionsUrl(stop)}" target="_blank" rel="noopener">${escapeHtml(this.translate.instant('CLIENT.GO_THERE'))}</a>`;
-      const marker = L.marker([stop.latitude, stop.longitude], { icon, title: stop.name }).addTo(layer);
+      const marker = L.marker([stop.latitude, stop.longitude], { icon, title: stop.name, zIndexOffset: 1000 }).addTo(layer);
       return marker.bindPopup(`<strong>${escapeHtml(stop.name)}</strong>${note}${go}`, { maxWidth: 260 }).on('click', () => this.currentStop.set(i));
     });
     const bounds = L.latLngBounds(stops.map((s): [number, number] => [s.latitude, s.longitude]));

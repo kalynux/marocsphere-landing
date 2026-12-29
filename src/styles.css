@@ -300,3 +300,14 @@ html[dir="rtl"] .hero-image-bleed__img {
   background: #1f6feb;
   box-shadow: 0 0 0 6px rgba(31, 111, 235, 0.25);
 }
+
+.landmark-marker__pin {
+  font-size: 28px;
+  line-height: 40px;
+  text-align: center;
+}
+
+.landmark-marker__pin--small {
+  font-size: 24px;
+  line-height: 30px;
+}
