@@ -148,6 +148,10 @@ html[dir="rtl"] .gc-header__user-menu { transform-origin: top left; }
   flex-direction: column;
 }
 
+.gc-cockpit__content > * {
+  flex-shrink: 0;
+}
+
 .gc-cockpit__nav {
   display: flex;
   flex-direction: column;
@@ -156,7 +160,7 @@ html[dir="rtl"] .gc-header__user-menu { transform-origin: top left; }
 
 /* A screen too low for every entry: the entries scroll, the account stays in sight. */
 @media (min-width: 1100px) {
-  .gc-cockpit__nav {
+  .gc-cockpit__content > .gc-cockpit__nav {
     min-height: 0;
     flex-shrink: 1;
     overflow-y: auto;

@@ -26,7 +26,7 @@ import { valueOf } from '../../utils/resource';
         <li class="min-w-0">
           <a [routerLink]="['/community/posts', p.id]" class="h-full flex sm:flex-col bg-card border border-border rounded-2xl overflow-hidden hover:border-primary">
             @if (p.images[0]; as photo) {
-            <app-photo [sizes]="photo.sizes" [url]="photo.url" width="(min-width: 640px) 18rem, 7rem" noStandIn class="shrink-0 w-28 sm:w-full min-h-28 sm:aspect-[4/3] bg-muted" />
+            <span class="relative block shrink-0 w-28 sm:w-full min-h-28 sm:aspect-[4/3] bg-muted"><app-photo [sizes]="photo.sizes" [url]="photo.url" width="(min-width: 640px) 18rem, 7rem" noStandIn class="absolute inset-0" /></span>
             }
             <span class="min-w-0 flex-1 p-3 flex flex-col gap-1">
               @if (p.text) { <span dir="auto" class="line-clamp-3 break-words">{{ p.text }}</span> }

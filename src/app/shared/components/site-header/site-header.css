@@ -29,6 +29,7 @@
 }
 
 .sh__link {
+  white-space: nowrap;
   color: var(--ms-text-secondary, #756b64);
   font-weight: 500;
   text-decoration: none;
@@ -97,7 +98,12 @@
   cursor: pointer;
 }
 
-@media (max-width: 760px) {
+/* Below this, the links and the actions do not fit on one line in French. */
+@media (max-width: 1080px) {
+  .sh {
+    justify-content: space-between;
+  }
+
   .sh__burger {
     display: inline-flex;
   }
@@ -117,8 +123,38 @@
   .sh__nav--open {
     display: flex;
   }
+}
 
+@media (max-width: 760px) {
   .sh__btn:not(.sh__btn--primary) {
     display: none;
+  }
+
+  /* A narrow phone: the logo is not the one that gives way. */
+  .sh {
+    gap: 0.5rem;
+  }
+
+  .sh__brand {
+    flex-shrink: 0;
+  }
+
+  .sh__actions {
+    gap: 0.5rem;
+  }
+
+  .sh__btn {
+    padding-inline: 0.7rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .sh {
+    padding-inline: 0.75rem;
+  }
+
+  .sh__actions {
+    gap: 0.35rem;
   }
 }

@@ -36,8 +36,8 @@
             <li class="rounded-2xl border bg-card overflow-hidden flex flex-col" [class]="photoError(photo) ? 'border-red-400' : 'border-border'">
               <div class="relative aspect-square bg-muted flex items-center justify-center">
                 @if (photo.preview || photo.image; as shown) {
-                @if (photo.preview) { <img [src]="photo.preview" [alt]="'GALLERY.PHOTO' | translate: { number: $index + 1 }" class="w-full h-full object-cover" /> }
-                @else { <app-photo [sizes]="photo.image?.sizes" [url]="photo.image?.url" [alt]="'GALLERY.PHOTO' | translate: { number: $index + 1 }" width="(min-width: 640px) 14rem, 50vw" noStandIn class="w-full h-full" /> }
+                @if (photo.preview) { <img [src]="photo.preview" [alt]="'GALLERY.PHOTO' | translate: { number: $index + 1 }" class="absolute inset-0 w-full h-full object-cover" /> }
+                @else { <app-photo [sizes]="photo.image?.sizes" [url]="photo.image?.url" [alt]="'GALLERY.PHOTO' | translate: { number: $index + 1 }" width="(min-width: 640px) 14rem, 50vw" noStandIn class="absolute inset-0" /> }
                 } @else { <iconify-icon icon="lucide:camera" class="text-3xl text-muted-foreground"></iconify-icon> }
                 @if (draft.sending()?.key === photo.key) { <span class="absolute inset-0 bg-black/50 text-white flex items-center justify-center text-2xl"><iconify-icon icon="lucide:loader-circle" class="animate-spin"></iconify-icon></span> }
                 @else if (photo.image) { <span class="absolute top-2 start-2 w-6 h-6 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center text-xs"><iconify-icon icon="lucide:check" [title]="'COMMUNITY.PHOTO_SENT' | translate"></iconify-icon></span> }

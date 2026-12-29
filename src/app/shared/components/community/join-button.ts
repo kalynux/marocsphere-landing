@@ -19,7 +19,7 @@ import { FormError } from '../form-error/form-error';
     <button type="button" (click)="toggle()" [disabled]="busy()" [attr.aria-label]="((g.joined ? 'COMMUNITY.LEAVE' : 'COMMUNITY.JOIN') | translate) + ' : ' + (g.name | msLocal)"
       class="px-4 py-2.5 rounded-xl text-sm font-semibold border inline-flex items-center gap-2 disabled:opacity-60"
       [class]="g.joined ? 'border-border bg-card hover:bg-muted' : 'border-primary bg-primary text-primary-foreground'">
-      <iconify-icon [icon]="g.joined ? 'lucide:check' : 'lucide:plus'"></iconify-icon> {{ (g.joined ? 'COMMUNITY.LEAVE' : 'COMMUNITY.JOIN') | translate }}
+      @if (!g.joined) { <iconify-icon icon="lucide:plus"></iconify-icon> } {{ (g.joined ? 'COMMUNITY.LEAVE' : 'COMMUNITY.JOIN') | translate }}
     </button>
     <app-form-error [text]="error()" />`,
 })
