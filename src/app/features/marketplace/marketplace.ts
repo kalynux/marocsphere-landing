@@ -1,25 +1,33 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, WritableSignal, computed, inject, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { DecimalPipe } from '@angular/common';
-import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { Subject, debounceTime, distinctUntilChanged, map } from 'rxjs';
+import { ExperienceCard, FilterChoices, ProductCard, PublicArtisan, PublicGuide } from '@core/models/catalog';
+import { SeoService } from '@core/seo/seo.service';
 import { CatalogService } from '@core/services/catalog.service';
-import { FavoritesService } from '@core/services/favorites.service';
-import { ClientGate } from '@core/auth/client-gate';
-import { Page, PageMeta } from '@core/api/api';
-import { ApiError } from '@core/api/api-error';
-import { ExperienceCard, ProductCard, PublicGuide } from '@core/models/catalog';
-import { FavoriteType } from '@core/models/engagement';
-import { MadPipe } from '@shared/pipes/mad.pipe';
-import { avatarUrl, formatDuration, fullName, imageOr } from '@shared/utils/display.utils';
-import { badgeClasses, badgeIcon, badgeLabelKey, hasBadge } from '@shared/utils/badge.utils';
+import { ArtisanCardView } from '@shared/components/cards/artisan-card';
+import { ExperienceCardView } from '@shared/components/cards/experience-card';
+import { GuideCardView } from '@shared/components/cards/guide-card';
+import { ProductCardView } from '@shared/components/cards/product-card';
+import { FormError } from '@shared/components/form-error/form-error';
+import { ListFoot } from '@shared/components/list-foot';
+import { ItemActions } from '@shared/utils/item-actions';
+import { pagedList } from '@shared/utils/paged-list';
+import { FilterFields } from './filter-fields';
+import { FIELDS, MarketplaceFilters, MarketplaceTab, NO_FILTERS, TABS, activeCount, readFilters, toQuery, writeFilters } from './marketplace-query';
 
-type MarketplaceTab = 'experiences' | 'guides' | 'products';
-const TABS: MarketplaceTab[] = ['experiences', 'guides', 'products'];
 const PAGE_SIZE = 12;
+type Item = ExperienceCard | PublicGuide | ProductCard | PublicArtisan;
 
-/** Destination chips: a click searches for the place. Local pictures (the legacy page hot-linked them). */
+const TAB_KEYS: Record<MarketplaceTab, { name: string; heading: string; description: string; title: string }> = {
+  experiences: { name: 'MARKETPLACE.EXPERIENCES', heading: 'MARKETPLACE.EXPERIENCES_HEADING', description: 'MARKETPLACE.EXPERIENCES_DESC', title: 'MARKETPLACE.SEO_EXPERIENCES' },
+  guides: { name: 'MARKETPLACE.GUIDES', heading: 'MARKETPLACE.GUIDES_HEADING', description: 'MARKETPLACE.GUIDES_DESC', title: 'MARKETPLACE.SEO_GUIDES' },
+  products: { name: 'MARKETPLACE.PRODUCTS', heading: 'MARKETPLACE.PRODUCTS_HEADING', description: 'MARKETPLACE.PRODUCTS_DESC', title: 'MARKETPLACE.SEO_PRODUCTS' },
+  artisans: { name: 'MARKETPLACE.ARTISANS', heading: 'MARKETPLACE.ARTISANS_HEADING', description: 'MARKETPLACE.ARTISANS_DESC', title: 'MARKETPLACE.SEO_ARTISANS' },
+};
+
+/** Destination chips: a click looks for the place. Local pictures (the legacy page hot-linked them). */
 const DESTINATIONS = [
   { name: 'Marrakech', image: '/images/marrakech1.png' },
   { name: 'Sahara', image: '/images/Men walking through Moroccan desert.jpg' },
@@ -30,164 +38,143 @@ const DESTINATIONS = [
   { name: 'Agafay', image: '/images/Moon over Morocco.jpg' },
 ].map((d) => ({ ...d, image: encodeURI(d.image) }));
 
-/** Public marketplace (server-rendered): experiences, guides and products, with search and paging. */
+/** Public marketplace (server-rendered): experiences, guides, products and artisans. The address holds the filters. */
 @Component({
   selector: 'app-marketplace',
-  imports: [RouterLink, TranslatePipe, MadPipe, DecimalPipe],
+  imports: [RouterLink, TranslatePipe, ArtisanCardView, ExperienceCardView, GuideCardView, ProductCardView, FormError, ListFoot, FilterFields],
+  providers: [ItemActions],
   templateUrl: './marketplace.html',
-  styleUrls: ['./marketplace.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class Marketplace implements OnInit {
+export class Marketplace {
   private readonly catalog = inject(CatalogService);
-  private readonly favorites = inject(FavoritesService);
-  private readonly gate = inject(ClientGate);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly search$ = new Subject<string>();
+  private readonly seo = inject(SeoService);
+  private readonly translate = inject(TranslateService);
+  private readonly drawer = viewChild<ElementRef<HTMLDialogElement>>('drawer');
+  private readonly typed$ = new Subject<string>();
 
-  readonly destinations = DESTINATIONS;
-  readonly activeTab = signal<MarketplaceTab>('experiences');
-  readonly searchQuery = signal('');
-  readonly isLoading = signal(false);
-  readonly errorKey = signal('');
+  protected readonly actions = inject(ItemActions);
+  protected readonly tabs = TABS;
+  protected readonly tabKeys = TAB_KEYS;
+  protected readonly destinations = DESTINATIONS;
 
-  readonly experiences = signal<ExperienceCard[]>([]);
-  readonly guides = signal<PublicGuide[]>([]);
-  readonly products = signal<ProductCard[]>([]);
-  readonly meta = signal<PageMeta | null>(null);
-  readonly canLoadMore = computed(() => {
-    const m = this.meta();
-    return !!m && m.page < m.pages;
-  });
-  readonly isEmpty = computed(() => {
-    if (this.isLoading()) return false;
-    switch (this.activeTab()) {
-      case 'experiences': return this.experiences().length === 0;
-      case 'guides': return this.guides().length === 0;
-      default: return this.products().length === 0;
-    }
-  });
+  protected readonly filters = signal<MarketplaceFilters>({ ...NO_FILTERS, tab: 'experiences' });
+  protected readonly search = signal('');
+  protected readonly hasSearch = computed(() => FIELDS[this.filters().tab].includes('q'));
+  protected readonly filterCount = computed(() => activeCount(this.filters()));
+  protected readonly filtered = computed(() => this.filterCount() > 0 || !!this.filters().q);
+  /** What each list can be filtered by, once read. */
+  private readonly allChoices = signal<Partial<Record<MarketplaceTab, FilterChoices>>>({});
+  protected readonly choices = computed(() => this.allChoices()[this.filters().tab] ?? null);
+  protected readonly drawerOpen = signal(false);
 
-  readonly imageOr = imageOr;
-  readonly formatDuration = formatDuration;
-  readonly badgeClasses = badgeClasses;
-  readonly badgeIcon = badgeIcon;
-  readonly badgeLabelKey = badgeLabelKey;
-  readonly hasBadge = hasBadge;
+  protected readonly list = pagedList<Item>((page) => this.fetch(page));
+  // One list at a time: its items are of the open tab.
+  protected readonly experiences = computed(() => this.list.items() as ExperienceCard[]);
+  protected readonly guides = computed(() => this.list.items() as PublicGuide[]);
+  protected readonly products = computed(() => this.list.items() as ProductCard[]);
+  protected readonly artisans = computed(() => this.list.items() as PublicArtisan[]);
 
-  ngOnInit(): void {
-    const params = this.route.snapshot.queryParamMap;
-    const tab = params.get('tab') as MarketplaceTab | null;
-    if (tab && TABS.includes(tab)) this.activeTab.set(tab);
-    this.searchQuery.set((params.get('q') ?? '').slice(0, 100));
-    this.search$
-      .pipe(debounceTime(350), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.reload());
-    this.reload();
-  }
+  constructor() {
+    let first = true;
+    this.route.queryParamMap
+      .pipe(
+        map(readFilters),
+        distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
+        takeUntilDestroyed(),
+      )
+      .subscribe((filters) => {
+        const otherTab = first || filters.tab !== this.filters().tab;
+        first = false;
+        this.filters.set(filters);
+        if (this.search().trim() !== (filters.q ?? '')) this.search.set(filters.q ?? '');
+        this.list.reload(otherTab);
+        if (otherTab) this.loadChoices(filters.tab);
+      });
+    this.typed$.pipe(debounceTime(350), takeUntilDestroyed()).subscribe((q) => this.change({ q: q.trim() || null }));
 
-  setActiveTab(tab: MarketplaceTab): void {
-    if (tab === this.activeTab()) return;
-    this.activeTab.set(tab);
-    this.reload();
-  }
-
-  onSearchInput(value: string): void {
-    this.searchQuery.set(value.slice(0, 100));
-    this.search$.next(this.searchQuery().trim());
-  }
-
-  pickDestination(name: string): void {
-    this.searchQuery.set(name);
-    this.reload();
-  }
-
-  clearSearch(): void {
-    this.searchQuery.set('');
-    this.reload();
-  }
-
-  loadMore(): void {
-    const m = this.meta();
-    if (m && m.page < m.pages) this.load(m.page + 1);
-  }
-
-  private reload(): void {
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { tab: this.activeTab() === 'experiences' ? null : this.activeTab(), q: this.searchQuery().trim() || null },
-      replaceUrl: true,
+    effect(() => {
+      const tab = this.filters().tab;
+      this.translate.currentLang();
+      const keys = TAB_KEYS[tab];
+      this.translate.get([keys.title, keys.description]).subscribe((texts: Record<string, string>) => {
+        this.seo.clearJsonLd();
+        this.seo.apply({
+          title: `${texts[keys.title]} | MarocSphere`,
+          description: texts[keys.description],
+          path: tab === 'experiences' ? '/marketplace' : `/marketplace?tab=${tab}`,
+        });
+      });
     });
-    this.load(1);
   }
 
-  private load(page: number): void {
-    const tab = this.activeTab();
-    const q = this.searchQuery().trim();
-    this.isLoading.set(true);
-    this.errorKey.set('');
-    if (page === 1) this.meta.set(null);
-    const done = <T>(target: WritableSignal<T[]>) => ({
-      next: (result: Page<T>) => {
-        if (tab !== this.activeTab()) return;
-        target.update((items) => (page === 1 ? result.items : [...items, ...result.items]));
-        this.meta.set(result.meta);
-        this.isLoading.set(false);
-      },
-      error: (err: unknown) => {
-        this.isLoading.set(false);
-        this.errorKey.set(ApiError.from(err).code === 'NETWORK_ERROR' ? 'COMMON.ERROR_NETWORK' : 'MARKETPLACE.ERROR_LOAD');
-      },
-    });
-    const query = { page, limit: PAGE_SIZE, q };
-    if (tab === 'experiences') {
-      this.catalog.experiences(query).subscribe(done(this.experiences));
-    } else if (tab === 'guides') {
-      // Guides have no text search: the query box filters by city.
-      this.catalog.guides({ page, limit: PAGE_SIZE, city: q }).subscribe(done(this.guides));
-    } else {
-      this.catalog.products(query).subscribe(done(this.products));
+  protected tabParams(tab: MarketplaceTab): Params {
+    // The city means the same for the lists that have one: it follows the visitor.
+    return writeFilters({ ...NO_FILTERS, tab, city: FIELDS[tab].includes('city') ? this.filters().city : null });
+  }
+
+  protected onType(value: string): void {
+    this.search.set(value.slice(0, 100));
+    this.typed$.next(this.search());
+  }
+
+  protected change(changes: Partial<MarketplaceFilters>): void {
+    this.open({ ...this.filters(), ...changes });
+  }
+
+  protected clear(): void {
+    this.search.set('');
+    this.open({ ...NO_FILTERS, tab: this.filters().tab });
+  }
+
+  /** A city of the open list filters it; another place ("Sahara") is looked for in the texts. */
+  protected pickDestination(name: string): void {
+    const city = this.choices()?.cities?.find((c) => plain(c.value) === plain(name))?.value;
+    if (city) return this.open({ ...NO_FILTERS, tab: this.filters().tab, city });
+    this.open({ ...NO_FILTERS, tab: this.hasSearch() ? this.filters().tab : 'experiences', q: name });
+  }
+
+  protected isPicked(name: string): boolean {
+    return [this.filters().city, this.filters().q].some((v) => !!v && plain(v) === plain(name));
+  }
+
+  protected openDrawer(): void {
+    this.drawerOpen.set(true);
+    this.drawer()?.nativeElement.showModal();
+  }
+
+  protected closeDrawer(): void {
+    this.drawer()?.nativeElement.close();
+  }
+
+  private open(filters: MarketplaceFilters): void {
+    void this.router.navigate([], { relativeTo: this.route, queryParams: writeFilters(filters), scroll: 'manual' });
+  }
+
+  private fetch(page: number) {
+    const query = { ...toQuery(this.filters()), page, limit: PAGE_SIZE };
+    switch (this.filters().tab) {
+      case 'experiences': return this.catalog.experiences(query);
+      case 'guides': return this.catalog.guides(query);
+      case 'products': return this.catalog.products(query);
+      default: return this.catalog.artisans(query);
     }
   }
 
-  // ---- client actions ----
-
-  isFavorite(type: FavoriteType, id: string): boolean {
-    return this.favorites.isFavorite(type, id);
+  private loadChoices(tab: MarketplaceTab): void {
+    // The products' filters are fixed lists.
+    if (tab === 'products' || this.allChoices()[tab]) return;
+    this.catalog.filterChoices(tab).subscribe({
+      next: (choices) => this.allChoices.update((all) => ({ ...all, [tab]: choices })),
+      // Without them the lists of choices stay hidden; the results still show.
+      error: () => undefined,
+    });
   }
+}
 
-  toggleFavorite(type: FavoriteType, id: string): void {
-    if (!this.gate.allow()) return this.notClient();
-    this.run(this.favorites.toggle(type, id));
-  }
-
-  bookGuide(guide: PublicGuide): void {
-    void this.router.navigate(['/book/guide', guide.id]);
-  }
-
-  openChatWithGuide(guideId: string): void {
-    if (!this.gate.allow()) return this.notClient();
-    this.run(this.gate.chatWith('GUIDE', guideId));
-  }
-
-  private run(action: Observable<unknown>): void {
-    action.subscribe({ error: () => this.errorKey.set('COMMON.ERROR_GENERIC') });
-  }
-
-  private notClient(): void {
-    // A signed-in partner or staff member: the gate did not redirect.
-    if (this.gate.signedInOtherRole()) this.errorKey.set('COMMON.CLIENTS_ONLY');
-  }
-
-  // ---- display ----
-
-  guideName(guide: { firstName: string; lastName: string }): string {
-    return fullName(guide.firstName, guide.lastName);
-  }
-
-  guideAvatar(guide: { firstName: string; lastName: string }): string {
-    return avatarUrl(this.guideName(guide));
-  }
+/** For comparing names of places: "Fès" and "fes" are the same. */
+function plain(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }

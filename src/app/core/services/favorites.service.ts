@@ -35,7 +35,9 @@ export class FavoritesService {
   }
 
   list(query: Query = {}): Observable<Page<Favorite>> {
-    return this.api.page('/client/favorites', query);
+    return this.api.page<Favorite>('/client/favorites', query).pipe(
+      tap((page) => this.ids.update((s) => new Set([...s, ...page.items.map((f) => `${f.itemType}:${f.itemId}`)]))),
+    );
   }
 
   add(itemType: FavoriteType, itemId: string): Observable<Favorite> {

@@ -44,13 +44,13 @@ export function formatMad(centimes: number | null | undefined, locale = 'fr-FR')
   return `${text} MAD`;
 }
 
-/** Minutes as "2 h", "1 h 30", "45 min". */
-export function formatDuration(minutes: number | null | undefined): string {
+/** Minutes as "2 h", "1 h 30 min", "45 min", in the words of the language. */
+export function formatDuration(minutes: number | null | undefined, locale = 'fr-FR'): string {
   if (!minutes) return '';
+  const unit = (value: number, name: 'hour' | 'minute') => new Intl.NumberFormat(locale, { style: 'unit', unit: name, unitDisplay: 'short' }).format(value);
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  if (h === 0) return `${m} min`;
-  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, '0')}`;
+  return [h ? unit(h, 'hour') : '', m ? unit(m, 'minute') : ''].filter(Boolean).join(' ');
 }
 
 /** An ISO date in the Moroccan time zone, where every session takes place. */

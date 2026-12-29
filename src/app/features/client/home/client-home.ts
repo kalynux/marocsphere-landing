@@ -56,7 +56,7 @@ interface PersonPin {
   id: string;
   kind: 'ARTISAN' | 'GUIDE';
   name: string;
-  craft: string | null;
+  craft: PublicArtisan['craftCategory'];
   city: string | null;
   latitude: number;
   longitude: number;

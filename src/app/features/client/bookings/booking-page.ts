@@ -10,17 +10,16 @@ import { ApiError } from '@core/api/api-error';
 import { Reservation } from '@core/models/commerce';
 import { PaymentOutcome, PaymentPanel } from '@shared/components/payment-panel/payment-panel';
 import { MadPipe } from '@shared/pipes/mad.pipe';
-import { DateTimePipe } from '@shared/pipes/date-time.pipe';
+import { DateTimePipe, DurationPipe } from '@shared/pipes/date-time.pipe';
 import { pollUntil } from '@shared/utils/poll-until';
 import { bookingStatusClasses } from '@shared/utils/status-styles';
-import { formatDuration } from '@shared/utils/display.utils';
 
 const ACTIVE = ['PENDING_PAYMENT', 'AWAITING_CONFIRMATION', 'CONFIRMED'];
 
 /** One booking: where and when, pay if it waits, cancel while active, review once it is done. */
 @Component({
   selector: 'app-booking-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, MadPipe, DateTimePipe, PaymentPanel],
+  imports: [FormsModule, RouterLink, TranslatePipe, MadPipe, DurationPipe, DateTimePipe, PaymentPanel],
   templateUrl: './booking-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
@@ -49,7 +48,6 @@ export class BookingPage {
   readonly reviewSaved = signal(false);
 
   readonly statusClasses = bookingStatusClasses;
-  readonly formatDuration = formatDuration;
   readonly stars = [1, 2, 3, 4, 5];
 
   readonly canPay = computed(() => this.booking()?.status === 'PENDING_PAYMENT' && !!this.booking()?.payment?.clientSecret);

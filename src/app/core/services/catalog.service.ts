@@ -2,7 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Api, Page, Query } from '../api/api';
 import {
+  EcoSummary,
   ExperienceCard,
+  FilterChoices,
   Landmark,
   LandmarkPin,
   ProductCard,
@@ -11,7 +13,6 @@ import {
   PublicGuide,
   PublicProduct,
   PublicReview,
-  SustainabilitySummary,
 } from '../models/catalog';
 import { CooperativeSummary } from '../models/account';
 import { PlatformReview } from '../models/engagement';
@@ -35,6 +36,11 @@ export class CatalogService {
     return this.api.get(`/public/products/${enc(id)}`);
   }
 
+  /** The choices of a list's filters. The products have none: their filters are fixed lists. */
+  filterChoices(list: 'experiences' | 'guides' | 'artisans'): Observable<FilterChoices> {
+    return this.api.get(`/public/${list}/filters`);
+  }
+
   artisans(query: Query = {}): Observable<Page<PublicArtisan>> {
     return this.api.page('/public/artisans', query);
   }
@@ -47,7 +53,7 @@ export class CatalogService {
     return this.api.page(`/public/artisans/${enc(id)}/products`, query);
   }
 
-  artisanSustainability(id: string): Observable<SustainabilitySummary> {
+  artisanSustainability(id: string): Observable<EcoSummary> {
     return this.api.get(`/public/artisans/${enc(id)}/sustainability`);
   }
 

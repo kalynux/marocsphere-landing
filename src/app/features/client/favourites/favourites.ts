@@ -1,52 +1,60 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, computed, inject, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FavoritesService } from '@core/services/favorites.service';
-import { ClientGate } from '@core/auth/client-gate';
-import { PageMeta } from '@core/api/api';
 import { ExperienceCard, ProductCard, PublicArtisan, PublicGuide } from '@core/models/catalog';
 import { Favorite, FavoriteType } from '@core/models/engagement';
+import { FavoritesService } from '@core/services/favorites.service';
+import { ArtisanCardView } from '@shared/components/cards/artisan-card';
+import { ExperienceCardView } from '@shared/components/cards/experience-card';
+import { GuideCardView } from '@shared/components/cards/guide-card';
+import { ProductCardView } from '@shared/components/cards/product-card';
 import { FavouritesEmptyState } from '@shared/components/favourites-empty-state/favourites-empty-state';
-import { MadPipe } from '@shared/pipes/mad.pipe';
-import { avatarUrl, formatDuration, fullName, imageOr } from '@shared/utils/display.utils';
-import { craftLabelKey } from '@shared/utils/catalog-labels';
+import { FormError } from '@shared/components/form-error/form-error';
+import { ListFoot } from '@shared/components/list-foot';
+import { fullName } from '@shared/utils/display.utils';
+import { ItemActions } from '@shared/utils/item-actions';
+import { pagedList } from '@shared/utils/paged-list';
 
 type SortOption = 'date' | 'price-asc' | 'price-desc' | 'rating';
-const TABS: { type: FavoriteType; key: string }[] = [
-  { type: 'EXPERIENCE', key: 'FAVOURITES.EXPERIENCES' },
-  { type: 'GUIDE', key: 'FAVOURITES.GUIDES' },
-  { type: 'PRODUCT', key: 'FAVOURITES.PRODUCTS' },
-  { type: 'ARTISAN', key: 'FAVOURITES.ARTISANS' },
+const PRICE: SortOption[] = ['price-asc', 'price-desc'];
+/** Only people are rated: a product and an experience are sorted by price, an artisan by rating. */
+const TABS: { type: FavoriteType; key: string; sorts: SortOption[] }[] = [
+  { type: 'EXPERIENCE', key: 'FAVOURITES.EXPERIENCES', sorts: ['date', ...PRICE] },
+  { type: 'GUIDE', key: 'FAVOURITES.GUIDES', sorts: ['date', 'rating', ...PRICE] },
+  { type: 'PRODUCT', key: 'FAVOURITES.PRODUCTS', sorts: ['date', ...PRICE] },
+  { type: 'ARTISAN', key: 'FAVOURITES.ARTISANS', sorts: ['date', 'rating'] },
 ];
-const PAGE = 100;
+const SORT_KEYS: Record<SortOption, string> = {
+  date: 'FAVOURITES.SORT_DATE',
+  rating: 'FAVOURITES.SORT_RATED',
+  'price-asc': 'FAVOURITES.SORT_PRICE_LOW',
+  'price-desc': 'FAVOURITES.SORT_PRICE_HIGH',
+};
+const PAGE_SIZE = 100;
 
 /** The client's saved experiences, guides, products and artisans. */
 @Component({
   selector: 'app-favourites',
-  imports: [RouterLink, TranslatePipe, FavouritesEmptyState, MadPipe, DecimalPipe],
+  imports: [TranslatePipe, FavouritesEmptyState, ArtisanCardView, ExperienceCardView, GuideCardView, ProductCardView, FormError, ListFoot],
+  providers: [ItemActions],
   templateUrl: './favourites.html',
-  styleUrls: ['./favourites.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class Favourites implements OnInit {
+export class Favourites {
   private readonly favorites = inject(FavoritesService);
-  private readonly gate = inject(ClientGate);
+  protected readonly actions = inject(ItemActions);
 
   readonly tabs = TABS;
+  readonly sortKeys = SORT_KEYS;
   readonly activeTab = signal<FavoriteType>('EXPERIENCE');
+  readonly sorts = computed(() => TABS.find((t) => t.type === this.activeTab())!.sorts);
   readonly searchQuery = signal('');
   readonly sortBy = signal<SortOption>('date');
-  readonly items = signal<Favorite[]>([]);
-  readonly meta = signal<PageMeta | null>(null);
-  readonly isLoading = signal(false);
-  readonly error = signal('');
-  readonly toast = signal('');
-  private toastTimer: ReturnType<typeof setTimeout> | null = null;
+  readonly list = pagedList<Favorite>((page) => this.favorites.list({ itemType: this.activeTab(), page, limit: PAGE_SIZE }));
 
   readonly visible = computed(() => {
     const q = this.searchQuery().trim().toLowerCase();
-    const list = q ? this.items().filter((f) => this.title(f).toLowerCase().includes(q)) : [...this.items()];
+    // An emptied heart takes the card away.
+    const list = this.list.items().filter((f) => this.favorites.isFavorite(f.itemType, f.itemId) && (!q || this.title(f).toLowerCase().includes(q)));
     switch (this.sortBy()) {
       case 'price-asc': return list.sort((a, b) => (this.price(a) ?? Number.MAX_VALUE) - (this.price(b) ?? Number.MAX_VALUE));
       case 'price-desc': return list.sort((a, b) => (this.price(b) ?? -1) - (this.price(a) ?? -1));
@@ -55,42 +63,19 @@ export class Favourites implements OnInit {
     }
   });
 
-  readonly imageOr = imageOr;
-  readonly formatDuration = formatDuration;
-  readonly avatarUrl = avatarUrl;
-  readonly craftLabelKey = craftLabelKey;
-
-  ngOnInit(): void {
-    this.load(1);
+  constructor() {
+    this.list.reload();
   }
 
   setActiveTab(type: FavoriteType): void {
     if (type === this.activeTab()) return;
     this.activeTab.set(type);
-    this.load(1);
+    if (!this.sorts().includes(this.sortBy())) this.sortBy.set('date');
+    this.list.reload();
   }
 
   onSortChange(value: string): void {
     this.sortBy.set(value as SortOption);
-  }
-
-  loadMore(): void {
-    const m = this.meta();
-    if (m && m.page < m.pages) this.load(m.page + 1);
-  }
-
-  remove(f: Favorite): void {
-    this.favorites.remove(f.itemType, f.itemId).subscribe({
-      next: () => {
-        this.items.update((list) => list.filter((x) => x.id !== f.id));
-        this.showToast('FAVOURITES.REMOVED_TOAST');
-      },
-      error: () => this.error.set('COMMON.ERROR_GENERIC'),
-    });
-  }
-
-  chatWith(type: 'ARTISAN' | 'GUIDE', id: string): void {
-    this.gate.chatWith(type, id).subscribe({ error: () => this.error.set('COMMON.ERROR_GENERIC') });
   }
 
   // Narrowing helpers for the template.
@@ -107,13 +92,9 @@ export class Favourites implements OnInit {
     return f.itemType === 'ARTISAN' ? (f.item as PublicArtisan | null) : null;
   }
 
-  title(f: Favorite): string {
-    const e = this.exp(f);
-    if (e) return e.title;
-    const p = this.prod(f);
-    if (p) return p.name;
+  private title(f: Favorite): string {
     const person = this.guide(f) ?? this.artisan(f);
-    return person ? fullName(person.firstName, person.lastName) : '';
+    return this.exp(f)?.title ?? this.prod(f)?.name ?? fullName(person?.firstName, person?.lastName);
   }
 
   private price(f: Favorite): number | null {
@@ -122,32 +103,6 @@ export class Favourites implements OnInit {
   }
 
   private rating(f: Favorite): number {
-    const item = f.item as { ratingAverage?: number } | null;
-    return item?.ratingAverage ?? 0;
-  }
-
-  private load(page: number): void {
-    const type = this.activeTab();
-    this.isLoading.set(true);
-    this.error.set('');
-    if (page === 1) this.items.set([]);
-    this.favorites.list({ itemType: type, page, limit: PAGE }).subscribe({
-      next: (r) => {
-        if (type !== this.activeTab()) return;
-        this.items.update((list) => (page === 1 ? r.items : [...list, ...r.items]));
-        this.meta.set(r.meta);
-        this.isLoading.set(false);
-      },
-      error: () => {
-        this.isLoading.set(false);
-        this.error.set('COMMON.ERROR_GENERIC');
-      },
-    });
-  }
-
-  private showToast(key: string): void {
-    this.toast.set(key);
-    if (this.toastTimer) clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => this.toast.set(''), 3000);
+    return (this.guide(f) ?? this.artisan(f))?.ratingAverage ?? 0;
   }
 }

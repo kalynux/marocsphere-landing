@@ -31,7 +31,7 @@
   <div class="max-w-4xl mx-auto p-6 mt-8 w-full">
     <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-3" role="alert">
       <iconify-icon icon="lucide:alert-triangle" class="text-xl"></iconify-icon>
-      <span class="flex-1">{{ (missing() ? 'PRODUCT_DETAILS.ERROR_NOT_FOUND' : 'MARKETPLACE.ERROR_LOAD') | translate }}</span>
+      <span class="flex-1">{{ failure() | translate }}</span>
       @if (!missing()) {
       <button type="button" (click)="productRes.reload()" class="underline font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
       }
@@ -48,15 +48,11 @@
 
       <!-- Product Image Gallery -->
       <div class="bg-card border border-border rounded-3xl p-4 shadow-sm flex flex-col gap-4">
-        <!-- Main Image -->
-        <div class="relative rounded-2xl overflow-hidden bg-muted aspect-square group cursor-pointer" (click)="openLightbox(selectedImageIndex())">
-          @let images = this.images();
-          <img [src]="images[selectedImageIndex()]" [alt]="p.name" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-
+        <app-gallery [images]="p.images" [alt]="p.name" width="(min-width: 1024px) 40vw, 100vw">
           <!-- Badge overlay -->
           @if (eco(); as s) {
           @if (hasBadge(s.badge)) {
-          <span class="absolute top-4 start-4 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shadow-lg backdrop-blur-md"
+          <span class="pointer-events-none absolute top-4 start-4 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shadow-lg backdrop-blur-md"
             [class]="badgeClasses(s.badge)">
             <iconify-icon [icon]="badgeIcon(s.badge)" class="text-base"></iconify-icon>
             {{ badgeLabelKey(s.badge) | translate }}
@@ -65,35 +61,10 @@
           }
 
           <!-- Category overlay -->
-          <span class="absolute bottom-4 start-4 bg-background/80 backdrop-blur text-foreground text-xs font-bold px-3 py-1.5 rounded-xl border border-border/50">
+          <span class="pointer-events-none absolute bottom-4 start-4 bg-background/80 backdrop-blur text-foreground text-xs font-bold px-3 py-1.5 rounded-xl border border-border/50">
             {{ 'CATEGORY.' + p.category | translate }}
           </span>
-
-          <!-- Photo Counter overlay -->
-          @if (images.length > 1) {
-          <span class="absolute bottom-4 end-4 bg-black/60 text-white text-xs font-medium px-2.5 py-1 rounded-lg flex items-center gap-1">
-            <iconify-icon icon="lucide:camera" class="text-xs"></iconify-icon>
-            {{ selectedImageIndex() + 1 }} / {{ images.length }}
-          </span>
-          }
-        </div>
-
-        <!-- Image Thumbnails Strip -->
-        @if (images.length > 1) {
-        <div class="flex gap-3 overflow-x-auto pb-1">
-          @for (img of images; track $index) {
-          <button type="button"
-            class="relative flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-all cursor-pointer hover:opacity-90"
-            [class.border-primary]="$index === selectedImageIndex()"
-            [class.ring-2]="$index === selectedImageIndex()"
-            [class.ring-primary/40]="$index === selectedImageIndex()"
-            [class.border-transparent]="$index !== selectedImageIndex()"
-            (click)="selectImage($index)">
-            <img [src]="img" [alt]="'PRODUCT_DETAILS.THUMBNAIL' | translate" class="w-full h-full object-cover" loading="lazy" decoding="async" />
-          </button>
-          }
-        </div>
-        }
+        </app-gallery>
       </div>
 
       <!-- Artisan Creator Profile Card -->
@@ -101,10 +72,10 @@
       <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4">
         <div class="flex items-center gap-4">
           <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-700 text-white flex items-center justify-center font-bold text-xl shadow-md">
-            {{ initials(a.firstName + ' ' + a.lastName) }}
+            {{ initials(fullName(a.firstName, a.lastName)) }}
           </div>
           <div class="flex-1 min-w-0">
-            <h3 class="font-heading font-bold text-lg text-foreground truncate">{{ a.firstName }} {{ a.lastName }}</h3>
+            <h3 class="font-heading font-bold text-lg text-foreground truncate">{{ fullName(a.firstName, a.lastName) }}</h3>
             <p class="text-xs text-primary font-semibold flex items-center gap-1">
               <iconify-icon icon="lucide:hammer" class="text-xs"></iconify-icon>
               {{ a.cooperativeName || ('PRODUCT_DETAILS.MASTER_ARTISAN' | translate) }}
@@ -113,7 +84,12 @@
               <iconify-icon icon="lucide:map-pin" class="text-xs text-secondary"></iconify-icon>
               {{ a.city || ('PRODUCT_DETAILS.ARTISAN_WORKSHOP' | translate) }}
             </p>
+            <app-rating [of]="a" class="block mt-1 text-xs" />
           </div>
+          <button type="button" (click)="actions.chat('ARTISAN', a.id)" class="shrink-0 p-3 rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/90 flex"
+            [attr.aria-label]="'ARTISAN_PROFILE.CHAT' | translate" [title]="'ARTISAN_PROFILE.CHAT' | translate">
+            <iconify-icon icon="lucide:message-circle"></iconify-icon>
+          </button>
         </div>
 
         <a [routerLink]="['/artisans', a.id]"
@@ -124,7 +100,8 @@
       </div>
       }
 
-      <!-- Craftsmanship & Materials Card -->
+      <!-- Craftsmanship & Materials Card: only what the artisan wrote -->
+      @if (p.materials.length || p.manufacturingProcess) {
       <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4">
         <h3 class="font-heading font-bold text-base text-foreground flex items-center gap-2 border-b border-border pb-3">
           <iconify-icon icon="lucide:sparkles" class="text-amber-500 text-lg"></iconify-icon>
@@ -132,27 +109,32 @@
         </h3>
 
         <div class="flex flex-col gap-3">
+          @if (p.materials.length) {
           <div class="bg-muted/50 rounded-2xl p-3.5 border border-border">
             <h4 class="text-xs font-bold text-foreground mb-1 flex items-center gap-1.5">
               <iconify-icon icon="lucide:layers" class="text-primary"></iconify-icon>
               {{ 'PRODUCT_DETAILS.MATERIALS_USED' | translate }}
             </h4>
             <p class="text-xs text-muted-foreground leading-relaxed">
-              {{ p.materials.length ? p.materials.join(', ') : ('PRODUCT_DETAILS.MATERIALS_FALLBACK' | translate) }}
+              {{ p.materials.join(', ') }}
             </p>
           </div>
+          }
 
+          @if (p.manufacturingProcess) {
           <div class="bg-muted/50 rounded-2xl p-3.5 border border-border">
             <h4 class="text-xs font-bold text-foreground mb-1 flex items-center gap-1.5">
               <iconify-icon icon="lucide:settings" class="text-primary"></iconify-icon>
               {{ 'PRODUCT_DETAILS.MANUFACTURING' | translate }}
             </h4>
             <p class="text-xs text-muted-foreground leading-relaxed">
-              {{ p.manufacturingProcess || ('PRODUCT_DETAILS.MANUFACTURING_FALLBACK' | translate) }}
+              {{ p.manufacturingProcess }}
             </p>
           </div>
+          }
         </div>
       </div>
+      }
 
       <!-- Authenticity Badges -->
       <div class="grid grid-cols-3 gap-3">
@@ -198,18 +180,9 @@
 
           <h1 class="text-3xl font-heading font-extrabold text-foreground tracking-tight mb-3">{{ p.name }}</h1>
 
-          <div class="flex items-center gap-4 text-sm text-muted-foreground">
-            <div class="flex items-center gap-1 text-amber-500 font-bold">
-              <iconify-icon icon="lucide:star" class="text-lg"></iconify-icon>
-              <span class="text-foreground">{{ p.ratingAverage | number: '1.1-1' }}</span>
-              <span class="text-xs text-muted-foreground font-normal">({{ p.ratingCount }} {{ 'PRODUCT_DETAILS.REVIEWS' | translate }})</span>
-            </div>
-            <span>&middot;</span>
-            <div class="flex items-center gap-1 text-muted-foreground">
-              <iconify-icon icon="lucide:package" class="text-base"></iconify-icon>
-              <span>{{ 'PRODUCT_DETAILS.AUTHENTIC_MOROCCAN' | translate }}</span>
-            </div>
-          </div>
+          <p class="flex items-center gap-1 text-sm text-muted-foreground">
+            <iconify-icon icon="lucide:package" class="text-base"></iconify-icon> {{ 'PRODUCT_DETAILS.AUTHENTIC_MOROCCAN' | translate }}
+          </p>
         </div>
 
         <!-- Pricing & Action Bar -->
@@ -219,9 +192,7 @@
           <a routerLink="/cart" class="font-semibold underline">{{ 'PRODUCT_DETAILS.VIEW_CART' | translate }}</a>
         </div>
         }
-        @if (actionError()) {
-        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ actionError() | translate }}</div>
-        }
+        <app-form-error [text]="actionError() || actions.error()" />
         <div class="bg-muted/40 rounded-2xl p-5 border border-border flex flex-col gap-4">
           <div class="flex items-center justify-between">
             <div>
@@ -263,12 +234,7 @@
             </button>
             }
 
-            <button type="button" (click)="toggleFavorite()"
-              class="w-12 h-12 rounded-xl border border-border bg-card flex items-center justify-center text-xl transition-colors cursor-pointer"
-              [class.text-red-500]="isFavorite()" [class.text-muted-foreground]="!isFavorite()"
-              [attr.aria-pressed]="isFavorite()" [attr.aria-label]="'MARKETPLACE.ADD_TO_FAVOURITES' | translate">
-              <iconify-icon icon="lucide:heart"></iconify-icon>
-            </button>
+            <app-heart-button type="PRODUCT" [id]="p.id" />
           </div>
           @if (inCart() > 0) {
           <p class="text-xs text-muted-foreground">{{ 'PRODUCT_DETAILS.IN_CART' | translate: { count: inCart() } }}</p>
@@ -277,21 +243,22 @@
 
         @if (p.workshop; as w) {
         <div class="rounded-2xl p-5 border border-secondary/30 bg-secondary/5 flex flex-col gap-3">
-          <div class="flex items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p class="text-sm font-bold text-foreground flex items-center gap-2">
                 <iconify-icon icon="lucide:hammer" class="text-secondary"></iconify-icon> {{ 'PRODUCT_DETAILS.WORKSHOP_TITLE' | translate }}
               </p>
               <p class="text-xs text-muted-foreground mt-1">
                 {{ w.pricePerPerson | mad }} {{ 'MARKETPLACE.PER_PERSON' | translate }}
+                · {{ w.durationMinutes | msDuration }}
                 · {{ 'MARKETPLACE.MAX_PARTICIPANTS' | translate: { count: w.maxParticipants } }}
                 @if (w.city) { · {{ w.city }} }
               </p>
             </div>
-            <button type="button" (click)="bookWorkshop()"
+            <a [routerLink]="['/book/workshop', p.id]"
               class="py-2.5 px-5 rounded-xl bg-secondary text-secondary-foreground font-bold text-sm shadow hover:bg-secondary/90 transition-all flex items-center gap-2">
               <iconify-icon icon="lucide:calendar-check"></iconify-icon> {{ 'PRODUCT_DETAILS.BOOK_WORKSHOP' | translate }}
-            </button>
+            </a>
           </div>
           @if (w.description) {
           <p class="text-xs text-muted-foreground leading-relaxed whitespace-pre-line">{{ w.description }}</p>
@@ -301,6 +268,7 @@
       </div>
 
       <!-- Description Card -->
+      @if (p.description) {
       <div class="bg-card border border-border rounded-3xl p-6 shadow-sm">
         <h3 class="font-heading font-bold text-lg text-foreground mb-3 flex items-center gap-2">
           <iconify-icon icon="lucide:file-text" class="text-primary text-xl"></iconify-icon>
@@ -310,6 +278,7 @@
           {{ p.description }}
         </p>
       </div>
+      }
 
       <!-- SUSTAINABILITY SECTION -->
       @if (eco(); as s) {
@@ -382,11 +351,11 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div class="bg-muted/50 rounded-2xl p-3 border border-border">
               <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.RECYCLED_MATERIALS' | translate }}</span>
-              <p class="text-sm font-bold text-foreground">{{ s.recycledMaterialPercent ?? 0 }}%</p>
+              <p class="text-sm font-bold text-foreground">{{ s.recycledMaterialPercent === null ? '—' : s.recycledMaterialPercent + ' %' }}</p>
             </div>
             <div class="bg-muted/50 rounded-2xl p-3 border border-border">
               <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.LOCAL_SOURCING' | translate }}</span>
-              <p class="text-sm font-bold text-foreground">{{ s.localSourcingPercent }}%</p>
+              <p class="text-sm font-bold text-foreground">{{ s.localSourcingPercent === null ? '—' : s.localSourcingPercent + ' %' }}</p>
             </div>
             <div class="bg-muted/50 rounded-2xl p-3 border border-border">
               <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.WATER_USAGE' | translate }}</span>
@@ -394,11 +363,11 @@
             </div>
             <div class="bg-muted/50 rounded-2xl p-3 border border-border">
               <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.RECYCLED_WASTE' | translate }}</span>
-              <p class="text-sm font-bold text-foreground">{{ s.wasteRecycledPercent }}%</p>
+              <p class="text-sm font-bold text-foreground">{{ s.wasteRecycledPercent === null ? '—' : s.wasteRecycledPercent + ' %' }}</p>
             </div>
             <div class="bg-muted/50 rounded-2xl p-3 border border-border">
               <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.TRANSPORT_DISTANCE' | translate }}</span>
-              <p class="text-sm font-bold text-foreground">{{ s.transportDistanceKm ?? 0 }} <span class="text-[10px] font-normal text-muted-foreground">{{ 'PRODUCT_DETAILS.KM' | translate }}</span></p>
+              <p class="text-sm font-bold text-foreground">{{ s.transportDistanceKm ?? '—' }} <span class="text-[10px] font-normal text-muted-foreground">{{ 'PRODUCT_DETAILS.KM' | translate }}</span></p>
             </div>
             <div class="bg-muted/50 rounded-2xl p-3 border border-border">
               <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{{ 'PRODUCT_DETAILS.PRODUCTION_TYPE' | translate }}</span>
@@ -467,7 +436,7 @@
       }
 
       <!-- ARTISAN SUSTAINABILITY PROFILE SUMMARY -->
-      @if (artisanProfile.hasValue() && artisanProfile.value()?.summary; as ap) { @if (ap.productsAssessed > 0) {
+      @if (artisanProfile.hasValue() && artisanProfile.value(); as ap) { @if (ap.productsAssessed > 0) {
       <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-5">
         <div class="flex items-center gap-2 border-b border-border pb-3">
           <iconify-icon icon="lucide:award" class="text-amber-500 text-xl"></iconify-icon>
@@ -505,27 +474,5 @@
   </main>
   }
 
-  <!-- Lightbox Modal -->
-  @if (showLightbox()) {
-  <div class="fixed inset-0 z-[999] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4" (click)="closeLightbox()">
-    <button type="button" class="absolute top-6 end-6 text-white text-3xl hover:opacity-70 transition-opacity z-10 cursor-pointer" (click)="closeLightbox()">&times;</button>
-    <div class="relative max-w-4xl max-h-[90vh] w-full flex items-center justify-center" (click)="$event.stopPropagation()">
-      @let imgs = images();
-      <img [src]="imgs[selectedImageIndex()]" [alt]="'PRODUCT_DETAILS.FULL_SIZE' | translate" class="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl" loading="lazy" decoding="async" />
-      @if (imgs.length > 1) {
-      <div class="absolute inset-x-0 -bottom-8 flex justify-center gap-2">
-        @for (img of imgs; track $index) {
-        <button type="button"
-          class="w-3 h-3 rounded-full transition-all cursor-pointer"
-          [class.bg-primary]="$index === selectedImageIndex()"
-          [class.scale-125]="$index === selectedImageIndex()"
-          [class.bg-white/40]="$index !== selectedImageIndex()"
-          (click)="selectImage($index)"></button>
-        }
-      </div>
-      }
-    </div>
-  </div>
-  }
 
 </div>

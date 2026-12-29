@@ -39,7 +39,7 @@
           @if (b.hours) {
           <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOK.HOURS' | translate }}</span><span class="font-semibold">{{ b.hours }}</span></div>
           } @else if (b.durationMinutes) {
-          <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.DURATION' | translate }}</span><span class="font-semibold">{{ formatDuration(b.durationMinutes) }}</span></div>
+          <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.DURATION' | translate }}</span><span class="font-semibold">{{ b.durationMinutes | msDuration }}</span></div>
           }
           <div class="flex flex-col gap-0.5"><span class="text-xs text-muted-foreground">{{ 'BOOKINGS.WITH' | translate }}</span>
             @if (providerLink(); as link) { <a [routerLink]="link" class="font-semibold hover:text-primary">{{ b.provider.name }}</a> }

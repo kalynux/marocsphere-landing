@@ -7,8 +7,8 @@ import { PaymentsService } from '@core/payments/payments.service';
 import { ApiError } from '@core/api/api-error';
 import { BookingCreated, OfferingType, Slots } from '@core/models/commerce';
 import { PaymentOutcome, PaymentPanel } from '@shared/components/payment-panel/payment-panel';
+import { DurationPipe } from '@shared/pipes/date-time.pipe';
 import { MadPipe } from '@shared/pipes/mad.pipe';
-import { formatDuration } from '@shared/utils/display.utils';
 
 const TYPES: Record<string, OfferingType> = { workshop: 'WORKSHOP', experience: 'EXPERIENCE', guide: 'GUIDE' };
 const WINDOW_DAYS = 14;
@@ -56,7 +56,7 @@ type Stage = 'choose' | 'pay' | 'invalid';
 /** Book a workshop, an experience or a private tour: pick a time, then pay to hold it. */
 @Component({
   selector: 'app-book-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, MadPipe, PaymentPanel],
+  imports: [FormsModule, RouterLink, TranslatePipe, MadPipe, DurationPipe, PaymentPanel],
   templateUrl: './book-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
@@ -144,8 +144,6 @@ export class BookPage {
     const p = this.created()?.payment;
     return p ? PaymentsService.providerOf(p.clientSecret, p.provider) : 'fake';
   });
-
-  readonly formatDuration = formatDuration;
 
   constructor() {
     effect(() => {

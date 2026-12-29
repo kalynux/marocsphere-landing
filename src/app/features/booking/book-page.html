@@ -19,7 +19,7 @@
       <p class="text-sm text-muted-foreground">
         {{ s.title }} ·
         @if (hourly()) { {{ 'BOOK.PER_HOUR' | translate: { price: (s.unitPrice | mad) } }} }
-        @else { {{ 'BOOK.PER_PERSON' | translate: { price: (s.unitPrice | mad) } }} @if (s.durationMinutes) { · {{ formatDuration(s.durationMinutes) }} } }
+        @else { {{ 'BOOK.PER_PERSON' | translate: { price: (s.unitPrice | mad) } }} @if (s.durationMinutes) { · {{ s.durationMinutes | msDuration }} } }
       </p>
     </header>
 

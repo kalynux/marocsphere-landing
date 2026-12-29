@@ -1,5 +1,5 @@
 import { Address } from './account';
-import { ArtisanRef, Money } from './catalog';
+import { ArtisanRef, Money, PhotoSizes } from './catalog';
 
 // ── Payments ────────────────────────────────────────────────────────────────
 
@@ -30,6 +30,7 @@ export interface CartLine {
   productId: string;
   name: string;
   coverUrl: string | null;
+  coverSizes: PhotoSizes | null;
   unitPrice: Money | null;
   currency: string;
   quantity: number;

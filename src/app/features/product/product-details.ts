@@ -1,21 +1,26 @@
-import { valueOf } from '@shared/utils/resource';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, computed, effect, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { DecimalPipe } from '@angular/common';
+
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { CatalogService } from '@core/services/catalog.service';
-import { CartService, MAX_QUANTITY, cartErrorKey } from '@core/services/cart.service';
-import { FavoritesService } from '@core/services/favorites.service';
-import { ClientGate } from '@core/auth/client-gate';
+import { CART_ERRORS, CartService, MAX_QUANTITY } from '@core/services/cart.service';
 import { ApiError } from '@core/api/api-error';
+import { ErrorTexts } from '@core/api/error-texts';
 import { Badge, Sustainability } from '@core/models/catalog';
 import { SeoService } from '@core/seo/seo.service';
 import { injectNotFound } from '@core/seo/not-found';
+import { FormError } from '@shared/components/form-error/form-error';
+import { Gallery } from '@shared/components/gallery';
+import { HeartButton } from '@shared/components/heart-button';
+import { Rating } from '@shared/components/rating';
+import { DurationPipe } from '@shared/pipes/date-time.pipe';
 import { MadPipe } from '@shared/pipes/mad.pipe';
-import { imageOr, initials } from '@shared/utils/display.utils';
 import { badgeClasses, badgeIcon, badgeLabelKey, hasBadge, scoreBarColor } from '@shared/utils/badge.utils';
+import { fullName, initials } from '@shared/utils/display.utils';
+import { ItemActions } from '@shared/utils/item-actions';
+import { valueOf } from '@shared/utils/resource';
 
 /** The flat sustainability view the template shows (the API nests it in four parts). */
 export interface EcoView {
@@ -91,7 +96,8 @@ const PRODUCTION_KEYS: Record<string, string> = {
 /** One product (server-rendered): photos, buying (cart), the workshop, its sustainability. */
 @Component({
   selector: 'app-product-details',
-  imports: [RouterLink, TranslatePipe, MadPipe, DecimalPipe],
+  imports: [RouterLink, TranslatePipe, MadPipe, DurationPipe, FormError, Gallery, HeartButton, Rating],
+  providers: [ItemActions],
   templateUrl: './product-details.html',
   styleUrls: ['./product-details.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -101,10 +107,10 @@ export class ProductDetails {
 
   private readonly catalog = inject(CatalogService);
   private readonly cart = inject(CartService);
-  private readonly favorites = inject(FavoritesService);
-  private readonly gate = inject(ClientGate);
   private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
+  private readonly texts = inject(ErrorTexts);
+  protected readonly actions = inject(ItemActions);
   private readonly notFound = injectNotFound();
 
   readonly productRes = rxResource({
@@ -121,22 +127,20 @@ export class ProductDetails {
     const error = this.productRes.error();
     return !!error && ApiError.from(error).status === 404;
   });
-  readonly images = computed(() => {
-    const p = this.product();
-    if (!p) return [];
-    return p.images.length ? p.images.map((i) => i.url) : [imageOr(p.coverUrl)];
+  protected readonly failure = computed(() => {
+    const error = this.productRes.error();
+    return !error ? '' : this.missing() ? 'PRODUCT_DETAILS.ERROR_NOT_FOUND' : this.texts.of(error);
   });
   readonly maxQuantity = computed(() => Math.min(this.product()?.sale?.stock ?? 0, MAX_QUANTITY));
   readonly inCart = computed(() => this.cart.quantityOf(this.id()));
 
-  readonly selectedImageIndex = signal(0);
-  readonly showLightbox = signal(false);
   readonly quantity = signal(1);
   readonly adding = signal(false);
   readonly notice = signal('');
   readonly actionError = signal('');
 
   readonly initials = initials;
+  readonly fullName = fullName;
   readonly badgeClasses = badgeClasses;
   readonly badgeIcon = badgeIcon;
   readonly badgeLabelKey = badgeLabelKey;
@@ -160,10 +164,7 @@ export class ProductDetails {
             name: p.name,
             description: p.description ?? undefined,
             image: p.images.map((i) => i.url),
-            brand: { '@type': 'Brand', name: `${p.artisan.firstName} ${p.artisan.lastName}` },
-            ...(p.ratingCount > 0
-              ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: p.ratingAverage, reviewCount: p.ratingCount } }
-              : {}),
+            brand: { '@type': 'Brand', name: fullName(p.artisan.firstName, p.artisan.lastName) },
             ...(p.sale
               ? {
                   offers: {
@@ -206,39 +207,11 @@ export class ProductDetails {
       },
       error: (err: unknown) => {
         this.adding.set(false);
-        this.actionError.set(cartErrorKey(err));
+        this.actionError.set(this.texts.of(err, CART_ERRORS));
       },
     });
   }
 
-  bookWorkshop(): void {
-    void this.router.navigate(['/book/workshop', this.id()]);
-  }
-
-  isFavorite(): boolean {
-    return this.favorites.isFavorite('PRODUCT', this.id());
-  }
-
-  toggleFavorite(): void {
-    if (!this.gate.allow()) {
-      if (this.gate.signedInOtherRole()) this.actionError.set('COMMON.CLIENTS_ONLY');
-      return;
-    }
-    this.favorites.toggle('PRODUCT', this.id()).subscribe({ error: () => this.actionError.set('COMMON.ERROR_GENERIC') });
-  }
-
-  selectImage(index: number): void {
-    this.selectedImageIndex.set(index);
-  }
-
-  openLightbox(index: number): void {
-    this.selectedImageIndex.set(index);
-    this.showLightbox.set(true);
-  }
-
-  closeLightbox(): void {
-    this.showLightbox.set(false);
-  }
 
   sourceKey(source: string | null): string {
     return 'PRODUCT_DETAILS.' + (SOURCE_KEYS[source ?? ''] ?? 'SOURCE_UNKNOWN');

@@ -187,12 +187,13 @@ export function buildVisitorCart(items: VisitorItem[], products: (PublicProduct 
           : 'AVAILABLE';
     const lineTotal = status === 'AVAILABLE' && sale ? sale.price * item.quantity : null;
     if (status !== 'AVAILABLE') ready = false;
-    const artisan = p?.artisan ?? { id: '', firstName: '', lastName: '', city: null, cooperativeName: null };
+    const artisan = p?.artisan ?? { id: '', firstName: null, lastName: null, city: null, cooperativeName: null, ratingAverage: 0, ratingCount: 0 };
     const group = groups.get(artisan.id) ?? { artisan, lines: [], subtotal: 0 };
     group.lines.push({
       productId: item.productId,
       name: p?.name ?? '',
       coverUrl: p?.coverUrl ?? null,
+      coverSizes: p?.coverSizes ?? null,
       unitPrice: sale?.price ?? null,
       currency: 'MAD',
       quantity: item.quantity,
@@ -218,14 +219,10 @@ export function buildVisitorCart(items: VisitorItem[], products: (PublicProduct 
   };
 }
 
-/** Translation key for a failed cart change. */
-export function cartErrorKey(err: unknown): string {
-  switch (ApiError.from(err).code) {
-    case 'CART_NOT_ENOUGH_STOCK': return 'CART.ERROR_STOCK';
-    case 'CART_LINE_LIMIT_REACHED': return 'CART.ERROR_LINES';
-    case 'CART_PRODUCT_NOT_FOR_SALE': return 'CART.ERROR_NOT_FOR_SALE';
-    case 'NOT_FOUND': return 'CART.ERROR_GONE';
-    case 'NETWORK_ERROR': return 'COMMON.ERROR_NETWORK';
-    default: return 'COMMON.ERROR_GENERIC';
-  }
-}
+/** The texts of a refused cart change, for `ErrorTexts.of`. */
+export const CART_ERRORS: Record<string, string> = {
+  CART_NOT_ENOUGH_STOCK: 'CART.ERROR_STOCK',
+  CART_LINE_LIMIT_REACHED: 'CART.ERROR_LINES',
+  CART_PRODUCT_NOT_FOR_SALE: 'CART.ERROR_NOT_FOR_SALE',
+  NOT_FOUND: 'CART.ERROR_GONE',
+};

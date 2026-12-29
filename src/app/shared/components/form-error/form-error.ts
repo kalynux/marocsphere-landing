@@ -7,6 +7,7 @@ import { ResendConfirmation } from '../confirm-address/resend-confirmation';
 /** Why an action failed, from `ErrorTexts.of(err)`; with "Send again" when it waits for the confirmation of the address. */
 @Component({
   selector: 'app-form-error',
+  host: { class: 'block empty:hidden' },
   imports: [TranslatePipe, ResendConfirmation],
   template: `@if (text() && !confirmedSince()) {
     <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">

@@ -1,16 +1,18 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { CartService, MAX_QUANTITY, cartErrorKey } from '@core/services/cart.service';
+import { CART_ERRORS, CartService, MAX_QUANTITY } from '@core/services/cart.service';
+import { ErrorTexts } from '@core/api/error-texts';
 import { Session } from '@core/auth/session';
 import { CartAdjustment, CartLine } from '@core/models/commerce';
+import { FormError } from '@shared/components/form-error/form-error';
+import { Photo } from '@shared/components/photo';
 import { MadPipe } from '@shared/pipes/mad.pipe';
-import { imageOr } from '@shared/utils/display.utils';
 
 /** The cart, a visitor's (this browser) or a client's (the API), grouped by artisan. */
 @Component({
   selector: 'app-cart-page',
-  imports: [RouterLink, TranslatePipe, MadPipe],
+  imports: [RouterLink, TranslatePipe, MadPipe, FormError, Photo],
   templateUrl: './cart-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
@@ -18,6 +20,7 @@ export class CartPage implements OnInit {
   private readonly cartService = inject(CartService);
   private readonly session = inject(Session);
   private readonly router = inject(Router);
+  private readonly texts = inject(ErrorTexts);
 
   readonly cart = this.cartService.cart;
   readonly adjustments = signal<CartAdjustment[]>([]);
@@ -29,7 +32,6 @@ export class CartPage implements OnInit {
   readonly hasProblem = computed(() => (this.cart()?.groups ?? []).some((g) => g.lines.some((l) => l.status !== 'AVAILABLE')));
 
   readonly maxQuantity = MAX_QUANTITY;
-  readonly imageOr = imageOr;
 
   ngOnInit(): void {
     this.adjustments.set(this.cartService.adjustments());
@@ -44,7 +46,7 @@ export class CartPage implements OnInit {
       next: () => this.isLoading.set(false),
       error: (err: unknown) => {
         this.isLoading.set(false);
-        this.error.set(cartErrorKey(err));
+        this.error.set(this.texts.of(err));
       },
     });
   }
@@ -79,8 +81,9 @@ export class CartPage implements OnInit {
       next: () => this.busyLine.set(null),
       error: (err: unknown) => {
         this.busyLine.set(null);
-        this.error.set(cartErrorKey(err));
+        // The cart as it is now, then why the change was refused.
         this.reload();
+        this.error.set(this.texts.of(err, CART_ERRORS));
       },
     });
   }

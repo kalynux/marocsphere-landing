@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { PublicProduct } from '@core/models/catalog';
-import { buildVisitorCart, cartErrorKey } from './cart.service';
+import { buildVisitorCart } from './cart.service';
 
 function product(id: string, artisanId: string, sale: { price: number; stock: number; inStock: boolean } | null): PublicProduct {
   return {
@@ -44,18 +44,3 @@ describe('buildVisitorCart', () => {
   });
 });
 
-describe('cartErrorKey', () => {
-  const apiError = (code: string, status: number) =>
-    new HttpErrorResponse({ status, error: { success: false, error: { code, message: code, statusCode: status } } });
-
-  it('names the cart problem', () => {
-    expect(cartErrorKey(apiError('CART_NOT_ENOUGH_STOCK', 409))).toBe('CART.ERROR_STOCK');
-    expect(cartErrorKey(apiError('CART_LINE_LIMIT_REACHED', 409))).toBe('CART.ERROR_LINES');
-    expect(cartErrorKey(apiError('NOT_FOUND', 404))).toBe('CART.ERROR_GONE');
-  });
-
-  it('falls back on the network and generic errors', () => {
-    expect(cartErrorKey(new HttpErrorResponse({ status: 0 }))).toBe('COMMON.ERROR_NETWORK');
-    expect(cartErrorKey(new Error('boom'))).toBe('COMMON.ERROR_GENERIC');
-  });
-});

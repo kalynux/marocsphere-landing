@@ -34,6 +34,8 @@ export const CRAFTS = [
   'OTHER',
 ] as const;
 
+export type Craft = (typeof CRAFTS)[number];
+
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 
 export const EXPERIENCE_CATEGORIES = [
@@ -49,18 +51,38 @@ export type ExperienceCategory = (typeof EXPERIENCE_CATEGORIES)[number];
 
 export type Badge = 'NONE' | 'BRONZE' | 'SILVER' | 'GOLD' | 'PLATINUM' | 'MASTER_ARTISAN';
 
+/** One size of a photo: its permanent address and its real pixels. */
+export interface PhotoSize {
+  url: string;
+  width: number;
+  height: number;
+}
+
+/** A photo in at most 480, 960 and 1600 pixels (docs/client/photos.md). */
+export interface PhotoSizes {
+  card: PhotoSize;
+  page: PhotoSize;
+  full: PhotoSize;
+}
+
 export interface ImageView {
   id: string;
   url: string;
   cover: boolean;
+  /** `null` for a photo older than the sizes. */
+  sizes: PhotoSizes | null;
 }
 
+/** Who makes a product. The rating is the artisan's: a product has none. */
 export interface ArtisanRef {
   id: string;
-  firstName: string;
-  lastName: string;
+  /** The names are `null` once the account is closed. */
+  firstName: string | null;
+  lastName: string | null;
   city: string | null;
   cooperativeName: string | null;
+  ratingAverage: number;
+  ratingCount: number;
 }
 
 export interface PublicSale {
@@ -85,12 +107,11 @@ export interface ProductCard {
   name: string;
   category: ProductCategory;
   coverUrl: string | null;
+  coverSizes: PhotoSizes | null;
   sale: PublicSale | null;
   workshop: PublicWorkshop | null;
   sustainabilityBadge: Badge | null;
   artisan: ArtisanRef;
-  ratingAverage: number;
-  ratingCount: number;
   publishedAt: string;
 }
 
@@ -159,11 +180,6 @@ export interface EcoSummary {
   renewableEnergyPercent: number;
 }
 
-export interface SustainabilitySummary {
-  totalProducts: number;
-  summary: EcoSummary;
-  badgeCounts: Partial<Record<Badge, number>>;
-}
 
 /** Where an artisan or a guide welcomes travellers: only while they agree to show it. */
 export interface VisitPoint {
@@ -177,7 +193,7 @@ export interface PublicArtisan {
   id: string;
   firstName: string;
   lastName: string;
-  craftCategory: string | null;
+  craftCategory: Craft | null;
   bio: string | null;
   city: string | null;
   cooperative: { id: string; name: string; city: string | null } | null;
@@ -209,10 +225,12 @@ export interface PublicGuide {
   ratingCount: number;
 }
 
+/** Who gives an experience. The rating is the guide's: an experience has none. */
 export interface GuideRef {
   id: string;
-  firstName: string;
-  lastName: string;
+  /** The names are `null` once the account is closed. */
+  firstName: string | null;
+  lastName: string | null;
   city: string | null;
   ratingAverage: number;
   ratingCount: number;
@@ -224,14 +242,13 @@ export interface ExperienceCard {
   category: ExperienceCategory;
   city: string | null;
   coverUrl: string | null;
+  coverSizes: PhotoSizes | null;
   pricePerPerson: Money;
   currency: string;
   durationMinutes: number;
   maxParticipants: number;
   languages: string[];
   guide: GuideRef;
-  ratingAverage: number;
-  ratingCount: number;
   publishedAt: string;
 }
 
@@ -244,6 +261,21 @@ export interface PublicExperience extends ExperienceCard {
   minNoticeHours: number;
   images: ImageView[];
   bookingsCount: number;
+}
+
+/** One value of a filter, with how many results it gives alone. */
+export interface FilterChoice {
+  value: string;
+  count: number;
+}
+
+/** What a list can be filtered by now: `/api/public/{experiences,guides,artisans}/filters`. */
+export interface FilterChoices {
+  cities: FilterChoice[];
+  languages?: FilterChoice[];
+  categories?: FilterChoice[];
+  crafts?: FilterChoice[];
+  cooperatives?: { id: string; name: string; count: number }[];
 }
 
 export type LandmarkCategory =
@@ -296,7 +328,8 @@ export interface PublicReview {
   id: string;
   rating: number;
   comment: string | null;
-  authorName: string;
+  /** `null` once the author closed their account. */
+  authorName: string | null;
   createdAt: string;
   updatedAt: string;
 }

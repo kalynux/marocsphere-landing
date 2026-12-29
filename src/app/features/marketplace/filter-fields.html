@@ -1,0 +1,74 @@
+@let f = filters();
+@let box = 'w-full px-3 py-2.5 rounded-xl bg-card border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40';
+@if (has('offering')) {
+<label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">{{ 'MARKETPLACE.FILTER_OFFERING' | translate }}
+  <select (change)="changed.emit({ offering: $any($event.target).value || null })" [class]="box">
+    <option value="" [selected]="!f.offering">{{ 'MARKETPLACE.OFFERING_ALL' | translate }}</option>
+    <option value="SALE" [selected]="f.offering === 'SALE'">{{ 'MARKETPLACE.OFFERING_SALE' | translate }}</option>
+    <option value="WORKSHOP" [selected]="f.offering === 'WORKSHOP'">{{ 'MARKETPLACE.OFFERING_WORKSHOP' | translate }}</option>
+  </select>
+</label>
+}
+@if (has('category')) {
+<label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">{{ 'MARKETPLACE.FILTER_CATEGORY' | translate }}
+  <select (change)="changed.emit({ category: $any($event.target).value || null })" [class]="box">
+    <option value="" [selected]="!f.category">{{ 'MARKETPLACE.ALL' | translate }}</option>
+    @for (o of categories(); track o.value) { <option [value]="o.value" [selected]="o.value === f.category">{{ o.label }}</option> }
+  </select>
+</label>
+}
+@if (has('craft') && crafts().length) {
+<label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">{{ 'MARKETPLACE.FILTER_CRAFT' | translate }}
+  <select (change)="changed.emit({ craft: $any($event.target).value || null })" [class]="box">
+    <option value="" [selected]="!f.craft">{{ 'MARKETPLACE.ALL' | translate }}</option>
+    @for (o of crafts(); track o.value) { <option [value]="o.value" [selected]="o.value === f.craft">{{ o.label }}</option> }
+  </select>
+</label>
+}
+@if (has('city') && cities().length) {
+<label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">{{ 'MARKETPLACE.FILTER_CITY' | translate }}
+  <select (change)="changed.emit({ city: $any($event.target).value || null })" [class]="box">
+    <option value="" [selected]="!f.city">{{ 'MARKETPLACE.ALL' | translate }}</option>
+    @for (o of cities(); track o.value) { <option [value]="o.value" [selected]="o.value === f.city">{{ o.label }}</option> }
+  </select>
+</label>
+}
+@if (has('language') && languages().length) {
+<label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">{{ 'MARKETPLACE.FILTER_LANGUAGE' | translate }}
+  <select (change)="changed.emit({ language: $any($event.target).value || null })" [class]="box">
+    <option value="" [selected]="!f.language">{{ 'MARKETPLACE.ALL' | translate }}</option>
+    @for (o of languages(); track o.value) { <option [value]="o.value" [selected]="o.value === f.language">{{ o.label }}</option> }
+  </select>
+</label>
+}
+@if (has('cooperative') && cooperatives().length) {
+<label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">{{ 'MARKETPLACE.FILTER_COOPERATIVE' | translate }}
+  <select (change)="changed.emit({ cooperative: $any($event.target).value || null })" [class]="box">
+    <option value="" [selected]="!f.cooperative">{{ 'MARKETPLACE.ALL' | translate }}</option>
+    @for (o of cooperatives(); track o.value) { <option [value]="o.value" [selected]="o.value === f.cooperative">{{ o.label }}</option> }
+  </select>
+</label>
+}
+@if (has('min')) {
+<fieldset class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground min-w-0">
+  <legend class="mb-1">{{ 'MARKETPLACE.FILTER_PRICE' | translate }}</legend>
+  <div class="flex items-center gap-2">
+    <input #min type="number" inputmode="numeric" min="0" step="1" [value]="f.min ?? ''" (change)="price('min', min)"
+      [placeholder]="'MARKETPLACE.PRICE_MIN' | translate" [attr.aria-label]="'MARKETPLACE.PRICE_MIN' | translate" [class]="box" />
+    <span aria-hidden="true">–</span>
+    <input #max type="number" inputmode="numeric" min="0" step="1" [value]="f.max ?? ''" (change)="price('max', max)"
+      [placeholder]="'MARKETPLACE.PRICE_MAX' | translate" [attr.aria-label]="'MARKETPLACE.PRICE_MAX' | translate" [class]="box" />
+  </div>
+</fieldset>
+}
+@if (has('sort')) {
+<label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">{{ 'REVIEW_LIST.SORT' | translate }}
+  <select (change)="changed.emit({ sort: $any($event.target).value || null })" [class]="box">
+    <option value="" [selected]="!f.sort">{{ (f.q ? 'MARKETPLACE.SORT_RELEVANCE' : 'MARKETPLACE.SORT_NEWEST') | translate }}</option>
+    @if (f.tab !== 'products' || f.offering) {
+    <option value="price_asc" [selected]="f.sort === 'price_asc'">{{ 'FAVOURITES.SORT_PRICE_LOW' | translate }}</option>
+    <option value="price_desc" [selected]="f.sort === 'price_desc'">{{ 'FAVOURITES.SORT_PRICE_HIGH' | translate }}</option>
+    }
+  </select>
+</label>
+}

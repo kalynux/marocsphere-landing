@@ -15,13 +15,13 @@
       <button type="button" (click)="dismissAdjustments()" [attr.aria-label]="'COMMON.CLOSE' | translate"><iconify-icon icon="lucide:x"></iconify-icon></button>
     </div>
     }
-    @if (error()) {
-    <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ error() | translate }}</div>
-    }
+    <app-form-error [text]="error()" />
 
     @if (isLoading() && !cart()) {
     <p class="text-center text-muted-foreground py-12" role="status">{{ 'COMMON.LOADING' | translate }}</p>
-    } @else if (!cart() || cart()!.lineCount === 0) {
+    } @else if (!cart()) {
+    <button type="button" (click)="reload()" class="self-start px-4 py-2 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted">{{ 'COMMON.RETRY' | translate }}</button>
+    } @else if (cart()!.lineCount === 0) {
     <div class="flex flex-col items-center gap-4 py-20 bg-card/40 border border-dashed border-border rounded-3xl text-center">
       <iconify-icon icon="lucide:shopping-bag" class="text-4xl text-primary"></iconify-icon>
       <p class="font-heading font-bold text-lg">{{ 'CART.EMPTY_TITLE' | translate }}</p>
@@ -44,7 +44,7 @@
           @for (line of g.lines; track line.productId) {
           <div class="flex gap-4 items-center" [class.opacity-60]="busyLine() === line.productId">
             <a [routerLink]="['/products', line.productId]" class="w-20 h-20 rounded-xl overflow-hidden bg-muted shrink-0">
-              <img [src]="imageOr(line.coverUrl)" [alt]="line.name" class="w-full h-full object-cover" loading="lazy" decoding="async" />
+              <app-photo [sizes]="line.coverSizes" [url]="line.coverUrl" [alt]="line.name" width="96px" class="w-full h-full" />
             </a>
             <div class="flex-1 min-w-0">
               <a [routerLink]="['/products', line.productId]" class="font-semibold text-sm hover:text-primary line-clamp-1">{{ line.name }}</a>

@@ -1,7 +1,7 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { localeOf } from '@core/i18n/locale';
-import { formatDate, formatDateTime, timeAgo } from '../utils/display.utils';
+import { formatDate, formatDateTime, formatDuration, timeAgo } from '../utils/display.utils';
 
 // Not pure: the text follows the language of the page, which changes without the value changing.
 
@@ -32,5 +32,15 @@ export class AgoPipe implements PipeTransform {
 
   transform(iso: string | null | undefined): string {
     return timeAgo(iso, localeOf(this.translate.getCurrentLang()));
+  }
+}
+
+/** `{{ experience.durationMinutes | msDuration }}`: "3 h 30 min". */
+@Pipe({ name: 'msDuration', pure: false })
+export class DurationPipe implements PipeTransform {
+  private readonly translate = inject(TranslateService);
+
+  transform(minutes: number | null | undefined): string {
+    return formatDuration(minutes, localeOf(this.translate.getCurrentLang()));
   }
 }
