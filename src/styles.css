@@ -264,6 +264,22 @@ html[dir="rtl"] .hero-image-bleed__img {
 }
 
 /* Leaflet builds these outside the component: a component stylesheet cannot reach them. */
+.person-marker__pin {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #b63739;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 15px;
+  box-shadow: 0 2px 8px rgba(43, 37, 33, 0.3);
+}
+
+.person-marker__pin--guide {
+  border-color: #1d6f5c;
+}
+
 .route-marker__pin {
   width: 30px;
   height: 30px;

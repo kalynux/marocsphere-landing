@@ -19,12 +19,52 @@ export function routeStops(places: AssistantPlace[] | null | undefined): RouteSt
 }
 
 /** One line a day. Suggestions without a day are choices, not a way to follow: no line. */
-export function dayLines(stops: RouteStop[]): { color: string; points: [number, number][] }[] {
+export function dayLines(stops: RouteStop[]): { day: number; color: string; points: [number, number][] }[] {
   const days = new Map<number, RouteStop[]>();
   for (const s of stops) if (s.day !== null) days.set(s.day, [...(days.get(s.day) ?? []), s]);
   return [...days.values()]
     .filter((d) => d.length > 1)
-    .map((d) => ({ color: d[0].color, points: d.map((s): [number, number] => [s.latitude, s.longitude]) }));
+    .map((d) => ({ day: d[0].day!, color: d[0].color, points: d.map((s): [number, number] => [s.latitude, s.longitude]) }));
+}
+
+/** The way along the streets, as the map draws it. */
+export interface StreetLine {
+  points: [number, number][];
+  metres: number;
+  minutes: number;
+  onFoot: boolean;
+}
+
+const WALKABLE_METRES = 4000;
+
+/** The public OpenStreetMap router (FOSSGIS): it receives the places' points only, never the traveller's position. */
+export function streetUrl(points: [number, number][]): { url: string; onFoot: boolean } {
+  const onFoot = points.every(([latitude, longitude], i) => {
+    const before = points[i - 1];
+    return !before || metresBetween({ latitude: before[0], longitude: before[1] }, { latitude, longitude }) <= WALKABLE_METRES;
+  });
+  const way = onFoot ? 'routed-foot/route/v1/foot' : 'routed-car/route/v1/driving';
+  const stops = points.map(([latitude, longitude]) => `${longitude},${latitude}`).join(';');
+  return { url: `https://routing.openstreetmap.de/${way}/${stops}?overview=full&geometries=geojson`, onFoot };
+}
+
+/** `null` for an answer that is not a way: the map keeps its dashed line. */
+export function readStreet(answer: unknown, onFoot: boolean): StreetLine | null {
+  const route = (answer as { routes?: { distance?: unknown; duration?: unknown; geometry?: { coordinates?: unknown } }[] } | null)?.routes?.[0];
+  const line = route?.geometry?.coordinates;
+  if (!Array.isArray(line) || line.length < 2 || typeof route?.distance !== 'number' || typeof route.duration !== 'number') return null;
+  if (!line.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))) return null;
+  return {
+    points: line.map((p: number[]): [number, number] => [p[1], p[0]]),
+    metres: route.distance,
+    minutes: Math.max(1, Math.round(route.duration / 60)),
+    onFoot,
+  };
+}
+
+export function durationLabel(minutes: number): string {
+  const rest = minutes % 60;
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${rest ? ` ${String(rest).padStart(2, '0')}` : ''}`;
 }
 
 /** Metres as the crow flies. */

@@ -243,6 +243,18 @@
             <!-- Filters -->
             @if (route().length === 0) {
             <div class="map-card__filters">
+              @if (people().length > 0) {
+              <div class="filter-group">
+                <span class="filter-label">{{ 'CLIENT.FILTER_KIND' | translate }}</span>
+                <div class="filter-pills">
+                  <button class="filter-pill" [class.filter-pill--active]="selectedKind() === null" (click)="showKind(null)">{{ 'CLIENT.FILTER_ALL' | translate }}</button>
+                  @for (kind of mapKinds; track kind) {
+                  <button class="filter-pill" [class.filter-pill--active]="selectedKind() === kind" (click)="showKind(kind)">{{ 'CLIENT.MAP_KIND_' + kind | translate }}</button>
+                  }
+                </div>
+              </div>
+              }
+              @if (showsLandmarks()) {
               <div class="filter-group">
                 <span class="filter-label">{{ 'CLIENT.FILTER_CATEGORY' | translate }}</span>
                 <div class="filter-pills">
@@ -269,6 +281,7 @@
                   }
                 </div>
               </div>
+              }
             </div>
             }
 
@@ -293,6 +306,9 @@
                         {{ stop.order }}/{{ route().length }}
                         @if (distanceTo(stop); as distance) { · {{ 'CLIENT.DISTANCE_AWAY' | translate: { distance } }} }
                       </span>
+                      @if (stop.day && streets().get(stop.day); as street) {
+                      <span>{{ (street.onFoot ? 'CLIENT.WAY_ON_FOOT' : 'CLIENT.WAY_BY_CAR') | translate: { distance: distanceLabel(street.metres), time: durationLabel(street.minutes) } }}</span>
+                      }
                       @if (stop.directions) { <span>{{ stop.directions }}</span> }
                       @if (stop.hours) { <span>{{ 'CLIENT.OPENING_HOURS' | translate: { hours: stop.hours } }}</span> }
                       @if (!stop.verified) { <span>{{ 'CLIENT.PLACE_UNVERIFIED' | translate }}</span> }
@@ -358,6 +374,19 @@
             <!-- Normal mode landmarks list -->
             @if (!isMapExpanded() && route().length === 0) {
             <div class="map-card__list">
+              @for (p of listedPeople(); track p.id) {
+              <button class="landmark-row" (click)="flyToPerson(p)">
+                <div class="landmark-row__icon">{{ p.kind === 'ARTISAN' ? '🏺' : '🧭' }}</div>
+                <div class="landmark-row__info">
+                  <div class="landmark-row__top">
+                    <span class="landmark-row__name">{{ p.name }}</span>
+                    <span class="landmark-row__tag">{{ craftOf(p) }}</span>
+                  </div>
+                  <span class="landmark-row__zone">{{ p.city }}</span>
+                </div>
+              </button>
+              }
+              @if (showsLandmarks()) {
               @for (l of filteredLandmarks(); track l.id) {
               <button class="landmark-row" (click)="flyToLandmark(l)">
                 <div class="landmark-row__icon">📍</div>
@@ -378,6 +407,7 @@
               }
               @if (filteredLandmarks().length === 0) {
               <div class="map-card__empty">{{ 'CLIENT.NO_LANDMARKS' | translate }}</div>
+              }
               }
             </div>
             }

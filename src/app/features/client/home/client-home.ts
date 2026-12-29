@@ -23,16 +23,43 @@ import { ClientService } from '@core/services/client.service';
 import { Session } from '@core/auth/session';
 import { ApiError } from '@core/api/api-error';
 import { AssistantConversation, AssistantMessage } from '@core/models/engagement';
-import { LandmarkPin } from '@core/models/catalog';
+import { LandmarkPin, PublicArtisan, PublicGuide } from '@core/models/catalog';
 import { ItinerarySummary } from '@core/models/itinerary';
 import { DashboardUiBridge } from '@shared/ui-bridge';
 import { avatarUrl, formatDate, fullName } from '@shared/utils/display.utils';
-import { Position, RouteStop, dayLines, directionsUrl, distanceLabel, metresBetween, routeStops } from '@shared/utils/place-route';
+import { craftLabelKey } from '@shared/utils/catalog-labels';
+import {
+  Position,
+  RouteStop,
+  StreetLine,
+  dayLines,
+  directionsUrl,
+  distanceLabel,
+  durationLabel,
+  metresBetween,
+  readStreet,
+  routeStops,
+  streetUrl,
+} from '@shared/utils/place-route';
 
 interface ChatLine {
   text: string;
   isTitle: boolean;
 }
+
+/** An artisan or a guide who agreed to be shown on the map. */
+interface PersonPin {
+  id: string;
+  kind: 'ARTISAN' | 'GUIDE';
+  name: string;
+  craft: string | null;
+  city: string | null;
+  latitude: number;
+  longitude: number;
+  directions: string | null;
+  hours: string | null;
+}
+type MapKind = 'LANDMARK' | PersonPin['kind'];
 
 const MARRAKECH: [number, number] = [31.6295, -7.9811];
 
@@ -80,6 +107,13 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   readonly landmarks = signal<LandmarkPin[]>([]);
   readonly selectedCategorie = signal<string | null>(null);
   readonly selectedZone = signal<string | null>(null);
+  readonly people = signal<PersonPin[]>([]);
+  /** What the map shows; `null`: everything. */
+  readonly selectedKind = signal<MapKind | null>(null);
+  readonly mapKinds: readonly MapKind[] = ['LANDMARK', 'ARTISAN', 'GUIDE'];
+  readonly showsLandmarks = computed(() => (this.selectedKind() ?? 'LANDMARK') === 'LANDMARK');
+  /** Under the map, once the traveller asks for the artisans or the guides. */
+  readonly listedPeople = computed(() => (this.showsLandmarks() ? [] : this.people().filter((p) => p.kind === this.selectedKind())));
   readonly landmarkSearch = signal('');
   readonly filteredLandmarks = computed(() => {
     const cat = this.selectedCategorie();
@@ -100,6 +134,12 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   readonly userPosition = signal<Position | null>(null);
   readonly locationRefused = signal(false);
   readonly directionsUrl = directionsUrl;
+  /** The streets of each day, once the router has answered. */
+  readonly streets = signal<ReadonlyMap<number, StreetLine>>(new Map());
+  readonly durationLabel = durationLabel;
+  readonly distanceLabel = distanceLabel;
+  private peopleLayer: Leaflet.LayerGroup | null = null;
+  private readonly peopleMarkers = new Map<string, Leaflet.Marker>();
   private routeLayer: Leaflet.LayerGroup | null = null;
   private routeMarkers: Leaflet.Marker[] = [];
   private userMarker: Leaflet.Marker | null = null;
@@ -137,6 +177,8 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
       },
       error: () => undefined,
     });
+    this.catalog.artisans({ limit: 100 }).subscribe({ next: (p) => this.addPeople(p.items, 'ARTISAN'), error: () => undefined });
+    this.catalog.guides({ limit: 100 }).subscribe({ next: (p) => this.addPeople(p.items, 'GUIDE'), error: () => undefined });
   }
 
   ngAfterViewInit(): void {
@@ -409,13 +451,14 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     this.map = L.map(el, { center: MARRAKECH, zoom: 11, zoomControl: false, attributionControl: true });
     L.control.zoom({ position: 'bottomleft' }).addTo(this.map);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
+      attribution: '&copy; OpenStreetMap, FOSSGIS',
       maxZoom: 18,
     }).addTo(this.map);
     this.mapResizeObserver = new ResizeObserver(() => this.map?.invalidateSize());
     this.mapResizeObserver.observe(el);
     this.map.invalidateSize();
     this.addMarkers(this.filteredLandmarks());
+    this.drawPeople();
     this.drawRoute();
   }
 
@@ -424,7 +467,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     if (!this.map || !L) return;
     this.markers.forEach((m) => m.marker.remove());
     this.markers = [];
-    if (this.route().length > 0) return;
+    if (this.route().length > 0 || !this.showsLandmarks()) return;
     this.markers = pins.map((pin) => {
       const icon = L.divIcon({
         className: 'landmark-marker',
@@ -443,10 +486,71 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     });
   }
 
+  private addPeople(list: (PublicArtisan | PublicGuide)[], kind: PersonPin['kind']): void {
+    const pins = list.flatMap((p): PersonPin[] =>
+      p.visitPoint
+        ? [{ id: p.id, kind, name: fullName(p.firstName, p.lastName), craft: 'craftCategory' in p ? p.craftCategory : null, city: p.city, ...p.visitPoint }]
+        : [],
+    );
+    this.people.update((all) => [...all, ...pins]);
+    this.drawPeople();
+  }
+
+  private shownPeople(): PersonPin[] {
+    const kind = this.selectedKind();
+    const inRoute = new Set(this.route().map((s) => `${s.kind} ${s.refId}`));
+    return this.people().filter((p) => (!kind || p.kind === kind) && !inRoute.has(`${p.kind} ${p.id}`));
+  }
+
+  /** They stay on the map beside a trip: the traveller sees who works along the way. */
+  private drawPeople(): void {
+    const L = this.L;
+    if (!this.map || !L) return;
+    this.peopleLayer?.remove();
+    const layer = L.layerGroup().addTo(this.map);
+    this.peopleLayer = layer;
+    for (const p of this.shownPeople()) {
+      const artisan = p.kind === 'ARTISAN';
+      const icon = L.divIcon({
+        className: 'person-marker',
+        html: `<div class="person-marker__pin person-marker__pin--${artisan ? 'artisan' : 'guide'}">${artisan ? '🏺' : '🧭'}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+        popupAnchor: [0, -16],
+      });
+      const popup = [
+        `<strong>${escapeHtml(p.name)}</strong>`,
+        escapeHtml([this.craftOf(p), p.city].filter(Boolean).join(' · ')),
+        p.directions ? escapeHtml(p.directions) : '',
+        p.hours ? escapeHtml(this.translate.instant('CLIENT.OPENING_HOURS', { hours: p.hours })) : '',
+        `<a href="/${artisan ? 'artisans' : 'guides'}/${encodeURIComponent(p.id)}">${escapeHtml(this.translate.instant('CLIENT.SEE_PROFILE'))}</a>`,
+        `<a href="${directionsUrl(p)}" target="_blank" rel="noopener">${escapeHtml(this.translate.instant('CLIENT.GO_THERE'))}</a>`,
+      ];
+      const marker = L.marker([p.latitude, p.longitude], { icon, title: p.name }).addTo(layer);
+      this.peopleMarkers.set(p.id, marker.bindPopup(popup.filter(Boolean).join('<br/>'), { maxWidth: 260 }));
+    }
+  }
+
+  craftOf(p: PersonPin): string {
+    return this.translate.instant(p.kind === 'ARTISAN' ? craftLabelKey(p.craft) : 'CLIENT.MAP_KIND_GUIDE_ONE') as string;
+  }
+
+  flyToPerson(p: PersonPin): void {
+    this.map?.flyTo([p.latitude, p.longitude], 15, { duration: 1.2 });
+    this.peopleMarkers.get(p.id)?.openPopup();
+  }
+
+  showKind(kind: MapKind | null): void {
+    this.selectedKind.set(kind);
+    this.refit();
+  }
+
   private refit(): void {
     this.closeRoute();
-    const pins = this.filteredLandmarks();
-    this.addMarkers(pins);
+    const landmarks = this.filteredLandmarks();
+    this.addMarkers(landmarks);
+    this.drawPeople();
+    const pins: Position[] = this.showsLandmarks() ? landmarks : this.shownPeople();
     if (pins.length > 0 && this.map && this.L) {
       const bounds = this.L.latLngBounds(pins.map((l) => [l.latitude, l.longitude] as [number, number]));
       this.map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
@@ -518,7 +622,9 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     if (stops.length === 0) return;
     this.route.set(stops);
     this.currentStop.set(0);
+    this.streets.set(new Map());
     this.addMarkers([]);
+    this.drawPeople();
     this.drawRoute();
   }
 
@@ -530,6 +636,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   closeRoute(): void {
     if (this.route().length === 0) return;
     this.route.set([]);
+    this.drawPeople();
     this.routeLayer?.remove();
     this.routeLayer = null;
     this.addMarkers(this.filteredLandmarks());
@@ -542,8 +649,12 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     this.routeLayer?.remove();
     const layer = L.layerGroup().addTo(this.map);
     this.routeLayer = layer;
-    // Dashed: it shows the order of the stops, not the streets.
-    for (const line of dayLines(stops)) L.polyline(line.points, { color: line.color, weight: 4, opacity: 0.75, dashArray: '8 8' }).addTo(layer);
+    // Dashed: the order of the stops only, until the streets are known.
+    const lines = dayLines(stops).map((line) => ({
+      ...line,
+      drawn: L.polyline(line.points, { color: line.color, weight: 4, opacity: 0.75, dashArray: '8 8' }).addTo(layer),
+    }));
+    void this.followStreets(lines, layer);
     this.routeMarkers = stops.map((stop, i) => {
       const icon = L.divIcon({
         className: 'route-marker',
@@ -559,6 +670,28 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
     });
     const bounds = L.latLngBounds(stops.map((s): [number, number] => [s.latitude, s.longitude]));
     this.map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+  }
+
+  /** Replaces each dashed line by the way along the streets. Without an answer, the dashed line stays. */
+  private async followStreets(
+    lines: { day: number; points: [number, number][]; drawn: Leaflet.Polyline }[],
+    layer: Leaflet.LayerGroup,
+  ): Promise<void> {
+    for (const [i, line] of lines.entries()) {
+      // The public router asks for one request a second at most.
+      if (i > 0) await new Promise((resolve) => setTimeout(resolve, 1100));
+      if (this.destroyed || this.routeLayer !== layer) return;
+      const { url, onFoot } = streetUrl(line.points);
+      try {
+        const response = await fetch(url, { signal: AbortSignal.timeout(8000), credentials: 'omit', referrerPolicy: 'origin' });
+        const street = response.ok ? readStreet(await response.json(), onFoot) : null;
+        if (!street || this.destroyed || this.routeLayer !== layer) continue;
+        line.drawn.setLatLngs(street.points).setStyle({ dashArray: '', opacity: 0.85, weight: 5 });
+        this.streets.update((all) => new Map(all).set(line.day, street));
+      } catch {
+        // Offline, too slow or refused: the order of the stops is still shown.
+      }
+    }
   }
 
   goToStop(index: number): void {

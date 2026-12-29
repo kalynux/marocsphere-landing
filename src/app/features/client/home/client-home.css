@@ -762,6 +762,7 @@
 }
 
 .landmark-row {
+  flex: none;
   min-height: 42px;
   padding: 6px 8px;
   display: flex;
