@@ -507,7 +507,7 @@
     "DAYS": "{{count}} d",
     "GREETING": "Hello {{name}}! How can I help you plan your Moroccan journey today?",
     "TYPING": "✍️ The assistant is thinking...",
-    "ASSISTANT_UNAVAILABLE": "The assistant is temporarily unavailable. Please try again.",
+    "ASSISTANT_UNAVAILABLE": "The assistant does not answer: nothing is lost, your question is still here. Try again.",
     "CHAT_PLACEHOLDER": "Ask your AI guide anything...",
     "TRY_ASKING": "Try asking:",
     "SUGGESTION_1": "What are the best things to do in Marrakech?",
@@ -551,7 +551,6 @@
     "PLACE_UNVERIFIED": "Not yet verified by MarocSphere",
     "SHARE_LOCATION": "Show me on the map. Your location stays on this device.",
     "LOCATION_REFUSED": "Location not available. Allow it in your browser.",
-    "LOAD_ERROR_1": "Could not load your itineraries and reservations.",
     "NEW_CONVERSATION": "New conversation",
     "CHIP_1": "Plan a 3-day Marrakech trip",
     "CHIP_2": "Find local food experiences",
@@ -560,12 +559,14 @@
     "SOURCES": "Sources",
     "SAVE_ITINERARY": "Save this itinerary",
     "ITINERARY_SAVED": "Itinerary saved",
-    "ITINERARY_SAVE_ERROR": "The itinerary could not be saved.",
-    "ASSISTANT_BUSY": "Too many messages at once. Wait a moment.",
-    "ASSISTANT_DAY_USED": "You have asked all your questions for today. Come back in {{hours}} h. In an emergency: 19 for the police, 15 for an ambulance.",
+    "ITINERARY_SAVE_ERROR": "This trip can no longer be saved as it is: one of its stops is no longer offered.",
+    "ASSISTANT_BUSY": "Too many messages at once. Try again in {{wait}}.",
+    "ASSISTANT_DAY_USED": "You have asked all your questions for today. Come back in {{wait}}. In an emergency: 19 for the police, 15 for an ambulance.",
     "SEE_ALL": "See all",
     "MY_ITINERARIES": "My itineraries",
-    "OPENING_HOURS": "Hours: {{hours}}"
+    "OPENING_HOURS": "Hours: {{hours}}",
+    "HOME_INTRO": "Prepare your trip: places to see, artisans and guides, your bookings.",
+    "ASSISTANT_EXAMPLES": "Test site: the assistant’s answers are examples."
   },
   "PRODUCT_DETAILS": {
     "MARKETPLACE": "Marketplace",
@@ -780,7 +781,8 @@
     "LOG_OUT": "Log out",
     "MARK_ALL_READ": "Mark all as read",
     "MENU": "Menu",
-    "NO_NOTIFICATIONS": "No notifications"
+    "NO_NOTIFICATIONS": "No notifications",
+    "HOME": "Home"
   },
   "RATING": {
     "NEW": "New",
@@ -876,7 +878,8 @@
     "PASSWORD_WRONG": "The current password is incorrect.",
     "PASSWORD_CHANGED": "Password changed.",
     "ERROR_FORM": "Check the form fields.",
-    "NO_REVIEWS": "You have not written any review yet."
+    "NO_REVIEWS": "You have not written any review yet.",
+    "ADDRESS_LIMIT": "You have 10 addresses, the maximum. Delete one to add another."
   },
   "GUIDE_PROFILE": {
     "ABOUT": "About",
@@ -1072,7 +1075,7 @@
     "DAYS": "{{count}} day(s)",
     "PROBLEM_NO_PICKUP_ADDRESS": "This artisan cannot ship yet.",
     "PROBLEM_NO_EXPORT": "This artisan does not ship outside Morocco.",
-    "PROBLEM_NO_CUSTOMS_DATA": "This artisan has not filled in the customs information yet: delivery outside Morocco is not possible.",
+    "PROBLEM_NO_CUSTOMS_DATA": "A product cannot leave Morocco yet: choose another address or remove it.",
     "DUTIES": "Outside Morocco, import duties and taxes are paid by the recipient on delivery.",
     "ITEMS_TOTAL": "Items",
     "TOTAL": "Total",
@@ -1084,7 +1087,10 @@
     "PAID_TEXT": "Payment received. Orders placed: {{count}}. Each artisan is preparing your parcel.",
     "PAY_BEFORE": "Pay before {{date}}, or the order is cancelled.",
     "THANK_YOU": "Thank you for your order!",
-    "YOUR_ORDERS": "Your orders"
+    "YOUR_ORDERS": "Your orders",
+    "ITEM_NO_CUSTOMS_DATA": "This product cannot be sent outside Morocco yet.",
+    "SHIPPING_UNAVAILABLE": "The carrier does not answer. Try again in a moment.",
+    "PAYMENT_UNAVAILABLE": "The payment could not start: nothing is ordered. Try again in a moment."
   },
   "PAYMENT": {
     "TITLE": "Payment",
@@ -1125,11 +1131,13 @@
     "PICK_TIME": "Choose a date and a time.",
     "BOOKING": "Booking…",
     "BOOK_AND_PAY": "Book and pay",
-    "HOLD_NOTE": "The time is held for you while you pay. The host then has a set time to accept; if they decline or do not answer, you are refunded.",
+    "HOLD_NOTE": "The time is held for you while you pay. Your card is held, not charged: it is charged only if the host accepts. If they decline or do not answer, nothing is charged.",
     "NOT_FOUND": "This offer cannot be found.",
     "NOT_BOOKABLE": "This offer cannot be booked online right now.",
     "SLOT_GONE": "This time was just taken. Please choose another one.",
-    "ERROR_FORM": "Please check the date, the time and the number of participants."
+    "ERROR_FORM": "Please check the date, the time and the number of participants.",
+    "SLOT_FULL": "Only {{count}} place(s) left at this time.",
+    "PAYMENT_UNAVAILABLE": "The payment could not start: nothing is booked. Try again in a moment."
   },
   "BOOKINGS": {
     "TITLE": "My bookings",
@@ -1167,7 +1175,8 @@
     "CANCEL_YES": "Yes, cancel",
     "CANCEL_NO": "No, keep it",
     "CANNOT_CANCEL": "It can no longer be cancelled.",
-    "CALL": "Phone"
+    "CALL": "Phone",
+    "FILTER_WAITING": "Waiting"
   },
   "BOOKING_STATUS": {
     "PENDING_PAYMENT": "To pay",
@@ -1440,5 +1449,8 @@
     "NOT_ALLOWED": "You cannot report what is yours.",
     "GONE": "It is no longer online.",
     "FORBIDDEN": "Your account cannot send reports."
+  },
+  "ITINERARY": {
+    "LIMIT_REACHED": "You already have 100 trips. Delete some to add more."
   }
 }

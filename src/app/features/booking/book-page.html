@@ -11,6 +11,7 @@
     } @else if (loadError()) {
     <div class="p-6 rounded-3xl bg-card border border-border text-center flex flex-col items-center gap-3" role="alert">
       <p>{{ loadError() | translate }}</p>
+      <button type="button" (click)="load(from())" class="text-sm underline font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
       <a routerLink="/marketplace" class="text-sm underline">{{ 'CART.BROWSE' | translate }}</a>
     </div>
     } @else if (slots(); as s) {
@@ -97,7 +98,7 @@
         <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-3 text-sm">
           <h2 class="font-heading font-bold text-lg">{{ 'BOOK.SUMMARY' | translate }}</h2>
           @if (start(); as c) {
-          <div class="flex justify-between"><span class="text-muted-foreground">{{ 'BOOK.DATE' | translate }}</span><span>{{ day() }}</span></div>
+          <div class="flex justify-between"><span class="text-muted-foreground">{{ 'BOOK.DATE' | translate }}</span><span>{{ c.startAt | msDate }}</span></div>
           <div class="flex justify-between"><span class="text-muted-foreground">{{ 'BOOK.TIME' | translate }}</span><span>{{ time(c.startAt) }} – {{ time(c.endAt) }}</span></div>
           } @else {
           <p class="text-xs text-muted-foreground">{{ 'BOOK.PICK_TIME' | translate }}</p>
@@ -106,7 +107,7 @@
           @if (hourly()) { <div class="flex justify-between"><span class="text-muted-foreground">{{ 'BOOK.HOURS' | translate }}</span><span>{{ hours() }}</span></div> }
           <div class="flex justify-between text-base font-extrabold border-t border-border pt-3"><span>{{ 'CHECKOUT.TOTAL' | translate }}</span><span class="text-primary">{{ total() | mad }}</span></div>
           @if (stage() === 'choose') {
-          @if (error()) { <p class="text-xs text-red-600" role="alert">{{ error() | translate }}</p> }
+          <app-form-error [text]="error()" />
           <button type="button" (click)="book()" [disabled]="!start() || booking()"
             class="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold disabled:opacity-50">
             {{ (booking() ? 'BOOK.BOOKING' : 'BOOK.BOOK_AND_PAY') | translate }}

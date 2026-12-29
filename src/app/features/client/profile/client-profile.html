@@ -79,7 +79,7 @@
             <p class="text-2xl font-extrabold mt-2">{{ stats().orders }}</p>
             <p class="text-xs text-muted-foreground">{{ 'CLIENT_PROFILE.STAT_ORDERS' | translate }}</p>
           </a>
-          <a routerLink="/account" class="bg-card border border-border rounded-2xl p-4 hover:shadow-md transition-all">
+          <a routerLink="/account/itineraries" class="bg-card border border-border rounded-2xl p-4 hover:shadow-md transition-all">
             <iconify-icon icon="lucide:map" class="text-sky-600 text-xl"></iconify-icon>
             <p class="text-2xl font-extrabold mt-2">{{ stats().itineraries }}</p>
             <p class="text-xs text-muted-foreground">{{ 'CLIENT_PROFILE.STAT_ITINERARIES' | translate }}</p>
@@ -132,7 +132,7 @@
         <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4">
           <div class="flex items-center justify-between gap-3">
             <h2 class="font-heading font-bold text-lg">{{ 'CLIENT_PROFILE.TAB_ADDRESSES' | translate }}</h2>
-            @if (editingAddressId() === null) {
+            @if (editingAddressId() === null && addresses().length < maxAddresses) {
             <button type="button" (click)="editAddress(null)" class="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold flex items-center gap-1">
               <iconify-icon icon="lucide:plus"></iconify-icon> {{ 'CLIENT_PROFILE.ADD_ADDRESS' | translate }}
             </button>
@@ -143,6 +143,7 @@
           <app-address-form [address]="editingAddress()" [makeDefault]="addresses().length === 0" (saved)="addressSaved()" (cancelled)="cancelAddress()" />
           }
 
+          @if (addresses().length >= maxAddresses) { <p class="text-sm text-muted-foreground">{{ 'CLIENT_PROFILE.ADDRESS_LIMIT' | translate }}</p> }
           @if (addresses().length === 0 && editingAddressId() === null) {
           <p class="text-sm text-muted-foreground">{{ 'CLIENT_PROFILE.NO_ADDRESS' | translate }}</p>
           }

@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { Stripe, StripeElements } from '@stripe/stripe-js';
+import { ApiError } from '@core/api/api-error';
 import { PaymentsService } from '@core/payments/payments.service';
 import { FakeResult } from '@core/models/commerce';
 import { Money } from '@core/models/catalog';
@@ -95,9 +96,11 @@ export class PaymentPanel {
             this.paid.emit('failed');
         }
       },
-      error: () => {
+      error: (err: unknown) => {
         this.busy.set(false);
-        this.error.set('PAYMENT.ERROR');
+        // Paid, declined or expired already: the booking or the order says which.
+        if (ApiError.from(err).code === 'PAYMENT_NOT_PAYABLE') this.paid.emit('canceled');
+        else this.error.set('PAYMENT.ERROR');
       },
     });
   }

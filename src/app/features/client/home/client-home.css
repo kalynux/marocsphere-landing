@@ -1512,6 +1512,9 @@
 @media (max-width: 768px) {
   .sidebar-fab {
     display: flex;
+    top: calc(var(--banners, 0px) + var(--cl-offset, 52px) + 12px);
+    bottom: auto;
+    inset-inline: auto 60px;
   }
 
   .chat-card {

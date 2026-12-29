@@ -4,8 +4,15 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ClientService } from '@core/services/client.service';
 import { Session } from '@core/auth/session';
 import { ApiError } from '@core/api/api-error';
+import { ErrorTexts } from '@core/api/error-texts';
 import { Address, AddressRequest } from '@core/models/account';
+import { FieldError } from '@shared/components/field-error/field-error';
+import { FormError } from '@shared/components/form-error/form-error';
+import { markRefused } from '@shared/utils/form-checks';
 import { fullName } from '@shared/utils/display.utils';
+
+/** The API keeps ten addresses per client. */
+export const MAX_ADDRESSES = 10;
 
 /** Countries offered; the checkout quote says which ones each artisan ships to. */
 export const COUNTRY_CODES = ['MA', 'FR', 'ES', 'PT', 'IT', 'DE', 'BE', 'NL', 'LU', 'CH', 'AT', 'GB', 'IE', 'SE', 'DK', 'NO', 'US', 'CA', 'AE', 'SA', 'QA'];
@@ -13,7 +20,7 @@ export const COUNTRY_CODES = ['MA', 'FR', 'ES', 'PT', 'IT', 'DE', 'BE', 'NL', 'L
 /** Adds or edits one of the client's delivery addresses, and says when it is saved. */
 @Component({
   selector: 'app-address-form',
-  imports: [ReactiveFormsModule, TranslatePipe],
+  imports: [ReactiveFormsModule, TranslatePipe, FieldError, FormError],
   templateUrl: './address-form.html',
 })
 export class AddressForm {
@@ -27,6 +34,7 @@ export class AddressForm {
   private readonly session = inject(Session);
   private readonly translate = inject(TranslateService);
   private readonly fb = inject(FormBuilder);
+  private readonly texts = inject(ErrorTexts);
 
   readonly countryCodes = COUNTRY_CODES;
   readonly saving = signal(false);
@@ -111,8 +119,8 @@ export class AddressForm {
       },
       error: (err: unknown) => {
         this.saving.set(false);
-        const code = ApiError.from(err).code;
-        this.error.set(code === 'VALIDATION_ERROR' ? 'CLIENT_PROFILE.ERROR_FORM' : code === 'NETWORK_ERROR' ? 'COMMON.ERROR_NETWORK' : 'COMMON.ERROR_GENERIC');
+        markRefused(this.form, ApiError.from(err).fields);
+        this.error.set(this.texts.of(err, { VALIDATION_ERROR: 'CLIENT_PROFILE.ERROR_FORM', CLIENT_ADDRESS_LIMIT_REACHED: 'CLIENT_PROFILE.ADDRESS_LIMIT' }));
       },
     });
   }

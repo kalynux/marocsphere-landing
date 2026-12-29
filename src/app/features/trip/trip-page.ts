@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type * as Leaflet from 'leaflet';
 import { ApiError } from '@core/api/api-error';
+import { ErrorTexts } from '@core/api/error-texts';
 import { SharedTrip } from '@core/models/itinerary';
 import { injectNotFound } from '@core/seo/not-found';
 import { SeoService } from '@core/seo/seo.service';
@@ -26,7 +27,7 @@ const PAGES: Record<string, string> = { ARTISAN: '/artisans', GUIDE: '/guides', 
       }
       @if (tripRes.error()) {
         <div class="py-16 text-center">
-          <p class="font-semibold">{{ (missing() ? 'SHARE.NOT_FOUND' : 'COMMON.ERROR_GENERIC') | translate }}</p>
+          <p class="font-semibold">{{ failure() | translate }}</p>
           @if (!missing()) { <button type="button" (click)="tripRes.reload()" class="mt-3 underline font-semibold">{{ 'COMMON.RETRY' | translate }}</button> }
         </div>
       }
@@ -70,6 +71,7 @@ export class TripPage implements OnDestroy {
   private readonly seo = inject(SeoService);
   private readonly translate = inject(TranslateService);
   private readonly notFound = injectNotFound();
+  private readonly texts = inject(ErrorTexts);
   private readonly mapElement = viewChild<ElementRef<HTMLElement>>('map');
   private map: Leaflet.Map | null = null;
   private drawing = 0;
@@ -81,6 +83,7 @@ export class TripPage implements OnDestroy {
     const error = this.tripRes.error();
     return !!error && ApiError.from(error).status === 404;
   });
+  protected readonly failure = computed(() => this.texts.of(this.tripRes.error(), { NOT_FOUND: 'SHARE.NOT_FOUND' }));
   /** The stops whose point is known, numbered as on the map. */
   protected readonly pins = computed(() =>
     routeStops(

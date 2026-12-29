@@ -27,8 +27,8 @@
         [attr.aria-current]="cockpitActive() === 'dashboard' ? 'page' : null"
         (click)="closeMobileMenu()"
       >
-        <iconify-icon icon="lucide:sparkles"></iconify-icon>
-        <span>{{ 'CLIENT.AI_GUIDE' | translate }}</span>
+        <iconify-icon [icon]="assistantOn() ? 'lucide:sparkles' : 'lucide:house'"></iconify-icon>
+        <span>{{ (assistantOn() ? 'CLIENT.AI_GUIDE' : 'CLIENT_HEADER.HOME') | translate }}</span>
       </a>
       @if (showChatTools()) {
         <button

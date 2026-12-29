@@ -5,11 +5,22 @@ import { ClientService } from '@core/services/client.service';
 import { OrdersService } from '@core/services/orders.service';
 import { CartService } from '@core/services/cart.service';
 import { ApiError } from '@core/api/api-error';
+import { ErrorTexts } from '@core/api/error-texts';
 import { Address } from '@core/models/account';
 import { Quote } from '@core/models/commerce';
-import { AddressForm } from '@shared/components/address-form/address-form';
+import { AddressForm, MAX_ADDRESSES } from '@shared/components/address-form/address-form';
+import { FormError } from '@shared/components/form-error/form-error';
+import { Photo } from '@shared/components/photo';
 import { MadPipe } from '@shared/pipes/mad.pipe';
-import { imageOr } from '@shared/utils/display.utils';
+
+const ERRORS: Record<string, string> = {
+  CHECKOUT_CART_NOT_READY: 'CHECKOUT.CART_NOT_READY',
+  CART_NOT_ENOUGH_STOCK: 'CHECKOUT.CART_NOT_READY',
+  CHECKOUT_NOT_SHIPPABLE: 'CHECKOUT.NOT_SHIPPABLE',
+  SHIPPING_UNAVAILABLE: 'CHECKOUT.SHIPPING_UNAVAILABLE',
+  PAYMENT_UNAVAILABLE: 'CHECKOUT.PAYMENT_UNAVAILABLE',
+  VALIDATION_ERROR: 'CHECKOUT.CHOOSE_ADDRESS',
+};
 
 /**
  * Checkout, step 1: choose where to deliver, see the price with shipping per artisan, then place
@@ -17,7 +28,7 @@ import { imageOr } from '@shared/utils/display.utils';
  */
 @Component({
   selector: 'app-checkout-page',
-  imports: [RouterLink, TranslatePipe, MadPipe, AddressForm],
+  imports: [RouterLink, TranslatePipe, MadPipe, AddressForm, FormError, Photo],
   templateUrl: './checkout-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
@@ -27,6 +38,7 @@ export class CheckoutPage implements OnInit {
   private readonly cart = inject(CartService);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
+  private readonly texts = inject(ErrorTexts);
 
   readonly addresses = signal<Address[]>([]);
   readonly selectedId = signal<string | null>(null);
@@ -37,9 +49,15 @@ export class CheckoutPage implements OnInit {
   readonly placing = signal(false);
   readonly error = signal('');
   readonly canPlace = computed(() => !!this.quote()?.shippable && !!this.quote()?.quoteId && !this.quoting());
-  readonly imageOr = imageOr;
+  protected readonly maxAddresses = MAX_ADDRESSES;
 
   ngOnInit(): void {
+    this.loadAddresses();
+  }
+
+  loadAddresses(): void {
+    this.loadingAddresses.set(true);
+    this.error.set('');
     this.client.addresses().subscribe({
       next: (list) => {
         this.addresses.set(list);
@@ -48,9 +66,9 @@ export class CheckoutPage implements OnInit {
         if (chosen?.id) this.select(chosen.id);
         else this.addingAddress.set(true);
       },
-      error: () => {
+      error: (err: unknown) => {
         this.loadingAddresses.set(false);
-        this.error.set('COMMON.ERROR_GENERIC');
+        this.error.set(this.texts.of(err));
       },
     });
   }
@@ -66,11 +84,17 @@ export class CheckoutPage implements OnInit {
     if (address.id) this.select(address.id);
   }
 
-  requote(): void {
+  /** Asks again for what failed. */
+  retry(): void {
+    if (this.selectedId()) this.requote();
+    else this.loadAddresses();
+  }
+
+  requote(keepError = false): void {
     const id = this.selectedId();
     if (!id) return;
     this.quoting.set(true);
-    this.error.set('');
+    if (!keepError) this.error.set('');
     this.orders.quote(id).subscribe({
       next: (q) => {
         this.quote.set(q);
@@ -79,7 +103,7 @@ export class CheckoutPage implements OnInit {
       error: (err: unknown) => {
         this.quoting.set(false);
         this.quote.set(null);
-        this.handle(err);
+        this.error.set(this.texts.of(err, ERRORS));
       },
     });
   }
@@ -98,12 +122,12 @@ export class CheckoutPage implements OnInit {
       error: (err: unknown) => {
         this.placing.set(false);
         const code = ApiError.from(err).code;
-        if (code === 'CHECKOUT_QUOTE_EXPIRED' || code === 'CHECKOUT_QUOTE_STALE') {
+        if (['CHECKOUT_QUOTE_EXPIRED', 'CHECKOUT_QUOTE_STALE', 'NOT_FOUND'].includes(code)) {
           this.error.set('CHECKOUT.QUOTE_CHANGED');
-          this.requote();
+          this.requote(true);
           return;
         }
-        this.handle(err);
+        this.error.set(this.texts.of(err, ERRORS));
       },
     });
   }
@@ -113,22 +137,6 @@ export class CheckoutPage implements OnInit {
       return new Intl.DisplayNames([this.translate.getCurrentLang() || 'fr'], { type: 'region' }).of(code) ?? code;
     } catch {
       return code;
-    }
-  }
-
-  private handle(err: unknown): void {
-    switch (ApiError.from(err).code) {
-      case 'CHECKOUT_CART_NOT_READY':
-        this.error.set('CHECKOUT.CART_NOT_READY');
-        break;
-      case 'CHECKOUT_NOT_SHIPPABLE':
-        this.error.set('CHECKOUT.NOT_SHIPPABLE');
-        break;
-      case 'NETWORK_ERROR':
-        this.error.set('COMMON.ERROR_NETWORK');
-        break;
-      default:
-        this.error.set('COMMON.ERROR_GENERIC');
     }
   }
 }

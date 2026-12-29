@@ -12,7 +12,7 @@ import { Session } from '@core/auth/session';
 import { LanguageService } from '@core/i18n/language.service';
 import { ApiError } from '@core/api/api-error';
 import { Address, ClientProfile } from '@core/models/account';
-import { AddressForm } from '@shared/components/address-form/address-form';
+import { AddressForm, MAX_ADDRESSES } from '@shared/components/address-form/address-form';
 
 import { FieldError } from '@shared/components/field-error/field-error';
 import { FormError } from '@shared/components/form-error/form-error';
@@ -90,6 +90,7 @@ export class ClientProfilePage implements OnInit {
   });
 
   readonly initials = initials;
+  protected readonly maxAddresses = MAX_ADDRESSES;
 
   ngOnInit(): void {
     this.load();

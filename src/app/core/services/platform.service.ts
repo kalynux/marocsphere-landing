@@ -21,6 +21,8 @@ export class PlatformService {
   /** False until the API answered or failed: the client's home waits for it, or an assistant that is off would show for a moment. */
   readonly known = this.answered.asReadonly();
   readonly testSite = computed(() => isTestSite(this.platform()?.simulated ?? []));
+  /** The answers of the assistant are examples: it must say so. */
+  readonly assistantSimulated = computed(() => (this.platform()?.simulated ?? []).includes('ASSISTANT'));
   readonly assistantOff = computed(() => (this.platform()?.disabled ?? []).includes('ASSISTANT'));
 
   constructor() {

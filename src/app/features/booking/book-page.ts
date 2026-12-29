@@ -5,9 +5,12 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { BookingsService } from '@core/services/bookings.service';
 import { PaymentsService } from '@core/payments/payments.service';
 import { ApiError } from '@core/api/api-error';
+import { ErrorTexts } from '@core/api/error-texts';
+import { localeOf } from '@core/i18n/locale';
+import { FormError } from '@shared/components/form-error/form-error';
 import { BookingCreated, OfferingType, Slots } from '@core/models/commerce';
 import { PaymentOutcome, PaymentPanel } from '@shared/components/payment-panel/payment-panel';
-import { DurationPipe } from '@shared/pipes/date-time.pipe';
+import { DatePipe, DurationPipe } from '@shared/pipes/date-time.pipe';
 import { MadPipe } from '@shared/pipes/mad.pipe';
 
 const TYPES: Record<string, OfferingType> = { workshop: 'WORKSHOP', experience: 'EXPERIENCE', guide: 'GUIDE' };
@@ -56,7 +59,7 @@ type Stage = 'choose' | 'pay' | 'invalid';
 /** Book a workshop, an experience or a private tour: pick a time, then pay to hold it. */
 @Component({
   selector: 'app-book-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, MadPipe, DurationPipe, PaymentPanel],
+  imports: [FormsModule, RouterLink, TranslatePipe, MadPipe, DatePipe, DurationPipe, FormError, PaymentPanel],
   templateUrl: './book-page.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
@@ -66,6 +69,7 @@ export class BookPage {
   private readonly bookings = inject(BookingsService);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
+  private readonly texts = inject(ErrorTexts);
 
   readonly offeringType = computed<OfferingType | null>(() => TYPES[this.type()] ?? null);
   readonly from = signal('');
@@ -167,11 +171,16 @@ export class BookPage {
         this.keepChoice();
       },
       error: (e) => {
-        const err = ApiError.from(e);
-        this.loadError.set(err.status === 404 ? 'BOOK.NOT_FOUND' : err.code === 'BOOKING_NOT_BOOKABLE' ? 'BOOK.NOT_BOOKABLE' : 'COMMON.ERROR_GENERIC');
+        this.loadError.set(this.texts.of(e, { NOT_FOUND: 'BOOK.NOT_FOUND', BOOKING_NOT_BOOKABLE: 'BOOK.NOT_BOOKABLE' }));
         this.loading.set(false);
       },
     });
+  }
+
+  /** The chosen time is gone, or has fewer places: the choice starts again. */
+  private reloadTimes(): void {
+    this.start.set(null);
+    this.load(this.from());
   }
 
   today(): string {
@@ -213,12 +222,12 @@ export class BookPage {
   }
 
   time(iso: string): string {
-    return new Intl.DateTimeFormat(this.translate.getCurrentLang() || 'fr', { timeZone: this.zone(), hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+    return new Intl.DateTimeFormat(localeOf(this.translate.getCurrentLang()), { timeZone: this.zone(), hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
   }
 
   dayLabel(date: string): { weekday: string; day: string; month: string } {
     const d = new Date(`${date}T12:00:00Z`);
-    const lang = this.translate.getCurrentLang() || 'fr';
+    const lang = localeOf(this.translate.getCurrentLang());
     return {
       weekday: new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' }).format(d),
       day: new Intl.DateTimeFormat(lang, { day: 'numeric', timeZone: 'UTC' }).format(d),
@@ -251,18 +260,17 @@ export class BookPage {
         error: (e) => {
           this.booking.set(false);
           const err = ApiError.from(e);
-          switch (err.code) {
-            case 'BOOKING_SLOT_UNAVAILABLE':
-            case 'BOOKING_SLOT_FULL':
-              this.error.set('BOOK.SLOT_GONE');
-              this.load(this.from());
-              break;
-            case 'BOOKING_NOT_BOOKABLE':
-              this.error.set('BOOK.NOT_BOOKABLE');
-              break;
-            default:
-              this.error.set(err.status === 0 ? 'COMMON.ERROR_NETWORK' : err.status === 400 ? 'BOOK.ERROR_FORM' : 'COMMON.ERROR_GENERIC');
-          }
+          this.error.set(
+            this.texts.of(err, {
+              BOOKING_SLOT_UNAVAILABLE: 'BOOK.SLOT_GONE',
+              BOOKING_SLOT_FULL: this.translate.instant('BOOK.SLOT_FULL', { count: err.details?.['seatsLeft'] ?? 0 }) as string,
+              BOOKING_NOT_BOOKABLE: 'BOOK.NOT_BOOKABLE',
+              NOT_FOUND: 'BOOK.NOT_FOUND',
+              VALIDATION_ERROR: 'BOOK.ERROR_FORM',
+              PAYMENT_UNAVAILABLE: 'BOOK.PAYMENT_UNAVAILABLE',
+            }),
+          );
+          if (err.code === 'BOOKING_SLOT_UNAVAILABLE' || err.code === 'BOOKING_SLOT_FULL') this.reloadTimes();
         },
       });
   }

@@ -6,6 +6,7 @@ import { filter } from 'rxjs';
 import { Session } from '@core/auth/session';
 import { CartService } from '@core/services/cart.service';
 import { NotificationsService } from '@core/services/notifications.service';
+import { PlatformService } from '@core/services/platform.service';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher';
 import { DashboardUiBridge } from '../../ui-bridge';
 import { initials } from '../../utils/display.utils';
@@ -33,6 +34,9 @@ export class ClientHeader {
   readonly mobileOpen = signal(false);
 
   private readonly currentUrl = signal(this.router.url);
+  private readonly platform = inject(PlatformService);
+  /** The assistant can be turned off: `/account` is then a home without a chat. */
+  protected readonly assistantOn = computed(() => this.platform.known() && !this.platform.assistantOff());
 
   /** Active sidebar entry, from the current URL. */
   readonly cockpitActive = computed(() => {
@@ -51,7 +55,7 @@ export class ClientHeader {
   });
 
   /** Dashboard-only tools (conversations overlay, new chat). */
-  readonly showChatTools = computed(() => this.cockpitActive() === 'dashboard');
+  readonly showChatTools = computed(() => this.assistantOn() && this.cockpitActive() === 'dashboard');
 
   readonly userMenuWrap = viewChild<ElementRef<HTMLElement>>('userMenuWrap');
   readonly mobileWrap = viewChild<ElementRef<HTMLElement>>('mobileWrap');

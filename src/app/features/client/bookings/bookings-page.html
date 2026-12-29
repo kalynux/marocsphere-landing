@@ -15,11 +15,7 @@
       }
     </div>
 
-    @if (error()) {
-    <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between" role="alert">
-      {{ 'COMMON.ERROR_GENERIC' | translate }} <button type="button" (click)="load(1)" class="underline font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
-    </div>
-    } @else if (!loading() && !items().length) {
+    @if (list.empty()) {
     <div class="p-10 rounded-3xl bg-card border border-border text-center flex flex-col items-center gap-3">
       <iconify-icon icon="lucide:calendar-x" class="text-4xl text-muted-foreground"></iconify-icon>
       <p class="font-semibold">{{ 'BOOKINGS.EMPTY' | translate }}</p>
@@ -28,7 +24,7 @@
     }
 
     <ul class="flex flex-col gap-3">
-      @for (r of items(); track r.id) {
+      @for (r of list.items(); track r.id) {
       <li>
         <a [routerLink]="['/account/bookings', r.id]" class="bg-card border border-border rounded-2xl p-4 flex items-center gap-4 hover:border-primary transition-colors">
           <span class="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -36,7 +32,7 @@
           </span>
           <span class="flex-1 min-w-0 flex flex-col gap-0.5">
             <span class="font-semibold truncate">{{ r.title }}</span>
-            <span class="text-xs text-muted-foreground">{{ r.startAt | msDateTime }} · {{ r.provider.name }}</span>
+            <span class="text-xs text-muted-foreground">{{ r.startAt | msDateTime }} · {{ r.provider.name || ('MY_REVIEWS.CLOSED_ACCOUNT' | translate) }}</span>
             <span class="text-[11px] text-muted-foreground">{{ r.reference }}</span>
           </span>
           <span class="flex flex-col items-end gap-1 shrink-0">
@@ -48,9 +44,6 @@
       }
     </ul>
 
-    @if (loading()) { <p class="text-center text-muted-foreground text-sm" role="status">{{ 'COMMON.LOADING' | translate }}</p> }
-    @if (!loading() && page() < pages()) {
-    <button type="button" (click)="more()" class="mx-auto px-5 py-2.5 rounded-xl border border-border text-sm font-semibold hover:border-primary">{{ 'COMMON.LOAD_MORE' | translate }}</button>
-    }
+    <app-list-foot [list]="list" />
   </main>
 </div>

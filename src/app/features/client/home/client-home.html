@@ -3,8 +3,9 @@
     <div class="dashboard-loading">{{ 'CLIENT.LOADING' | translate }}</div>
   }
   @if (errorMessage()) {
-    <div class="dashboard-error" role="alert">
-      {{ errorMessage() }}
+    <div class="dashboard-error">
+      <app-form-error [text]="errorMessage()" />
+      <button type="button" (click)="loadDashboard()" class="mt-2 underline text-sm font-semibold">{{ 'COMMON.RETRY' | translate }}</button>
     </div>
   }
 
@@ -15,8 +16,8 @@
 
   <div class="dashboard-body">
     <!-- Mobile conversations toggle -->
-    @if (!sidebarOpen) {
-      <button class="sidebar-fab" (click)="toggleSidebar()">
+    @if (!sidebarOpen && assistantOn()) {
+      <button class="sidebar-fab" (click)="toggleSidebar()" [attr.aria-label]="'CLIENT.CONVERSATIONS' | translate">
         <iconify-icon icon="lucide:message-circle"></iconify-icon>
       </button>
     }
@@ -81,6 +82,22 @@
     <main class="main-content">
       <div class="content-grid">
         <!-- AI Chat Card -->
+        @if (platform.known() && !assistantOn()) {
+        <section class="chat-card p-6 gap-5">
+          <div>
+            <h1 class="chat-title">{{ 'CLIENT.COCKPIT_HEADING' | translate:{ name: greetingName() } }}</h1>
+            <p class="mt-2 text-sm text-muted-foreground">{{ 'CLIENT.HOME_INTRO' | translate }}</p>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            @for (link of links; track link.key) {
+            <a [routerLink]="link.path" class="flex items-center gap-3 p-4 rounded-2xl border border-border bg-background text-sm font-semibold hover:border-primary">
+              <iconify-icon [icon]="link.icon" class="text-xl text-primary"></iconify-icon> {{ link.key | translate }}
+            </a>
+            }
+          </div>
+        </section>
+        }
+        @if (assistantOn()) {
         <section class="chat-card">
           <!-- Chat Header -->
           <div class="chat-header">
@@ -93,7 +110,7 @@
                 <p class="chat-subtitle">{{ 'CLIENT.COCKPIT_INTRO' | translate }}</p>
               </div>
             </div>
-            <button class="chat-header-action" (click)="resetChat()" [attr.aria-label]="'Reset chat'">
+            <button class="chat-header-action" (click)="resetChat()" [attr.aria-label]="'CLIENT.NEW_CHAT' | translate" [title]="'CLIENT.NEW_CHAT' | translate">
               <iconify-icon icon="lucide:refresh-cw"></iconify-icon>
             </button>
           </div>
@@ -175,11 +192,7 @@
                         @for (product of msg.products; track product.id) {
                           <li>
                             <a [routerLink]="['/products', product.id]" class="flex items-center gap-3 p-2 rounded-xl border border-border bg-background hover:border-primary">
-                              @if (product.coverUrl) {
-                                <img [src]="product.coverUrl" alt="" class="w-14 h-14 shrink-0 rounded-lg object-cover" loading="lazy" decoding="async" />
-                              } @else {
-                                <span class="w-14 h-14 shrink-0 rounded-lg bg-muted flex items-center justify-center text-xl text-primary"><iconify-icon icon="lucide:shopping-bag"></iconify-icon></span>
-                              }
+                              <app-photo [sizes]="product.coverSizes" [url]="product.coverUrl" width="56px" class="w-14 h-14 shrink-0 rounded-lg overflow-hidden" />
                               <span class="min-w-0 flex-1">
                                 <span class="block text-sm font-semibold text-foreground">{{ product.name }}</span>
                                 <span class="block text-xs text-muted-foreground">{{ product.artisan.firstName }} {{ product.artisan.lastName }}@if (product.artisan.city) { · {{ product.artisan.city }} }</span>
@@ -194,7 +207,7 @@
                       </ul>
                     }
                     @if (msg.places?.length) {
-                      <button type="button" (click)="showPlaces(msg); scrollToMap()" class="mt-2 mr-2 px-3 py-1.5 rounded-lg border border-primary text-primary text-xs font-semibold">
+                      <button type="button" (click)="showPlaces(msg); scrollToMap()" class="mt-2 me-2 px-3 py-1.5 rounded-lg border border-primary text-primary text-xs font-semibold">
                         <iconify-icon icon="lucide:map-pin"></iconify-icon> {{ 'CLIENT.SHOW_ON_MAP' | translate }}
                       </button>
                     }
@@ -235,7 +248,7 @@
               <div class="message message--ai">
                 <div class="message-avatar">M</div>
                 <div class="message-content">
-                  <p class="message-text message-text--error">{{ chatError() }}</p>
+                  <p class="message-text message-text--error" role="alert">{{ chatError() | translate }}</p>
                 </div>
               </div>
             }
@@ -243,19 +256,23 @@
 
           <!-- Chat Input -->
           <div class="chat-input-area">
+            @if (platform.assistantSimulated()) { <p class="mb-2 text-xs text-muted-foreground">{{ 'CLIENT.ASSISTANT_EXAMPLES' | translate }}</p> }
             <div class="chat-input-container">
-              <button class="chat-input-action" (click)="resetChat()">
+              <button class="chat-input-action" (click)="resetChat()" [attr.aria-label]="'CLIENT.NEW_CHAT' | translate">
                 <iconify-icon icon="lucide:refresh-cw"></iconify-icon>
               </button>
               <input
                 type="text"
                 [placeholder]="'CLIENT.CHAT_PLACEHOLDER' | translate"
+                [attr.aria-label]="'CLIENT.CHAT_PLACEHOLDER' | translate"
+                maxlength="4000"
                 class="chat-input"
                 [value]="chatInput()"
                 (input)="updateChatInput($event)"
                 (keydown)="onChatKeydown($event)" />
               <button
                 class="chat-send-btn"
+                [attr.aria-label]="'CHAT.SEND' | translate"
                 (click)="sendMessage()"
                 [disabled]="isSending() || !chatInput().trim()">
                 <iconify-icon icon="lucide:send"></iconify-icon>
@@ -273,6 +290,7 @@
             </div>
           </div>
         </section>
+        }
 
         <!-- Right Column: Map + Reservations -->
         <aside class="map-column" [class.map-column--expanded]="isMapExpanded()">

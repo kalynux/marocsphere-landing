@@ -507,7 +507,7 @@
     "DAYS": "{{count}} j",
     "GREETING": "Bonjour {{name}} ! Comment puis-je vous aider à planifier votre voyage au Maroc aujourd'hui ?",
     "TYPING": "✍️ L'assistant réfléchit…",
-    "ASSISTANT_UNAVAILABLE": "L'assistant est momentanément indisponible. Réessayez.",
+    "ASSISTANT_UNAVAILABLE": "L’assistant ne répond pas : rien n’est perdu, votre question est toujours là. Réessayez.",
     "CHAT_PLACEHOLDER": "Posez une question à votre guide IA...",
     "TRY_ASKING": "Essayez de demander :",
     "SUGGESTION_1": "Quelles sont les meilleures choses à faire à Marrakech ?",
@@ -551,7 +551,6 @@
     "PLACE_UNVERIFIED": "Pas encore vérifié par MarocSphere",
     "SHARE_LOCATION": "Me situer sur la carte. Votre position reste sur cet appareil.",
     "LOCATION_REFUSED": "Position non disponible. Autorisez-la dans votre navigateur.",
-    "LOAD_ERROR_1": "Impossible de charger vos itinéraires et vos réservations.",
     "NEW_CONVERSATION": "Nouvelle conversation",
     "CHIP_1": "Planifie un séjour de 3 jours à Marrakech",
     "CHIP_2": "Trouve des expériences culinaires locales",
@@ -560,12 +559,14 @@
     "SOURCES": "Sources",
     "SAVE_ITINERARY": "Enregistrer cet itinéraire",
     "ITINERARY_SAVED": "Itinéraire enregistré",
-    "ITINERARY_SAVE_ERROR": "L'itinéraire n'a pas pu être enregistré.",
-    "ASSISTANT_BUSY": "Trop de messages d'un coup. Patientez un instant.",
-    "ASSISTANT_DAY_USED": "Vous avez posé toutes vos questions du jour. Revenez dans {{hours}} h. En cas d'urgence : 19 pour la police, 15 pour une ambulance.",
+    "ITINERARY_SAVE_ERROR": "Cet itinéraire ne peut plus être enregistré tel quel : une de ses étapes n’est plus proposée.",
+    "ASSISTANT_BUSY": "Trop de messages d’un coup. Réessayez dans {{wait}}.",
+    "ASSISTANT_DAY_USED": "Vous avez posé toutes vos questions du jour. Revenez dans {{wait}}. En cas d’urgence : 19 pour la police, 15 pour une ambulance.",
     "SEE_ALL": "Tout voir",
     "MY_ITINERARIES": "Mes itinéraires",
-    "OPENING_HOURS": "Horaires : {{hours}}"
+    "OPENING_HOURS": "Horaires : {{hours}}",
+    "HOME_INTRO": "Préparez votre voyage : les lieux à voir, les artisans et les guides, vos réservations.",
+    "ASSISTANT_EXAMPLES": "Site de test : les réponses de l’assistant sont des exemples."
   },
   "PRODUCT_DETAILS": {
     "MARKETPLACE": "Marketplace",
@@ -780,7 +781,8 @@
     "LOG_OUT": "Se déconnecter",
     "MARK_ALL_READ": "Tout marquer comme lu",
     "MENU": "Menu",
-    "NO_NOTIFICATIONS": "Aucune notification"
+    "NO_NOTIFICATIONS": "Aucune notification",
+    "HOME": "Accueil"
   },
   "RATING": {
     "NEW": "Nouveau",
@@ -876,7 +878,8 @@
     "PASSWORD_WRONG": "Le mot de passe actuel est incorrect.",
     "PASSWORD_CHANGED": "Mot de passe modifié.",
     "ERROR_FORM": "Vérifiez les champs du formulaire.",
-    "NO_REVIEWS": "Vous n'avez pas encore laissé d'avis."
+    "NO_REVIEWS": "Vous n'avez pas encore laissé d'avis.",
+    "ADDRESS_LIMIT": "Vous avez 10 adresses, le maximum. Supprimez-en une pour en ajouter."
   },
   "GUIDE_PROFILE": {
     "ABOUT": "À propos",
@@ -1072,7 +1075,7 @@
     "DAYS": "{{count}} jour(s)",
     "PROBLEM_NO_PICKUP_ADDRESS": "Cet artisan ne peut pas encore expédier.",
     "PROBLEM_NO_EXPORT": "Cet artisan ne livre pas hors du Maroc.",
-    "PROBLEM_NO_CUSTOMS_DATA": "Cet artisan n’a pas encore rempli les informations de douane : la livraison hors du Maroc n’est pas possible.",
+    "PROBLEM_NO_CUSTOMS_DATA": "Un produit ne peut pas encore quitter le Maroc : choisissez une autre adresse ou retirez-le.",
     "DUTIES": "Hors du Maroc, les droits et taxes d'importation sont payés par le destinataire à la livraison.",
     "ITEMS_TOTAL": "Articles",
     "TOTAL": "Total",
@@ -1084,7 +1087,10 @@
     "PAID_TEXT": "Paiement reçu. Commandes passées : {{count}}. Chaque artisan prépare votre colis.",
     "PAY_BEFORE": "À payer avant le {{date}}, sinon la commande est annulée.",
     "THANK_YOU": "Merci pour votre commande !",
-    "YOUR_ORDERS": "Vos commandes"
+    "YOUR_ORDERS": "Vos commandes",
+    "ITEM_NO_CUSTOMS_DATA": "Ce produit ne peut pas encore être envoyé hors du Maroc.",
+    "SHIPPING_UNAVAILABLE": "Le transporteur ne répond pas. Réessayez dans un instant.",
+    "PAYMENT_UNAVAILABLE": "Le paiement n’a pas pu démarrer : rien n’est commandé. Réessayez dans un instant."
   },
   "PAYMENT": {
     "TITLE": "Paiement",
@@ -1125,11 +1131,13 @@
     "PICK_TIME": "Choisissez une date et un horaire.",
     "BOOKING": "Réservation…",
     "BOOK_AND_PAY": "Réserver et payer",
-    "HOLD_NOTE": "Le créneau vous est gardé le temps du paiement. Le prestataire a ensuite un délai pour accepter ; s'il refuse ou ne répond pas, vous êtes remboursé.",
+    "HOLD_NOTE": "L’heure est réservée pour vous pendant le paiement. Votre carte est bloquée, pas débitée : elle l’est seulement si l’hôte accepte. S’il refuse ou ne répond pas, rien n’est débité.",
     "NOT_FOUND": "Cette offre est introuvable.",
     "NOT_BOOKABLE": "Cette offre ne se réserve pas en ligne pour le moment.",
     "SLOT_GONE": "Ce créneau vient d'être pris. Choisissez-en un autre.",
-    "ERROR_FORM": "Vérifiez la date, l'horaire et le nombre de participants."
+    "ERROR_FORM": "Vérifiez la date, l'horaire et le nombre de participants.",
+    "SLOT_FULL": "Il ne reste que {{count}} place(s) à cette heure.",
+    "PAYMENT_UNAVAILABLE": "Le paiement n’a pas pu démarrer : rien n’est réservé. Réessayez dans un instant."
   },
   "BOOKINGS": {
     "TITLE": "Mes réservations",
@@ -1167,7 +1175,8 @@
     "CANCEL_YES": "Oui, annuler",
     "CANCEL_NO": "Non, garder",
     "CANNOT_CANCEL": "Elle ne peut plus être annulée.",
-    "CALL": "Téléphone"
+    "CALL": "Téléphone",
+    "FILTER_WAITING": "En attente"
   },
   "BOOKING_STATUS": {
     "PENDING_PAYMENT": "À payer",
@@ -1440,5 +1449,8 @@
     "NOT_ALLOWED": "Vous ne pouvez pas signaler ce qui est à vous.",
     "GONE": "Ce n’est plus en ligne.",
     "FORBIDDEN": "Votre compte ne permet pas de signaler."
+  },
+  "ITINERARY": {
+    "LIMIT_REACHED": "Vous avez déjà 100 itinéraires. Supprimez-en pour en ajouter."
   }
 }

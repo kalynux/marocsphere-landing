@@ -21,14 +21,18 @@ import { AssistantService } from '@core/services/assistant.service';
 import { BookingsService } from '@core/services/bookings.service';
 import { CatalogService } from '@core/services/catalog.service';
 import { ClientService } from '@core/services/client.service';
+import { PlatformService } from '@core/services/platform.service';
 import { Session } from '@core/auth/session';
 import { ApiError } from '@core/api/api-error';
+import { ErrorTexts } from '@core/api/error-texts';
 import { AssistantConversation, AssistantMessage } from '@core/models/engagement';
 import { LandmarkPin, PublicArtisan, PublicGuide } from '@core/models/catalog';
 import { ItinerarySummary } from '@core/models/itinerary';
 import { DashboardUiBridge } from '@shared/ui-bridge';
 import { avatarUrl, escapeHtml, fullName } from '@shared/utils/display.utils';
 import { MadPipe } from '@shared/pipes/mad.pipe';
+import { FormError } from '@shared/components/form-error/form-error';
+import { Photo } from '@shared/components/photo';
 import { ShareTrip } from '@shared/components/share-trip';
 import { craftLabelKey } from '@shared/utils/catalog-labels';
 import {
@@ -74,7 +78,7 @@ const MARRAKECH: [number, number] = [31.6295, -7.9811];
 /** The client's home: the AI travel assistant, saved itineraries, booking counts, the landmark map. */
 @Component({
   selector: 'app-client-home',
-  imports: [MadPipe, TranslatePipe, RouterLink, ShareTrip],
+  imports: [MadPipe, TranslatePipe, RouterLink, FormError, Photo, ShareTrip],
   templateUrl: './client-home.html',
   styleUrls: ['./client-home.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -87,11 +91,23 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   private readonly client = inject(ClientService);
   private readonly session = inject(Session);
   private readonly translate = inject(TranslateService);
+  private readonly texts = inject(ErrorTexts);
+  protected readonly platform = inject(PlatformService);
+  /** The API refused: it was turned off since this page opened. */
+  private readonly turnedOff = signal(false);
+  protected readonly assistantOn = computed(() => this.platform.known() && !this.platform.assistantOff() && !this.turnedOff());
   protected readonly uiBridge = inject(DashboardUiBridge);
 
   @ViewChild('chatContainer') chatContainer?: ElementRef<HTMLDivElement>;
   @ViewChild('mapContainer') mapContainer?: ElementRef<HTMLDivElement>;
 
+  /** What a client finds here while the assistant is off. */
+  protected readonly links = [
+    { path: '/marketplace', icon: 'lucide:compass', key: 'CLIENT_HEADER.MARKETPLACE' },
+    { path: '/account/itineraries', icon: 'lucide:map', key: 'CLIENT.MY_ITINERARIES' },
+    { path: '/landmarks', icon: 'lucide:landmark', key: 'CLIENT.LANDMARKS' },
+    { path: '/account/bookings', icon: 'lucide:calendar-check', key: 'BOOKINGS.TITLE' },
+  ];
   readonly isLoading = signal(false);
   readonly errorMessage = signal('');
   readonly counts = signal({ total: 0, pending: 0, completed: 0 });
@@ -180,6 +196,9 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
 
   constructor() {
     effect(() => {
+      if (this.assistantOn()) untracked(() => this.loadConversations());
+    });
+    effect(() => {
       if (this.uiBridge.historyToggle() > 0) untracked(() => this.toggleSidebar());
     });
     effect(() => {
@@ -190,7 +209,6 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
 
   ngOnInit(): void {
     this.loadDashboard();
-    this.loadConversations();
     this.catalog.landmarkPins().subscribe({
       next: (pins) => {
         this.landmarks.set(pins);
@@ -242,9 +260,9 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
         this.itineraries.set(r.itineraries.items);
         this.isLoading.set(false);
       },
-      error: () => {
+      error: (err: unknown) => {
         this.isLoading.set(false);
-        this.errorMessage.set(this.translate.instant('CLIENT.LOAD_ERROR_1'));
+        this.errorMessage.set(this.texts.of(err));
       },
     });
   }
@@ -257,7 +275,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
         this.conversations.set(page.items);
         if (page.items.length > 0 && this.activeConversationId() === null) this.selectConversation(page.items[0].id);
       },
-      error: () => undefined,
+      error: (err: unknown) => this.refused(err),
     });
   }
 
@@ -273,8 +291,21 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
         this.showPlaces([...messages].reverse().find((m) => m.places?.length));
         this.shouldScroll = true;
       },
-      error: () => this.chatError.set(this.translate.instant('CLIENT.ASSISTANT_UNAVAILABLE')),
+      error: (err: unknown) => {
+        if (!this.refused(err)) this.chatError.set(this.texts.of(err));
+      },
     });
+  }
+
+  /** The assistant was turned off meanwhile: everything of it leaves the page. */
+  private refused(err: unknown): boolean {
+    const off = ApiError.from(err).code === 'ASSISTANT_DISABLED';
+    if (off) {
+      this.turnedOff.set(true);
+      this.sidebarOpen = false;
+      this.closeRoute();
+    }
+    return off;
   }
 
   /** A fresh, empty chat: the conversation is created by the first message. */
@@ -321,14 +352,20 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
         this.isSending.set(false);
         this.chatMessages.update((list) => list.filter((m) => m.id !== pending.id));
         this.chatInput.set(text);
-        const { status, details } = ApiError.from(err);
-        const wait = Number(details?.['retryAfterSeconds'] ?? 0);
+        if (this.refused(err)) return;
+        const e = ApiError.from(err);
+        if (e.code === 'NOT_FOUND' && conversationId) {
+          // Deleted on another device: the same question starts a new conversation.
+          this.createNewChat();
+          this.sendMessage();
+          return;
+        }
+        const wait = { wait: this.texts.wait(e) };
         this.chatError.set(
-          status !== 429
-            ? this.translate.instant('CLIENT.ASSISTANT_UNAVAILABLE')
-            : wait > 600
-              ? this.translate.instant('CLIENT.ASSISTANT_DAY_USED', { hours: Math.ceil(wait / 3600) })
-              : this.translate.instant('CLIENT.ASSISTANT_BUSY'),
+          this.texts.of(e, {
+            ASSISTANT_UNAVAILABLE: 'CLIENT.ASSISTANT_UNAVAILABLE',
+            RATE_LIMITED: this.translate.instant((e.retryAfterSeconds ?? 0) > 600 ? 'CLIENT.ASSISTANT_DAY_USED' : 'CLIENT.ASSISTANT_BUSY', wait) as string,
+          }),
         );
         this.shouldScroll = true;
       },
@@ -375,9 +412,11 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
         if (thenShare) this.openSharing(itinerary.id);
         this.client.itineraries({ limit: 3 }).subscribe({ next: (p) => this.itineraries.set(p.items) });
       },
-      error: () => {
+      error: (err: unknown) => {
         this.savingItinerary.set(null);
-        this.chatError.set(this.translate.instant('CLIENT.ITINERARY_SAVE_ERROR'));
+        if (this.refused(err)) return;
+        this.chatError.set(this.texts.of(err, { VALIDATION_ERROR: 'CLIENT.ITINERARY_SAVE_ERROR', ITINERARY_LIMIT_REACHED: 'ITINERARY.LIMIT_REACHED' }));
+        this.shouldScroll = true;
       },
     });
   }

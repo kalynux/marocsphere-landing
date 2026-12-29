@@ -77,6 +77,8 @@ export interface QuoteItem {
   unitPrice: Money;
   quantity: number;
   lineTotal: Money;
+  /** On each product that keeps the parcel from leaving, for that reason only. */
+  problem: 'NO_CUSTOMS_DATA' | null;
 }
 
 export interface QuoteGroup {
