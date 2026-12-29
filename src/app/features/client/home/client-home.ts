@@ -11,6 +11,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -27,6 +28,7 @@ import { LandmarkPin, PublicArtisan, PublicGuide } from '@core/models/catalog';
 import { ItinerarySummary } from '@core/models/itinerary';
 import { DashboardUiBridge } from '@shared/ui-bridge';
 import { avatarUrl, escapeHtml, formatDate, fullName } from '@shared/utils/display.utils';
+import { MadPipe } from '@shared/pipes/mad.pipe';
 import { ShareTrip } from '@shared/components/share-trip';
 import { craftLabelKey } from '@shared/utils/catalog-labels';
 import {
@@ -70,7 +72,7 @@ const MARRAKECH: [number, number] = [31.6295, -7.9811];
 /** The client's home: the AI travel assistant, saved itineraries, booking counts, the landmark map. */
 @Component({
   selector: 'app-client-home',
-  imports: [TranslatePipe, RouterLink, ShareTrip],
+  imports: [MadPipe, TranslatePipe, RouterLink, ShareTrip],
   templateUrl: './client-home.html',
   styleUrls: ['./client-home.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -177,10 +179,11 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
 
   constructor() {
     effect(() => {
-      if (this.uiBridge.historyToggle() > 0) this.toggleSidebar();
+      if (this.uiBridge.historyToggle() > 0) untracked(() => this.toggleSidebar());
     });
     effect(() => {
-      if (this.uiBridge.newChat() > 0) this.createNewChat();
+      // Untracked: it reads the drawn route, and the next answer with places would empty the new chat again.
+      if (this.uiBridge.newChat() > 0) untracked(() => this.createNewChat());
     });
   }
 

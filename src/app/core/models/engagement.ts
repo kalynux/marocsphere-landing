@@ -150,6 +150,8 @@ export interface AssistantMessage {
   itinerary: ItineraryDraft | null;
   /** Absent from an API older than this field. */
   places?: AssistantPlace[];
+  /** The products it proposes, as they are on the marketplace now. Absent from an API older than this field. */
+  products?: ProductCard[];
   savedItineraryId: string | null;
   createdAt: string;
 }
