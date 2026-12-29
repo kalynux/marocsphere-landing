@@ -28,7 +28,7 @@
         <div class="chat-history-panel" (click)="$event.stopPropagation()">
           <div class="chat-history-header">
             <h3 class="chat-history-title">{{ 'CLIENT.CONVERSATIONS' | translate }}</h3>
-            <button class="chat-history-close" (click)="toggleSidebar()">
+            <button type="button" class="chat-history-close" (click)="toggleSidebar()" [attr.aria-label]="'COMMON.CLOSE' | translate">
               <iconify-icon icon="lucide:x"></iconify-icon>
             </button>
           </div>
@@ -55,7 +55,7 @@
                 </button>
 
                 <div class="chat-history-menu">
-                  <button class="chat-history-menu-btn" (click)="toggleConvMenu(conversation.id, $event)">
+                  <button type="button" class="chat-history-menu-btn" (click)="toggleConvMenu(conversation.id, $event)" [attr.aria-expanded]="openMenuConvId() === conversation.id" [attr.aria-label]="('CLIENT.RENAME' | translate) + ', ' + ('CLIENT.DELETE' | translate) + ' : ' + getConversationTitle(conversation)">
                     <iconify-icon icon="lucide:more-vertical"></iconify-icon>
                   </button>
                   @if (openMenuConvId() === conversation.id) {
@@ -71,6 +71,14 @@
                     </div>
                   }
                 </div>
+              </div>
+            } @empty {
+              <div class="p-3 text-sm text-muted-foreground" role="status">
+                @switch (history()) {
+                  @case ('loading') { {{ 'COMMON.LOADING' | translate }} }
+                  @case ('failed') { {{ 'COMMON.ERROR_GENERIC' | translate }} <button type="button" (click)="loadConversations()" class="font-semibold text-primary underline">{{ 'COMMON.RETRY' | translate }}</button> }
+                  @default { {{ 'CLIENT_CHAT.NO_CONVERSATIONS' | translate }} }
+                }
               </div>
             }
           </div>

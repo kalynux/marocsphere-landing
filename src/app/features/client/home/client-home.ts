@@ -114,6 +114,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   readonly itineraries = signal<ItinerarySummary[]>([]);
 
   readonly conversations = signal<AssistantConversation[]>([]);
+  readonly history = signal<'loading' | 'ready' | 'failed'>('loading');
   readonly activeConversationId = signal<string | null>(null);
   readonly chatMessages = signal<AssistantMessage[]>([]);
   readonly chatInput = signal('');
@@ -270,12 +271,17 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   // ---- assistant ----
 
   loadConversations(): void {
+    this.history.set('loading');
     this.assistant.conversations({ limit: 50 }).subscribe({
       next: (page) => {
         this.conversations.set(page.items);
+        this.history.set('ready');
         if (page.items.length > 0 && this.activeConversationId() === null) this.selectConversation(page.items[0].id);
       },
-      error: (err: unknown) => this.refused(err),
+      error: (err: unknown) => {
+        this.history.set('failed');
+        this.refused(err);
+      },
     });
   }
 
