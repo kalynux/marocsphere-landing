@@ -26,6 +26,8 @@ COPY . .
 
 # A missing translation shows the raw key to visitors; refuse to build one.
 RUN node scripts/check-i18n.mjs
+# An icon that is not in the app shows nothing: the security policy blocks Iconify's server.
+RUN node scripts/icons.mjs
 # The production configuration swaps in src/environments/environment.prod.ts and prerenders
 # the landing page and the blog. The landing page asks the API for reviews while prerendering
 # and falls back to its own when the API cannot be reached, so the build does not need it.
