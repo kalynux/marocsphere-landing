@@ -24,5 +24,5 @@ import { FormError } from './form-error/form-error';
     }`,
 })
 export class ListFoot {
-  readonly list = input.required<PagedList<unknown>>();
+  readonly list = input.required<Pick<PagedList<unknown>, 'error' | 'loading' | 'hasMore' | 'more' | 'retry'>>();
 }

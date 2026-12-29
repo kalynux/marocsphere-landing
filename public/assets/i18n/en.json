@@ -1526,5 +1526,32 @@
     "CHOOSE": "Approximate price also in",
     "NOTE": "≈: approximate price. You always pay in dirhams (MAD).",
     "EXAMPLES": "Test site: the rates are examples."
+  },
+  "COMMUNITY": {
+    "TITLE": "Travellers’ moments",
+    "SUBTITLE": "Photos and stories from people travelling in Morocco, to read, like and share.",
+    "NEW_POST": "New post",
+    "GROUPS": "Groups",
+    "WHICH": "Which posts",
+    "ALL": "All",
+    "MY_GROUPS": "My groups",
+    "NONE": "Nobody has posted here yet. Be the first!",
+    "NONE_IN_MY_GROUPS": "Nothing to read here: you are not in a group yet, or nobody has posted in yours.",
+    "SEE_GROUPS": "See the groups",
+    "A_TRAVELLER": "A traveller",
+    "PHOTO_OF": "Photo posted by {{name}}",
+    "SEE_PHOTOS": "See the post and its {{count}} photo(s)",
+    "TAGS": "In this post",
+    "LIKE": "Like, {{count}} in all",
+    "SHARE": "Share",
+    "LINK": "Link to the post",
+    "LINK_COPIED": "The link is copied.",
+    "DELETE": "Delete",
+    "DELETE_QUESTION": "Delete this post, with its photos and its likes? This cannot be undone.",
+    "BLOCK": "Block this person",
+    "BLOCK_QUESTION": "Block {{name}}? You will no longer see their posts. They are not told.",
+    "BLOCK_LIMIT": "You have already blocked 500 people, the maximum.",
+    "BLOCK_OWN": "You cannot block yourself.",
+    "OFF": "Travellers’ posts are not available at the moment."
   }
 }

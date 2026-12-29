@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, boolea
 import { PhotoSizes } from '@core/models/catalog';
 import { imageOr } from '@shared/utils/display.utils';
 
+/** An empty picture. */
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
 /** How wide a card's photo is on the page: one, two, then three cards on a line. */
 export const CARD_WIDTH = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw';
 
@@ -40,10 +43,13 @@ export class Photo {
   /** The whole photo, never cropped. */
   readonly whole = input(false, { transform: booleanAttribute });
 
+  /** Nothing in place of a photo that fails: a stand-in would pass for someone's own photo. */
+  readonly noStandIn = input(false, { transform: booleanAttribute });
+
   protected readonly failed = linkedSignal({ source: this.url, computation: () => false });
   protected readonly shown = computed(() => (this.failed() ? null : (this.sizes() ?? null)));
   protected readonly srcset = computed(() => (this.shown() ? photoSrcset(this.shown()!) : null));
-  protected readonly src = computed(() => this.shown()?.card.url ?? imageOr(this.failed() ? null : this.url()));
+  protected readonly src = computed(() => this.shown()?.card.url ?? imageOr(this.failed() ? null : this.url(), this.noStandIn() ? BLANK : undefined));
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef);

@@ -26,6 +26,7 @@ export class PlatformService {
   /** The exchange rates are made up. */
   readonly ratesSimulated = computed(() => (this.platform()?.simulated ?? []).includes('EXCHANGE_RATES'));
   readonly assistantOff = computed(() => (this.platform()?.disabled ?? []).includes('ASSISTANT'));
+  readonly communityOff = computed(() => (this.platform()?.disabled ?? []).includes('COMMUNITY'));
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;

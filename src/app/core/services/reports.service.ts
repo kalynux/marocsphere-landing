@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Api } from '../api/api';
 
-export type ReportItemType = 'PRODUCT' | 'EXPERIENCE' | 'ARTISAN' | 'GUIDE' | 'REVIEW' | 'MESSAGE';
+export type ReportItemType = 'PRODUCT' | 'EXPERIENCE' | 'ARTISAN' | 'GUIDE' | 'REVIEW' | 'MESSAGE' | 'POST';
 
 export const REPORT_REASONS = [
   'SCAM', 'FALSE_INFORMATION', 'COUNTERFEIT', 'OFFENSIVE', 'SEXUAL_OR_VIOLENT', 'PAYMENT_OUTSIDE', 'SPAM', 'OTHER',

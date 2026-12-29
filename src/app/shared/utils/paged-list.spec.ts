@@ -40,6 +40,25 @@ describe('PagedList', () => {
     expect(list.error()).toBe('');
   });
 
+  it('shows an item once when new ones pushed it to the next page', () => {
+    const list = new PagedList((n) => of(page(n, n === 1 ? ['a', 'b'] : ['b', 'c'])), texts, (item) => item);
+    list.reload();
+    list.more();
+    expect(list.items()).toEqual(['a', 'b', 'c']);
+  });
+
+  it('misses nothing after items were dropped', () => {
+    let all = ['a', 'b', 'c', 'd'];
+    const list = new PagedList((n) => of(page(n, all.slice((n - 1) * 2, n * 2))), texts, (item) => item);
+    list.reload();
+    list.drop((item) => item === 'a');
+    all = ['b', 'c', 'd'];
+    list.more();
+    expect(list.items()).toEqual(['b', 'c']);
+    list.more();
+    expect(list.items()).toEqual(['b', 'c', 'd']);
+  });
+
   it('says it is empty only once it was read', () => {
     const answer = new Subject<Page<string>>();
     const list = new PagedList(() => answer, texts);

@@ -87,6 +87,10 @@ export const routes: Routes = [
         loadComponent: () => import('@features/landmarks/landmark-page').then((m) => m.LandmarkPage),
       },
       {
+        path: 'community',
+        loadComponent: () => import('@features/community/community-page').then((m) => m.CommunityPage),
+      },
+      {
         path: 'trips/:token',
         loadComponent: () => import('@features/trip/trip-page').then((m) => m.TripPage),
       },

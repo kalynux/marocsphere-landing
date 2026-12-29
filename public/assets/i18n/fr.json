@@ -1526,5 +1526,32 @@
     "CHOOSE": "Prix approximatif aussi en",
     "NOTE": "≈ : prix approximatif. Vous payez toujours en dirhams (MAD).",
     "EXAMPLES": "Site de test : les taux sont des exemples."
+  },
+  "COMMUNITY": {
+    "TITLE": "Moments de voyageurs",
+    "SUBTITLE": "Les photos et les récits des voyageurs au Maroc, à lire, à aimer et à partager.",
+    "NEW_POST": "Nouvelle publication",
+    "GROUPS": "Groupes",
+    "WHICH": "Quelles publications",
+    "ALL": "Toutes",
+    "MY_GROUPS": "Mes groupes",
+    "NONE": "Personne n’a encore rien publié ici. Soyez le premier !",
+    "NONE_IN_MY_GROUPS": "Rien à lire ici : vous n’êtes dans aucun groupe, ou personne n’y a encore publié.",
+    "SEE_GROUPS": "Voir les groupes",
+    "A_TRAVELLER": "Un voyageur",
+    "PHOTO_OF": "Photo publiée par {{name}}",
+    "SEE_PHOTOS": "Voir la publication et ses {{count}} photo(s)",
+    "TAGS": "Dans cette publication",
+    "LIKE": "J’aime, {{count}} au total",
+    "SHARE": "Partager",
+    "LINK": "Lien de la publication",
+    "LINK_COPIED": "Le lien est copié.",
+    "DELETE": "Supprimer",
+    "DELETE_QUESTION": "Supprimer cette publication, avec ses photos et ses « j’aime » ? C’est définitif.",
+    "BLOCK": "Bloquer cette personne",
+    "BLOCK_QUESTION": "Bloquer {{name}} ? Vous ne verrez plus ses publications. Cette personne n’est pas prévenue.",
+    "BLOCK_LIMIT": "Vous avez déjà bloqué 500 personnes, le maximum.",
+    "BLOCK_OWN": "Vous ne pouvez pas vous bloquer.",
+    "OFF": "Les publications des voyageurs ne sont pas disponibles pour le moment."
   }
 }

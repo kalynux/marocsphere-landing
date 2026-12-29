@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, computed, input, linkedSignal, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, booleanAttribute, computed, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ImageView } from '@core/models/catalog';
 import { Photo } from './photo';
@@ -14,7 +14,7 @@ import { Photo } from './photo';
     <div class="relative rounded-2xl overflow-hidden bg-muted" [class]="shape()">
       @if (current(); as photo) {
       <button type="button" (click)="open()" class="block w-full h-full group cursor-zoom-in" [attr.aria-label]="'GALLERY.ENLARGE' | translate">
-        <app-photo [sizes]="photo.sizes" [url]="photo.url" [alt]="alt()" [width]="width()" first class="w-full h-full transition-transform duration-500 group-hover:scale-105" />
+        <app-photo [sizes]="photo.sizes" [url]="photo.url" [alt]="alt()" [width]="width()" [noStandIn]="noStandIn()" first class="w-full h-full transition-transform duration-500 group-hover:scale-105" />
       </button>
       } @else {
       <app-photo [alt]="alt()" first class="w-full h-full" />
@@ -32,7 +32,7 @@ import { Photo } from './photo';
       <button type="button" (click)="index.set($index)" [attr.aria-label]="'GALLERY.PHOTO' | translate: { number: $index + 1 }" [attr.aria-current]="$index === index()"
         class="shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-all hover:opacity-90"
         [class.border-primary]="$index === index()" [class.border-transparent]="$index !== index()">
-        <app-photo [sizes]="img.sizes" [url]="img.url" width="80px" class="w-full h-full" />
+        <app-photo [sizes]="img.sizes" [url]="img.url" width="80px" [noStandIn]="noStandIn()" class="w-full h-full" />
       </button>
       }
     </div>
@@ -43,7 +43,7 @@ import { Photo } from './photo';
     class="m-0 w-screen h-dvh max-w-none max-h-none bg-black/90 text-white p-0">
     @if (full() && current(); as photo) {
     <div class="relative w-full h-full flex items-center justify-center p-4 sm:p-12" (click)="close()">
-      <app-photo [sizes]="photo.sizes" [url]="photo.url" [alt]="alt()" width="100vw" whole first class="w-full h-full" />
+      <app-photo [sizes]="photo.sizes" [url]="photo.url" [alt]="alt()" width="100vw" [noStandIn]="noStandIn()" whole first class="w-full h-full" />
       <button type="button" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate"
         class="absolute top-4 end-4 w-11 h-11 rounded-full bg-black/60 flex items-center justify-center text-xl"><iconify-icon icon="lucide:x"></iconify-icon></button>
       @if (images().length > 1) {
@@ -63,6 +63,7 @@ export class Gallery {
   readonly width = input('(min-width: 1024px) 50vw, 100vw');
   /** The classes that give the large photo its shape. */
   readonly shape = input('aspect-square');
+  readonly noStandIn = input(false, { transform: booleanAttribute });
 
   private readonly viewer = viewChild.required<ElementRef<HTMLDialogElement>>('viewer');
   protected readonly index = linkedSignal({ source: this.images, computation: () => 0 });
