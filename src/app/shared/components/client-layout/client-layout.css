@@ -1,6 +1,6 @@
 :host {
   display: block;
-  min-height: 100dvh;
+  min-height: var(--screen);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -57,7 +57,7 @@
   --input: #E0D5C8;
   --ring: #B93A25;
 
-  min-height: 100dvh;
+  min-height: var(--screen);
   display: flex;
   flex-direction: column;
   background: var(--ms-bg);
@@ -69,7 +69,7 @@
   .cl-root {
     display: grid;
     grid-template-columns: var(--cockpit-sidebar-w) minmax(0, 1fr);
-    height: 100dvh;
+    height: var(--screen);
     min-height: 0;
     overflow: hidden;
   }
@@ -99,7 +99,7 @@
 
 @media (max-width: 1099px) {
   .cl-root {
-    height: 100dvh;
+    height: var(--screen);
     min-height: 0;
   }
 
@@ -112,7 +112,7 @@
   .cl-body {
     flex: 1;
     width: 100%;
-    height: calc(100dvh - 52px);
+    height: calc(var(--screen) - 52px);
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
@@ -134,7 +134,7 @@
   display: flex;
   flex-direction: column;
   height: auto;
-  min-height: 100dvh;
+  min-height: var(--screen);
   overflow: visible;
   --cl-offset: 64px;
 }

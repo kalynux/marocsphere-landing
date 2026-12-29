@@ -20,13 +20,21 @@
     "LOADING": "Chargement…",
     "LOAD_MORE": "Voir plus",
     "CLOSE": "Fermer",
-    "OPTIONAL": "facultatif"
+    "OPTIONAL": "facultatif",
+    "ERROR_RATE_LIMITED": "Trop de tentatives. Réessayez dans {{wait}}.",
+    "ERROR_CONFLICT": "Cet élément a changé entre-temps. Rechargez la page, puis réessayez.",
+    "ERROR_NOT_READY": "Le service redémarre. Réessayez dans un instant.",
+    "ERROR_REFERENCE": "Une erreur est survenue. Réessayez. (Référence : {{reference}})",
+    "FIELD_REQUIRED": "Ce champ est obligatoire.",
+    "FIELD_EMAIL": "Cette adresse e-mail n'est pas valide.",
+    "FIELD_TOO_SHORT": "C'est trop court.",
+    "FIELD_TOO_LONG": "C'est trop long.",
+    "FIELD_REFUSED": "Cette valeur n'est pas acceptée."
   },
   "LOGIN": {
     "TITLE": "Bon retour",
     "EMAIL": "Adresse e-mail",
     "PASSWORD": "Mot de passe",
-    "REMEMBER": "Se souvenir de moi",
     "FORGOT": "Mot de passe oublié ?",
     "LOADING": "Connexion en cours...",
     "SUBMIT": "Se connecter",
@@ -34,8 +42,8 @@
     "SIGNUP_LINK": "Créer un compte",
     "PHOTO_CAPTION": "Votre aventure marocaine vous attend",
     "ERROR_INVALID_CREDENTIALS": "E-mail ou mot de passe incorrect.",
-    "ERROR_SUSPENDED": "Ce compte est suspendu. Contactez le support MarocSphere.",
-    "ERROR_NO_DASHBOARD": "Ce compte n'a pas d'espace sur ce site."
+    "ERROR_SUSPENDED": "Ce compte est suspendu. Écrivez à hello@marocsphere.com.",
+    "ERROR_NO_DASHBOARD": "Ce type de compte ne peut pas encore se connecter."
   },
   "SIGNUP": {
     "TITLE": "Créer un compte",
@@ -45,7 +53,7 @@
     "FIRST_NAME": "Prénom",
     "LAST_NAME": "Nom",
     "EMAIL": "Adresse e-mail",
-    "PASSWORD": "Mot de passe (min. 6 caractères)",
+    "PASSWORD": "Mot de passe (8 caractères minimum)",
     "PHONE": "Téléphone",
     "NATIONALITY": "Nationalité",
     "PREFERRED_LANGUAGE": "Langue préférée",
@@ -62,13 +70,15 @@
     "SUBMIT": "Créer un compte",
     "HAVE_ACCOUNT": "Vous avez déjà un compte ?",
     "LOGIN_LINK": "Se connecter",
-    "PHOTO_CAPTION": "Une plateforme. Quatre types de comptes.",
+    "PHOTO_CAPTION": "Voyageurs, artisans et guides réunis.",
     "SUCCESS_CREATED": "Compte créé avec succès ! Redirection...",
-    "ERROR_REGISTRATION": "Erreur lors de l'inscription. Veuillez réessayer.",
     "CITY": "Ville",
     "COOPERATIVE_NEW": "Nouvelle coopérative : elle sera créée avec votre compte.",
-    "ERROR_FORM": "Vérifiez les champs en rouge.",
-    "ERROR_EMAIL_TAKEN": "Un compte existe déjà avec cet e-mail."
+    "ERROR_FORM": "Vérifiez les champs signalés.",
+    "ERROR_EMAIL_TAKEN": "Un compte existe déjà avec cet e-mail.",
+    "ROLE_GUIDE": "Guide",
+    "GUIDE_LANGUAGES": "Langues que vous parlez",
+    "GUIDE_CERTIFICATION": "Notre équipe vérifie chaque guide : les voyageurs verront votre profil une fois votre certification validée."
   },
   "LANDING_PAGE": {
     "HERO_EYEBROW": "Voyage au Maroc propulsé par l'IA",
@@ -1261,5 +1271,91 @@
     "COSMETICS": "Cosmétiques naturels",
     "FOOD": "Produits du terroir",
     "OTHER": "Autre métier"
+  },
+  "PAGE_TITLE": {
+    "LOGIN": "Connexion",
+    "SIGN_UP": "Créer un compte",
+    "ACCOUNT": "Mon espace",
+    "MESSAGES": "Messages"
+  },
+  "EMAIL_VERIFICATION": {
+    "TITLE": "Confirmer mon adresse",
+    "BANNER": "Confirmez votre adresse : nous avons envoyé un lien à {{email}}.",
+    "SEND_AGAIN": "Renvoyer le lien",
+    "SENDING": "Envoi…",
+    "SENT": "Un nouveau lien est en route. Regardez aussi vos courriers indésirables.",
+    "READY": "Cliquez pour confirmer que cette adresse est bien la vôtre.",
+    "CONFIRM": "Confirmer mon adresse",
+    "CONFIRMING": "Confirmation…",
+    "DONE": "Votre adresse est confirmée. Merci !",
+    "CONTINUE": "Continuer",
+    "SIGN_IN_FOR_NEW": "Connectez-vous pour recevoir un nouveau lien.",
+    "CHANGE_ADDRESS": "Changer d'adresse",
+    "CONTACT_SUPPORT": "Écrire au support",
+    "ERROR": {
+      "EMAIL_NOT_VERIFIED": "Confirmez d'abord votre adresse e-mail, avec le lien que nous vous avons envoyé.",
+      "AUTH_EMAIL_LINK_INVALID": "Ce lien n'est plus valable.",
+      "EMAIL_UNDELIVERABLE": "Cette adresse ne reçoit pas de courrier. Si elle est mal écrite, corrigez-la ; sinon, écrivez-nous."
+    }
+  },
+  "PASSWORD_RESET": {
+    "FORGOT_TITLE": "Mot de passe oublié",
+    "FORGOT_TEXT": "Donnez l'adresse de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+    "SEND": "Envoyer le lien",
+    "SENDING": "Envoi…",
+    "SENT": "Si un compte utilise l'adresse {{email}}, un lien est en route. Il fonctionne pendant une heure.",
+    "SPAM": "Regardez aussi vos courriers indésirables.",
+    "BACK_TO_SIGN_IN": "Retour à la connexion",
+    "TITLE": "Choisir un nouveau mot de passe",
+    "NEW_PASSWORD": "Nouveau mot de passe",
+    "SAVE": "Enregistrer le mot de passe",
+    "SAVING": "Enregistrement…",
+    "DONE": "Votre mot de passe a été changé. Connectez-vous avec le nouveau.",
+    "ASK_NEW": "Demander un nouveau lien",
+    "ERROR": {
+      "AUTH_RESET_LINK_INVALID": "Ce lien n'est plus valable : il a servi, il a été remplacé, ou il a plus d'une heure."
+    }
+  },
+  "EMAIL_CHANGE": {
+    "TITLE": "Changer mon adresse e-mail",
+    "PAGE_TITLE": "Confirmer ma nouvelle adresse",
+    "CURRENT": "Adresse actuelle :",
+    "NEW_EMAIL": "Nouvelle adresse e-mail",
+    "SEND": "Envoyer le lien de confirmation",
+    "SEND_AGAIN": "Renvoyer un lien",
+    "WAITING": "Nous avons envoyé un lien à {{email}}. Votre adresse changera quand vous l'aurez ouvert. Regardez aussi vos courriers indésirables.",
+    "WAITING_UNTIL": "Le lien fonctionne jusqu'au {{time}}.",
+    "CANCEL": "Annuler ce changement",
+    "SIGN_IN_OLD": "Connectez-vous avec votre adresse actuelle, l'ancienne, pour confirmer la nouvelle.",
+    "READY": "Vous êtes connecté avec {{email}}. Confirmez pour utiliser votre nouvelle adresse à la place.",
+    "CONFIRM": "Confirmer ma nouvelle adresse",
+    "DONE": "Votre adresse est maintenant {{email}}. Utilisez-la désormais pour vous connecter.",
+    "TO_PROFILE": "Ouvrir mon profil",
+    "ERROR": {
+      "AUTH_WRONG_PASSWORD": "Ce mot de passe est incorrect.",
+      "EMAIL_UNCHANGED": "C'est déjà votre adresse.",
+      "AUTH_EMAIL_TAKEN": "Un compte existe déjà avec cette adresse.",
+      "TAKEN_SINCE": "Un autre compte utilise maintenant cette adresse.",
+      "AUTH_EMAIL_LINK_INVALID": "Ce lien n'est plus valable, ou il a été envoyé pour un autre compte."
+    }
+  },
+  "EMAIL_PREFERENCES": {
+    "TITLE": "E-mails",
+    "ALWAYS_SENT": "Les e-mails sur vos réservations, commandes et paiements sont toujours envoyés.",
+    "REVIEWS": "Avis",
+    "REVIEWS_TEXT": "L'invitation à donner votre avis après une séance ou une livraison.",
+    "MESSAGES": "Messages",
+    "MESSAGES_TEXT": "Un nouveau message d'un artisan, d'un guide ou du support, et la clôture d'une demande.",
+    "SAVED": "Vos choix sont enregistrés.",
+    "STOP_TITLE": "Ne plus recevoir ces e-mails",
+    "STOP_REVIEWS": "Vous ne recevrez plus d'e-mails au sujet des avis.",
+    "STOP_MESSAGES": "Vous ne recevrez plus d'e-mails au sujet des messages et des demandes d'assistance.",
+    "STOP": "Ne plus recevoir ces e-mails",
+    "STOPPED": "C'est fait : vous ne recevrez plus ces e-mails.",
+    "SWITCH_BACK": "Vous pouvez les réactiver dans votre profil.",
+    "TO_PROFILE": "Ouvrir mon profil",
+    "ERROR": {
+      "EMAIL_STOP_LINK_INVALID": "Ce lien n'est pas valable. Vous pouvez choisir vos e-mails dans votre profil."
+    }
   }
 }

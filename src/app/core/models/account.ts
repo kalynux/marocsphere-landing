@@ -13,6 +13,8 @@ export type Role =
 export interface Account {
   id: string;
   email: string;
+  /** `null` until the address is confirmed: paying, booking and writing then wait. */
+  emailVerifiedAt: string | null;
   role: Role;
   firstName: string;
   lastName: string;
@@ -45,6 +47,19 @@ export interface RegisterRequest {
     exportEligible?: boolean;
   };
   guide?: { city?: string | null; languages?: string[] };
+}
+
+/** A change of address that waits for its link; the fields are `null` together when none does. */
+export interface EmailChange {
+  newEmail: string | null;
+  askedAt: string | null;
+  expiresAt: string | null;
+}
+
+/** The two kinds of mail a person can switch off. */
+export interface EmailPreferences {
+  reviews: boolean;
+  messages: boolean;
 }
 
 export interface AccountFields {

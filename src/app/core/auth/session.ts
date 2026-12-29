@@ -1,6 +1,6 @@
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Observable, firstValueFrom, map, tap } from 'rxjs';
+import { Observable, catchError, firstValueFrom, map, of, tap } from 'rxjs';
 import { Api } from '../api/api';
 import { ApiError } from '../api/api-error';
 import { Account, RegisterRequest, Role, SessionAnswer } from '../models/account';
@@ -38,6 +38,8 @@ export class Session {
   /** `null` while unknown or signed out; see {@link status}. */
   readonly user = signal<Account | null>(null);
   readonly status = signal<'unknown' | 'signed-in' | 'signed-out'>('unknown');
+  /** Goes up each time a `401` ends a session that was open: the app then shows the sign-in. */
+  readonly expirations = signal(0);
   readonly isClient = computed(() => this.user()?.role === 'CLIENT');
   readonly displayName = computed(() => {
     const u = this.user();
@@ -61,10 +63,12 @@ export class Session {
     return this.loading;
   }
 
-  /** Asks the server again (after a profile change, for instance). */
-  reload(): Promise<Account | null> {
-    this.status.set('unknown');
-    return this.ready();
+  /** Asks the server again who is signed in, without forgetting them meanwhile. */
+  refresh(): Observable<Account | null> {
+    return this.api.get<Account>('/account/me').pipe(
+      map((account) => this.set(account)),
+      catchError((e: unknown) => of(ApiError.from(e).isUnauthorized ? this.set(null) : this.user())),
+    );
   }
 
   login(email: string, password: string): Observable<Account> {
@@ -86,10 +90,12 @@ export class Session {
 
   /** Called on any `401`: the cookie is gone, expired or revoked. */
   ended(): void {
-    if (this.status() === 'signed-in') this.set(null);
+    if (this.status() !== 'signed-in') return;
+    this.set(null);
+    this.expirations.update((n) => n + 1);
   }
 
-  /** Keeps the displayed name in step after `PUT /api/account/me`. */
+  /** The account a change answered with (name, address): shown everywhere at once. */
   updated(account: Account): void {
     this.set(account);
   }

@@ -26,9 +26,6 @@
   z-index: 0;
 }
 
-/* ── Decorative blobs : hidden (background image used instead) ── */
-.blob { display: none; }
-
 /* ── Main card ── */
 .login-card {
   position: relative;
@@ -54,6 +51,9 @@
 
 /* Logo */
 .logo-area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 28px;
 }
 
@@ -71,134 +71,6 @@
   margin: 0 0 32px 0;
   line-height: 1.2;
   font-family: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
-}
-
-/* Error banner */
-.error-banner {
-  margin-bottom: 16px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: #F2EFE6;
-  border: 1px solid #E3DFD5;
-  color: color-mix(in srgb, #B63739 65%, black);
-  font-size: 0.875rem;
-}
-
-/* Form */
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* Input group : underline style */
-.input-group {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.login-input {
-  width: 100%;
-  background: transparent;
-  border: none;
-  border-bottom: 1.5px solid #E3DFD5;
-  border-radius: 0;
-  padding-block: 10px;
-  padding-inline: 4px 40px;
-  font-size: 0.925rem;
-  color: #030303;
-  font-family: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
-  outline: none;
-  transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.login-input::placeholder {
-  color: var(--muted-foreground);
-}
-
-.login-input:focus {
-  border-bottom-color: #B63739;
-}
-
-.input-icon {
-  position: absolute;
-  inset-inline-end: 6px;
-  color: var(--muted-foreground);
-  display: flex;
-  align-items: center;
-  pointer-events: none;
-}
-
-/* Remember me + Forgot password row */
-.form-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: -4px;
-}
-
-.remember-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.875rem;
-  color: var(--muted-foreground);
-  cursor: pointer;
-  user-select: none;
-}
-
-.remember-checkbox {
-  width: 15px;
-  height: 15px;
-  accent-color: #B63739;
-  cursor: pointer;
-  border-radius: 3px;
-}
-
-.forgot-link {
-  font-size: 0.875rem;
-  color: #B63739;
-  text-decoration: none;
-  font-weight: 500;
-  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.forgot-link:hover {
-  opacity: 0.75;
-  text-decoration: underline;
-}
-
-/* Login button */
-.login-btn {
-  width: 100%;
-  padding: 13px 24px;
-  background-color: #B63739;
-  color: #ffffff;
-  border: none;
-  border-radius: 12px;
-  font-size: 1rem;
-  font-weight: 600;
-  font-family: 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
-  cursor: pointer;
-  letter-spacing: 0.01em;
-  transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  margin-top: 4px;
-}
-
-.login-btn:hover:not(:disabled) {
-  background-color: #B63739;
-  transform: translateY(-1px) scale(1.01);
-  box-shadow: 0 8px 24px -6px rgba(182, 55, 57, 0.35);
-}
-
-.login-btn:active:not(:disabled) {
-  transform: translateY(0) scale(1);
-}
-
-.login-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 /* Sign-up prompt */
@@ -272,20 +144,6 @@
     font-size: 1.65rem;
     margin-bottom: 24px;
   }
-
-  .login-form {
-    gap: 16px;
-  }
-
-  .blob-top-left {
-    width: 240px;
-    height: 220px;
-  }
-
-  .blob-bottom-right {
-    width: 260px;
-    height: 240px;
-  }
 }
 
 @media (max-width: 400px) {
@@ -300,11 +158,5 @@
 
   .login-logo {
     height: 44px;
-  }
-
-  .form-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
   }
 }

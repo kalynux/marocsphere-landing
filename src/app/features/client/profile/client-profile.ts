@@ -1,25 +1,35 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, computed, inject, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
 import { ClientService } from '@core/services/client.service';
 import { BookingsService } from '@core/services/bookings.service';
 import { OrdersService } from '@core/services/orders.service';
 import { ReviewsService } from '@core/services/reviews.service';
 import { Session } from '@core/auth/session';
+import { LanguageService } from '@core/i18n/language.service';
 import { ApiError } from '@core/api/api-error';
 import { Address, ClientProfile } from '@core/models/account';
 import { AddressForm } from '@shared/components/address-form/address-form';
 import { OwnReview } from '@core/models/engagement';
-import { formatDate, fullName, initials } from '@shared/utils/display.utils';
+import { FieldError } from '@shared/components/field-error/field-error';
+import { FormError } from '@shared/components/form-error/form-error';
+import { ErrorTexts } from '@core/api/error-texts';
+import { NEW_PASSWORD, markRefused } from '@shared/utils/form-checks';
+import { fullName, initials } from '@shared/utils/display.utils';
+import { EmailChangeForm } from './email-settings';
+import { EmailSwitches } from './email-switches';
+import { DatePipe } from '@shared/pipes/date-time.pipe';
 
-type ProfileTab = 'overview' | 'personal-info' | 'addresses' | 'security' | 'reviews';
+const TABS = ['overview', 'personal-info', 'addresses', 'security', 'emails', 'reviews'] as const;
+type ProfileTab = (typeof TABS)[number];
 
 /** The client's account: details, delivery addresses, password, reviews. */
 @Component({
   selector: 'app-client-profile',
-  imports: [RouterLink, TranslatePipe, ReactiveFormsModule, AddressForm],
+  imports: [DatePipe, RouterLink, TranslatePipe, ReactiveFormsModule, AddressForm, EmailChangeForm, EmailSwitches, FieldError, FormError],
   templateUrl: './client-profile.html',
   styleUrls: ['./client-profile.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -31,9 +41,14 @@ export class ClientProfilePage implements OnInit {
   private readonly reviewsService = inject(ReviewsService);
   private readonly session = inject(Session);
   private readonly fb = inject(FormBuilder);
+  private readonly texts = inject(ErrorTexts);
+  private readonly translate = inject(TranslateService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
-  readonly languages = ['fr', 'en', 'ar', 'es'];
-  readonly activeTab = signal<ProfileTab>('overview');
+  readonly languages = LanguageService.LANGUAGES;
+  /** `?tab=` opens one directly: the banner and the mails link to them. */
+  readonly activeTab = signal<ProfileTab>(tabOf(this.route.snapshot.queryParamMap.get('tab')));
   readonly isLoading = signal(true);
   readonly loadError = signal(false);
   readonly profile = signal<ClientProfile | null>(null);
@@ -45,6 +60,7 @@ export class ClientProfilePage implements OnInit {
   readonly saving = signal(false);
   readonly editingAddressId = signal<string | 'new' | null>(null);
   readonly editingAddress = computed(() => this.addresses().find((a) => a.id === this.editingAddressId()) ?? null);
+  private readonly destroyRef = inject(DestroyRef);
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly account = computed(() => this.session.user());
@@ -58,26 +74,25 @@ export class ClientProfilePage implements OnInit {
     const checks = [a.firstName, a.lastName, a.phone, a.nationality, a.preferredLanguage, this.addresses().length > 0];
     return Math.round((checks.filter(Boolean).length / checks.length) * 100);
   });
-  readonly memberSince = computed(() => formatDate(this.account()?.createdAt));
 
   readonly personalForm = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.maxLength(80)]],
     lastName: ['', [Validators.required, Validators.maxLength(80)]],
     phone: ['', [Validators.maxLength(30)]],
-    nationality: ['', [Validators.maxLength(60)]],
+    nationality: ['', [Validators.maxLength(80)]],
     preferredLanguage: ['fr'],
   });
   readonly passwordForm = this.fb.nonNullable.group({
     currentPassword: ['', [Validators.required]],
-    newPassword: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
+    newPassword: ['', NEW_PASSWORD],
     confirm: ['', [Validators.required]],
   });
 
   readonly initials = initials;
-  readonly formatDate = formatDate;
 
   ngOnInit(): void {
     this.load();
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((q) => this.activeTab.set(tabOf(q.get('tab'))));
   }
 
   load(): void {
@@ -114,8 +129,8 @@ export class ClientProfilePage implements OnInit {
   }
 
   setTab(tab: ProfileTab): void {
-    this.activeTab.set(tab);
     this.formError.set('');
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { tab: tab === 'overview' ? null : tab } });
   }
 
   // ---- personal details ----
@@ -153,7 +168,7 @@ export class ClientProfilePage implements OnInit {
           this.saving.set(false);
           this.showToast('CLIENT_PROFILE.UPDATE_SUCCESS');
         },
-        error: (err: unknown) => this.failed(err),
+        error: (err: unknown) => this.failed(err, this.personalForm),
       });
   }
 
@@ -187,7 +202,7 @@ export class ClientProfilePage implements OnInit {
 
   countryName(code: string): string {
     try {
-      return new Intl.DisplayNames([this.account()?.preferredLanguage || 'fr'], { type: 'region' }).of(code) ?? code;
+      return new Intl.DisplayNames([this.translate.getCurrentLang() || 'fr'], { type: 'region' }).of(code) ?? code;
     } catch {
       return code;
     }
@@ -222,7 +237,7 @@ export class ClientProfilePage implements OnInit {
         this.passwordForm.reset();
         this.showToast('CLIENT_PROFILE.PASSWORD_CHANGED');
       },
-      error: (err: unknown) => this.failed(err),
+      error: (err: unknown) => this.failed(err, this.passwordForm),
     });
   }
 
@@ -247,18 +262,13 @@ export class ClientProfilePage implements OnInit {
     return !!c && c.invalid && c.touched;
   }
 
-  private failed(err: unknown): void {
+  private failed(err: unknown, form?: FormGroup): void {
     this.saving.set(false);
     const e = ApiError.from(err);
-    if (e.code === 'AUTH_INVALID_CREDENTIALS' || e.code === 'AUTH_WRONG_PASSWORD') {
-      this.formError.set('CLIENT_PROFILE.PASSWORD_WRONG');
-    } else if (e.code === 'VALIDATION_ERROR') {
-      this.formError.set('CLIENT_PROFILE.ERROR_FORM');
-    } else if (e.code === 'NETWORK_ERROR') {
-      this.formError.set('COMMON.ERROR_NETWORK');
-    } else {
-      this.formError.set('COMMON.ERROR_GENERIC');
-    }
+    if (form) markRefused(form, e.fields);
+    this.formError.set(
+      this.texts.of(e, { AUTH_WRONG_PASSWORD: 'CLIENT_PROFILE.PASSWORD_WRONG', VALIDATION_ERROR: 'CLIENT_PROFILE.ERROR_FORM' }),
+    );
   }
 
   private showToast(key: string): void {
@@ -266,4 +276,8 @@ export class ClientProfilePage implements OnInit {
     if (this.toastTimer) clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => this.toast.set(''), 4000);
   }
+}
+
+function tabOf(asked: string | null): ProfileTab {
+  return TABS.find((t) => t === asked) ?? 'overview';
 }

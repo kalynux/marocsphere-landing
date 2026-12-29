@@ -66,6 +66,9 @@
 
 /* Logo */
 .logo-area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 20px;
 }
 
@@ -423,6 +426,7 @@
 
   .signup-card {
     border-radius: 20px;
+    max-height: none;
   }
 
   .form-row-two {

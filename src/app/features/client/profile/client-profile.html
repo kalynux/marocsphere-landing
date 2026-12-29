@@ -19,7 +19,7 @@
             </div>
             <h1 class="font-heading font-bold text-xl text-foreground">{{ displayName() }}</h1>
             <p class="text-xs text-muted-foreground">{{ a.email }}</p>
-            <p class="text-[11px] text-muted-foreground">{{ 'CLIENT_PROFILE.MEMBER_SINCE' | translate }} {{ memberSince() }}</p>
+            <p class="text-[11px] text-muted-foreground">{{ 'CLIENT_PROFILE.MEMBER_SINCE' | translate }} {{ a.createdAt | msDate }}</p>
             <div class="w-full mt-2">
               <div class="flex justify-between text-[11px] font-semibold mb-1">
                 <span>{{ 'CLIENT_PROFILE.PROFILE_COMPLETION' | translate }}</span><span>{{ profileCompletion() }}%</span>
@@ -37,6 +37,7 @@
             { id: 'personal-info', icon: 'lucide:user', key: 'CLIENT_PROFILE.TAB_PERSONAL' },
             { id: 'addresses', icon: 'lucide:map-pin', key: 'CLIENT_PROFILE.TAB_ADDRESSES' },
             { id: 'security', icon: 'lucide:lock', key: 'CLIENT_PROFILE.TAB_SECURITY' },
+            { id: 'emails', icon: 'lucide:mail', key: 'EMAIL_PREFERENCES.TITLE' },
             { id: 'reviews', icon: 'lucide:star', key: 'CLIENT_PROFILE.TAB_REVIEWS' }
           ]; track tab.id) {
           <button type="button" (click)="setTab($any(tab.id))" [attr.aria-current]="activeTab() === tab.id ? 'page' : null"
@@ -57,7 +58,7 @@
         </div>
         }
         @if (formError()) {
-        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ formError() | translate }}</div>
+        <app-form-error [text]="formError()" />
         }
 
         @switch (activeTab()) {
@@ -97,15 +98,19 @@
           <h2 class="sm:col-span-2 font-heading font-bold text-lg">{{ 'CLIENT_PROFILE.TAB_PERSONAL' | translate }}</h2>
           <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.FIRST_NAME' | translate }}
             <input formControlName="firstName" autocomplete="given-name" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" [class.border-red-400]="invalid('personal', 'firstName')" />
+            <app-field-error [control]="personalForm.controls.firstName" />
           </label>
           <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.LAST_NAME' | translate }}
             <input formControlName="lastName" autocomplete="family-name" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" [class.border-red-400]="invalid('personal', 'lastName')" />
+            <app-field-error [control]="personalForm.controls.lastName" />
           </label>
           <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.PHONE' | translate }}
             <input formControlName="phone" type="tel" autocomplete="tel" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" />
+            <app-field-error [control]="personalForm.controls.phone" />
           </label>
           <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.NATIONALITY' | translate }}
             <input formControlName="nationality" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" />
+            <app-field-error [control]="personalForm.controls.nationality" />
           </label>
           <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.PREFERRED_LANGUAGE' | translate }}
             <select formControlName="preferredLanguage" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal">
@@ -114,6 +119,7 @@
           </label>
           <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.EMAIL' | translate }}
             <input [value]="a.email" disabled class="px-3 py-2.5 rounded-xl border border-border bg-muted text-sm font-normal text-muted-foreground" />
+            <a routerLink="/account/profile" [queryParams]="{ tab: 'security' }" class="text-[11px] text-primary underline">{{ 'EMAIL_CHANGE.TITLE' | translate }}</a>
           </label>
           <div class="sm:col-span-2 flex justify-end gap-2">
             <button type="button" (click)="resetPersonal()" class="px-5 py-2.5 rounded-xl border border-border text-sm font-semibold">{{ 'COMMON.CANCEL' | translate }}</button>
@@ -159,7 +165,10 @@
         </div>
         }
 
+        @case ('emails') { <app-email-switches /> }
+
         @case ('security') {
+        <app-email-change />
         <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4 max-w-lg" novalidate>
           <h2 class="font-heading font-bold text-lg">{{ 'CLIENT_PROFILE.CHANGE_PASSWORD' | translate }}</h2>
           <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.CURRENT_PASSWORD' | translate }}
@@ -168,6 +177,7 @@
           <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.NEW_PASSWORD' | translate }}
             <input formControlName="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" [class.border-red-400]="invalid('password', 'newPassword')" />
             <span class="text-[11px] font-normal text-muted-foreground">{{ 'CLIENT_PROFILE.PASSWORD_RULE' | translate }}</span>
+            <app-field-error [control]="passwordForm.controls.newPassword" />
           </label>
           <label class="flex flex-col gap-1 text-xs font-semibold">{{ 'CLIENT_PROFILE.CONFIRM_PASSWORD' | translate }}
             <input formControlName="confirm" type="password" autocomplete="new-password" class="px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-normal" [class.border-red-400]="invalid('password', 'confirm')" />
@@ -189,7 +199,7 @@
               <a [routerLink]="reviewTargetLink(rv)" class="font-semibold hover:text-primary">{{ rv.target.name }}</a>
               <p class="text-amber-500 text-xs" [attr.aria-label]="rv.rating + '/5'">{{ '★★★★★'.slice(0, rv.rating) }}<span class="text-muted">{{ '★★★★★'.slice(rv.rating) }}</span></p>
               @if (rv.comment) { <p class="text-muted-foreground">{{ rv.comment }}</p> }
-              <p class="text-[11px] text-muted-foreground">{{ formatDate(rv.createdAt) }}</p>
+              <p class="text-[11px] text-muted-foreground">{{ rv.createdAt | msDate }}</p>
               @if (rv.hidden) { <p class="text-[11px] text-amber-700">{{ 'CLIENT_PROFILE.REVIEW_HIDDEN' | translate }}</p> }
             </div>
             <button type="button" (click)="removeReview(rv)" class="p-2 rounded-lg hover:bg-red-50 text-red-600" [attr.aria-label]="'CLIENT_PROFILE.DELETE' | translate"><iconify-icon icon="lucide:trash-2"></iconify-icon></button>

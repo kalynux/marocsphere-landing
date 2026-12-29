@@ -6,12 +6,21 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
 import { ApiError } from '@core/api/api-error';
 import { Session, dashboardUrl, isExternal } from '@core/auth/session';
+import { ErrorTexts } from '@core/api/error-texts';
+import { LanguageService } from '@core/i18n/language.service';
 import { CRAFTS } from '@core/models/catalog';
 import { CatalogService } from '@core/services/catalog.service';
 import { CartService } from '@core/services/cart.service';
 import { Account, CooperativeSummary, RegisterRequest } from '@core/models/account';
+import { FieldError } from '@shared/components/field-error/field-error';
+import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher';
+import { NEW_PASSWORD, markRefused } from '@shared/utils/form-checks';
+import { WaitLock } from '@shared/utils/wait-lock';
 
-type Role = 'CLIENT' | 'ARTISAN';
+type Role = RegisterRequest['role'];
+
+/** What a guide may say they speak; the API takes ten languages at most. */
+const SPOKEN = ['fr', 'en', 'ar', 'es', 'de', 'it', 'pt', 'nl', 'zh', 'ja'] as const;
 
 /** Lower case, no accents, no punctuation: how the API compares cooperative names (D-37). */
 function normalise(name: string): string {
@@ -19,12 +28,12 @@ function normalise(name: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '');
+    .replace(/[^\p{L}\p{N}]+/gu, '');
 }
 
 @Component({
   selector: 'app-sign-up',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FieldError, LanguageSwitcherComponent],
   templateUrl: './sign-up.html',
   styleUrls: ['./sign-up.css'],
 })
@@ -36,24 +45,29 @@ export class SignUp {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly translate = inject(TranslateService);
+  private readonly texts = inject(ErrorTexts);
 
   readonly selectedRole = signal<Role>('CLIENT');
-  readonly selectedLanguage = signal<string>('fr');
+  readonly selectedLanguage = signal<string>(inject(LanguageService).getCurrentLanguage());
+  readonly spoken = signal<readonly string[]>([]);
   readonly isLoading = signal(false);
   readonly errorMessage = signal('');
-  readonly successMessage = signal('');
+  readonly emailTaken = signal(false);
+  readonly created = signal(false);
+  readonly lock = new WaitLock(inject(DestroyRef));
 
   /** `found`: an existing cooperative is used; `new`: it is created with the account (D-37). */
   readonly cooperativeCheckStatus = signal<'idle' | 'checking' | 'found' | 'new'>('idle');
   readonly cooperativeFoundName = signal('');
   private foundCooperative: CooperativeSummary | null = null;
 
-  readonly roles: Role[] = ['CLIENT', 'ARTISAN'];
+  readonly roles: Role[] = ['CLIENT', 'ARTISAN', 'GUIDE'];
+  readonly ROLE_KEYS: Record<Role, string> = { CLIENT: 'SIGNUP.ROLE_CLIENT', ARTISAN: 'SIGNUP.ROLE_ARTISAN', GUIDE: 'SIGNUP.ROLE_GUIDE' };
+  readonly spokenLanguages = SPOKEN;
   readonly languages = [
     { code: 'fr', name: 'Français' },
     { code: 'en', name: 'English' },
     { code: 'ar', name: 'العربية' },
-    { code: 'es', name: 'Español' },
   ];
   readonly craftCategories = CRAFTS;
 
@@ -61,15 +75,14 @@ export class SignUp {
     firstName: ['', [Validators.required, Validators.maxLength(80)]],
     lastName: ['', [Validators.required, Validators.maxLength(80)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-    // The API takes 8 to 72 characters.
-    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
+    password: ['', NEW_PASSWORD],
     phone: ['', Validators.maxLength(30)],
     nationality: ['', Validators.maxLength(80)],
     craftCategory: [''],
     city: ['', Validators.maxLength(80)],
     exportEligible: [false],
     independant: [true],
-    cooperativeName: [''],
+    cooperativeName: ['', Validators.maxLength(120)],
   });
 
   constructor() {
@@ -79,6 +92,13 @@ export class SignUp {
       ctrl.updateValueAndValidity();
     });
 
+    this.form.controls.email.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.emailTaken.set(false));
+    this.form.controls.independant.valueChanges.pipe(takeUntilDestroyed()).subscribe((alone) => {
+      const name = this.form.controls.cooperativeName;
+      name.setValidators(alone ? Validators.maxLength(120) : [Validators.required, Validators.maxLength(120)]);
+      name.updateValueAndValidity();
+    });
+
     this.form.controls.cooperativeName.valueChanges
       .pipe(
         debounceTime(400),
@@ -86,7 +106,8 @@ export class SignUp {
         switchMap((name) => {
           const typed = name.trim();
           this.foundCooperative = null;
-          if (!typed || this.isIndependant) {
+          // The API refuses a search shorter than two letters or digits.
+          if (normalise(typed).length < 2 || this.isIndependant) {
             this.cooperativeCheckStatus.set('idle');
             return of(null);
           }
@@ -105,6 +126,20 @@ export class SignUp {
       });
   }
 
+  toggleSpoken(code: string): void {
+    this.spoken.update((list) => (list.includes(code) ? list.filter((c) => c !== code) : [...list, code]));
+  }
+
+  languageName(code: string): string {
+    return new Intl.DisplayNames([this.translate.getCurrentLang() || 'fr'], { type: 'language' }).of(code) ?? code;
+  }
+
+  /** Keeps `?next=` when the visitor switches to the sign-in. */
+  nextParams(): Record<string, string> | null {
+    const next = this.next();
+    return next ? { next } : null;
+  }
+
   selectRole(role: Role): void {
     this.selectedRole.set(role);
     this.errorMessage.set('');
@@ -119,13 +154,16 @@ export class SignUp {
   }
 
   onSubmit(): void {
+    if (this.isLoading() || this.lock.locked()) return;
+    const role = this.selectedRole();
+    // A visitor who filled in the artisan's part, then became a traveller, is not held by it.
+    if (role !== 'ARTISAN') this.form.patchValue({ independant: true, cooperativeName: '' });
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.errorMessage.set(this.translate.instant('SIGNUP.ERROR_FORM'));
+      this.errorMessage.set('SIGNUP.ERROR_FORM');
       return;
     }
     const v = this.form.getRawValue();
-    const role = this.selectedRole();
     const request: RegisterRequest = {
       email: v.email.trim(),
       password: v.password,
@@ -147,20 +185,23 @@ export class SignUp {
       };
     }
 
+    if (role === 'GUIDE') request.guide = { city: v.city.trim() || null, languages: [...this.spoken()] };
+
     this.isLoading.set(true);
     this.errorMessage.set('');
+    this.emailTaken.set(false);
     this.session.register(request).subscribe({
       next: (user) => this.signedUp(user),
       error: (e: unknown) => {
         this.isLoading.set(false);
-        this.errorMessage.set(this.errorFor(ApiError.from(e)));
+        this.failed(ApiError.from(e));
       },
     });
   }
 
   /** Sign-up signs the user in (D-50): straight on to their area. */
   private signedUp(user: Account): void {
-    this.successMessage.set(this.translate.instant('SIGNUP.SUCCESS_CREATED'));
+    this.created.set(true);
     if (user.role !== 'CLIENT') {
       const url = dashboardUrl(user.role);
       if (isExternal(url)) window.location.assign(url);
@@ -168,24 +209,30 @@ export class SignUp {
       return;
     }
     this.cart.mergeVisitorCart().pipe(catchError(() => of([]))).subscribe(() => {
-      const next = this.route.snapshot.queryParamMap.get('next');
-      const safe = next && next.startsWith('/') && !next.startsWith('//') ? next : '/account';
-      void this.router.navigateByUrl(safe);
+      void this.router.navigateByUrl(this.next() ?? '/account');
     });
   }
 
-  private errorFor(error: ApiError): string {
-    switch (error.code) {
-      case 'AUTH_EMAIL_TAKEN':
-        return this.translate.instant('SIGNUP.ERROR_EMAIL_TAKEN');
-      case 'VALIDATION_ERROR': {
-        const messages = Object.values(error.fields);
-        return messages.length ? messages.join(' · ') : this.translate.instant('SIGNUP.ERROR_FORM');
-      }
-      case 'NETWORK_ERROR':
-        return this.translate.instant('COMMON.ERROR_NETWORK');
-      default:
-        return this.translate.instant('SIGNUP.ERROR_REGISTRATION');
+  private next(): string | null {
+    const next = this.route.snapshot.queryParamMap.get('next');
+    return next && next.startsWith('/') && !next.startsWith('//') ? next : null;
+  }
+
+  private failed(e: ApiError): void {
+    if (e.code === 'AUTH_EMAIL_TAKEN') {
+      this.emailTaken.set(true);
+      return;
     }
+    if (e.code === 'RATE_LIMITED') this.lock.lock(e.retryAfterSeconds);
+    if (e.code === 'VALIDATION_ERROR') {
+      markRefused(this.form, e.fields, {
+        'artisan.craftCategory': 'craftCategory',
+        'artisan.city': 'city',
+        'guide.city': 'city',
+        'artisan.cooperativeName': 'cooperativeName',
+        'artisan.cooperativeId': 'cooperativeName',
+      });
+    }
+    this.errorMessage.set(this.texts.of(e, { VALIDATION_ERROR: 'SIGNUP.ERROR_FORM' }));
   }
 }

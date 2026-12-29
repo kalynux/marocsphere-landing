@@ -1,9 +1,10 @@
-import { Component, DestroyRef, PLATFORM_ID, effect, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, effect, inject, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, interval } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RatingPopup } from '@shared/components/rating-popup/rating-popup';
+import { ConfirmAddressBanner } from '@shared/components/confirm-address/confirm-address-banner';
 import { TestSiteBanner } from '@shared/components/test-site-banner/test-site-banner';
 import { LanguageService } from '@core/i18n/language.service';
 import { SeoService } from '@core/seo/seo.service';
@@ -13,18 +14,25 @@ import { FavoritesService } from '@core/services/favorites.service';
 import { NotificationsService } from '@core/services/notifications.service';
 
 /** Pages search engines must never index: forms, the cart and the client area. */
-const PRIVATE_ROUTE_PREFIXES = ['/login', '/sign-up', '/cart', '/checkout', '/book', '/account'];
+const PRIVATE_ROUTE_PREFIXES = [
+  '/login', '/sign-up', '/forgot-password', '/reset-password', '/verify-email', '/change-email', '/stop-emails',
+  '/cart', '/checkout', '/book', '/account',
+];
+
+/** Pages a visitor cannot use: when the session ends there, the sign-in opens and comes back. */
+const CLIENT_AREA = ['/checkout', '/book', '/account'];
 
 /** How often the bell's count is refreshed while a client is signed in. */
 const UNREAD_POLL_MS = 60_000;
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RatingPopup, TestSiteBanner],
+  imports: [RouterOutlet, RatingPopup, TestSiteBanner, ConfirmAddressBanner],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
+  private readonly banners = viewChild.required<ElementRef<HTMLElement>>('banners');
   private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
   private readonly session = inject(Session);
@@ -42,6 +50,12 @@ export class App {
 
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
 
+    // The client area fills the screen under the banners, whatever their height (styles.css).
+    afterNextRender(() => {
+      const banners = this.banners().nativeElement;
+      new ResizeObserver(() => document.documentElement.style.setProperty('--banners', `${banners.offsetHeight}px`)).observe(banners);
+    });
+
     void this.session.ready();
     // Whatever signed the client in or out (login page, logout, a 401), the cart, the hearts and
     // the bell follow.
@@ -58,6 +72,11 @@ export class App {
         this.notifications.unread.set(0);
       }
     });
+    effect(() => {
+      if (this.session.expirations() === 0) return;
+      const url = this.router.url;
+      if (isUnder(CLIENT_AREA, url)) void this.router.navigate(['/login'], { queryParams: { next: url } });
+    });
     interval(UNREAD_POLL_MS)
       .pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe(() => {
@@ -68,9 +87,11 @@ export class App {
   }
 
   private enforceNoindex(): void {
-    const path = this.router.url.split('?')[0];
-    if (PRIVATE_ROUTE_PREFIXES.some((prefix) => path === prefix || path.startsWith(prefix + '/'))) {
-      this.seo.setNoindex();
-    }
+    if (isUnder(PRIVATE_ROUTE_PREFIXES, this.router.url)) this.seo.setNoindex();
   }
+}
+
+function isUnder(prefixes: readonly string[], url: string): boolean {
+  const path = url.split(/[?#]/)[0];
+  return prefixes.some((prefix) => path === prefix || path.startsWith(prefix + '/'));
 }

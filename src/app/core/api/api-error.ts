@@ -25,6 +25,12 @@ export class ApiError extends Error {
     return fields && typeof fields === 'object' ? (fields as FieldErrors) : {};
   }
 
+  /** Seconds to wait after `429 RATE_LIMITED`; a minute when the answer does not say. */
+  get retryAfterSeconds(): number {
+    const seconds = Number(this.details?.['retryAfterSeconds']);
+    return Number.isFinite(seconds) && seconds > 0 ? seconds : 60;
+  }
+
   get isUnauthorized(): boolean {
     return this.status === 401;
   }

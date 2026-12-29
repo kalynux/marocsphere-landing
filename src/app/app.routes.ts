@@ -14,13 +14,41 @@ export const routes: Routes = [
   },
   {
     path: 'login',
+    title: 'PAGE_TITLE.LOGIN',
     canActivate: [guestGuard],
     loadComponent: () => import('@features/auth/login/login').then((m) => m.Login),
   },
   {
     path: 'sign-up',
+    title: 'PAGE_TITLE.SIGN_UP',
     canActivate: [guestGuard],
     loadComponent: () => import('@features/auth/sign-up/sign-up').then((m) => m.SignUp),
+  },
+  {
+    path: 'forgot-password',
+    title: 'PASSWORD_RESET.FORGOT_TITLE',
+    loadComponent: () => import('@features/auth/links/forgot-password').then((m) => m.ForgotPassword),
+  },
+  // The API writes these four addresses in its mails: never rename them. Open signed in or not.
+  {
+    path: 'reset-password',
+    title: 'PASSWORD_RESET.TITLE',
+    loadComponent: () => import('@features/auth/links/reset-password').then((m) => m.ResetPassword),
+  },
+  {
+    path: 'verify-email',
+    title: 'EMAIL_VERIFICATION.TITLE',
+    loadComponent: () => import('@features/auth/links/verify-email').then((m) => m.VerifyEmail),
+  },
+  {
+    path: 'change-email',
+    title: 'EMAIL_CHANGE.PAGE_TITLE',
+    loadComponent: () => import('@features/auth/links/change-email').then((m) => m.ChangeEmail),
+  },
+  {
+    path: 'stop-emails',
+    title: 'EMAIL_PREFERENCES.STOP_TITLE',
+    loadComponent: () => import('@features/auth/links/stop-emails').then((m) => m.StopEmails),
   },
 
   // Everything below shares one shell: the client cockpit for a signed-in client, the public
@@ -56,22 +84,26 @@ export const routes: Routes = [
       },
       {
         path: 'cart',
+        title: 'CART.TITLE',
         loadComponent: () => import('@features/cart/cart-page').then((m) => m.CartPage),
       },
 
       // ── The client area ──────────────────────────────────────────────────
       {
         path: 'book/:type/:id',
+        title: 'BOOK.TITLE',
         canActivate: [clientGuard],
         loadComponent: () => import('@features/booking/book-page').then((m) => m.BookPage),
       },
       {
         path: 'checkout',
+        title: 'CHECKOUT.TITLE',
         canActivate: [clientGuard],
         loadComponent: () => import('@features/checkout/checkout-page').then((m) => m.CheckoutPage),
       },
       {
         path: 'checkout/:checkoutId',
+        title: 'CHECKOUT.STEP_PAYMENT',
         canActivate: [clientGuard],
         loadComponent: () => import('@features/checkout/pay-checkout').then((m) => m.PayCheckout),
       },
@@ -79,41 +111,54 @@ export const routes: Routes = [
         path: 'account',
         canActivate: [clientGuard],
         children: [
-          { path: '', loadComponent: () => import('@features/client/home/client-home').then((m) => m.ClientHome) },
+          {
+            path: '',
+            title: 'PAGE_TITLE.ACCOUNT',
+            loadComponent: () => import('@features/client/home/client-home').then((m) => m.ClientHome),
+          },
           {
             path: 'orders',
+            title: 'ORDERS.MY_ORDERS',
             loadComponent: () => import('@features/client/orders/orders-page').then((m) => m.OrdersPage),
           },
           {
             path: 'orders/:id',
+            title: 'ORDERS.MY_ORDERS',
             loadComponent: () => import('@features/client/orders/order-page').then((m) => m.OrderPage),
           },
           {
             path: 'bookings',
+            title: 'BOOKINGS.TITLE',
             loadComponent: () => import('@features/client/bookings/bookings-page').then((m) => m.BookingsPage),
           },
           {
             path: 'bookings/:id',
+            title: 'BOOKINGS.TITLE',
             loadComponent: () => import('@features/client/bookings/booking-page').then((m) => m.BookingPage),
           },
           {
             path: 'favourites',
+            title: 'CLIENT_HEADER.MY_FAVOURITES',
             loadComponent: () => import('@features/client/favourites/favourites').then((m) => m.Favourites),
           },
           {
             path: 'messages',
+            title: 'PAGE_TITLE.MESSAGES',
             loadComponent: () => import('@features/client/chat/client-chat').then((m) => m.ClientChat),
           },
           {
             path: 'notifications',
+            title: 'CLIENT_HEADER.NOTIFICATIONS',
             loadComponent: () => import('@features/client/notifications/notifications').then((m) => m.Notifications),
           },
           {
             path: 'support',
+            title: 'CLIENT_HEADER.SUPPORT',
             loadComponent: () => import('@features/client/support/support-chat').then((m) => m.SupportChat),
           },
           {
             path: 'profile',
+            title: 'CLIENT_PROFILE.TITLE',
             loadComponent: () => import('@features/client/profile/client-profile').then((m) => m.ClientProfilePage),
           },
         ],

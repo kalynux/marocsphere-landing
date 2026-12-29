@@ -20,13 +20,21 @@
     "LOADING": "Loading…",
     "LOAD_MORE": "Load more",
     "CLOSE": "Close",
-    "OPTIONAL": "optional"
+    "OPTIONAL": "optional",
+    "ERROR_RATE_LIMITED": "Too many tries. Try again in {{wait}}.",
+    "ERROR_CONFLICT": "This changed in the meantime. Reload the page, then try again.",
+    "ERROR_NOT_READY": "The service is restarting. Try again in a moment.",
+    "ERROR_REFERENCE": "Something went wrong. Please try again. (Reference: {{reference}})",
+    "FIELD_REQUIRED": "This field is required.",
+    "FIELD_EMAIL": "This email address is not valid.",
+    "FIELD_TOO_SHORT": "This is too short.",
+    "FIELD_TOO_LONG": "This is too long.",
+    "FIELD_REFUSED": "This value is not accepted."
   },
   "LOGIN": {
     "TITLE": "Welcome back",
     "EMAIL": "Email address",
     "PASSWORD": "Password",
-    "REMEMBER": "Remember me",
     "FORGOT": "Forgot password?",
     "LOADING": "Logging in...",
     "SUBMIT": "Log in",
@@ -34,8 +42,8 @@
     "SIGNUP_LINK": "Create account",
     "PHOTO_CAPTION": "Your Moroccan Adventure Awaits",
     "ERROR_INVALID_CREDENTIALS": "Incorrect email or password.",
-    "ERROR_SUSPENDED": "This account is suspended. Please contact MarocSphere support.",
-    "ERROR_NO_DASHBOARD": "This account has no space on this site."
+    "ERROR_SUSPENDED": "This account is suspended. Write to hello@marocsphere.com.",
+    "ERROR_NO_DASHBOARD": "This type of account cannot sign in yet."
   },
   "SIGNUP": {
     "TITLE": "Create account",
@@ -45,7 +53,7 @@
     "FIRST_NAME": "First name",
     "LAST_NAME": "Last name",
     "EMAIL": "Email address",
-    "PASSWORD": "Password (min. 6 characters)",
+    "PASSWORD": "Password (8 characters at least)",
     "PHONE": "Phone",
     "NATIONALITY": "Nationality",
     "PREFERRED_LANGUAGE": "Preferred language",
@@ -62,13 +70,15 @@
     "SUBMIT": "Create account",
     "HAVE_ACCOUNT": "Already have an account?",
     "LOGIN_LINK": "Log in",
-    "PHOTO_CAPTION": "One platform. Four account types.",
+    "PHOTO_CAPTION": "Travellers, artisans and guides together.",
     "SUCCESS_CREATED": "Account created successfully! Redirecting...",
-    "ERROR_REGISTRATION": "Registration error. Please try again.",
     "CITY": "City",
     "COOPERATIVE_NEW": "New cooperative: it will be created with your account.",
-    "ERROR_FORM": "Please check the fields in red.",
-    "ERROR_EMAIL_TAKEN": "An account already exists with this email."
+    "ERROR_FORM": "Please check the highlighted fields.",
+    "ERROR_EMAIL_TAKEN": "An account already exists with this email.",
+    "ROLE_GUIDE": "Guide",
+    "GUIDE_LANGUAGES": "Languages you speak",
+    "GUIDE_CERTIFICATION": "Our team checks every guide: travellers will see your profile once your certification is approved."
   },
   "LANDING_PAGE": {
     "HERO_EYEBROW": "AI-Powered Moroccan Travel",
@@ -1261,5 +1271,91 @@
     "COSMETICS": "Natural cosmetics",
     "FOOD": "Local food products",
     "OTHER": "Other craft"
+  },
+  "PAGE_TITLE": {
+    "LOGIN": "Sign in",
+    "SIGN_UP": "Create an account",
+    "ACCOUNT": "My space",
+    "MESSAGES": "Messages"
+  },
+  "EMAIL_VERIFICATION": {
+    "TITLE": "Confirm my address",
+    "BANNER": "Confirm your address: we sent a link to {{email}}.",
+    "SEND_AGAIN": "Send again",
+    "SENDING": "Sending…",
+    "SENT": "A new link is on its way. Look in your spam folder too.",
+    "READY": "Click to confirm that this address is yours.",
+    "CONFIRM": "Confirm my address",
+    "CONFIRMING": "Confirming…",
+    "DONE": "Your address is confirmed. Thank you!",
+    "CONTINUE": "Continue",
+    "SIGN_IN_FOR_NEW": "Sign in to receive a new link.",
+    "CHANGE_ADDRESS": "Change the address",
+    "CONTACT_SUPPORT": "Write to support",
+    "ERROR": {
+      "EMAIL_NOT_VERIFIED": "Confirm your email address first, with the link we sent you.",
+      "AUTH_EMAIL_LINK_INVALID": "This link is no longer valid.",
+      "EMAIL_UNDELIVERABLE": "This address does not receive mail. If it is mistyped, correct it; otherwise, write to us."
+    }
+  },
+  "PASSWORD_RESET": {
+    "FORGOT_TITLE": "Forgotten password",
+    "FORGOT_TEXT": "Give the address of your account: we will send you a link to choose a new password.",
+    "SEND": "Send the link",
+    "SENDING": "Sending…",
+    "SENT": "If an account has the address {{email}}, a link is on its way. It works for one hour.",
+    "SPAM": "Look in your spam folder too.",
+    "BACK_TO_SIGN_IN": "Back to the sign-in",
+    "TITLE": "Choose a new password",
+    "NEW_PASSWORD": "New password",
+    "SAVE": "Save the password",
+    "SAVING": "Saving…",
+    "DONE": "Your password was changed. Sign in with the new one.",
+    "ASK_NEW": "Ask for a new link",
+    "ERROR": {
+      "AUTH_RESET_LINK_INVALID": "This link is no longer valid: it was used, replaced, or is more than an hour old."
+    }
+  },
+  "EMAIL_CHANGE": {
+    "TITLE": "Change my email address",
+    "PAGE_TITLE": "Confirm my new address",
+    "CURRENT": "Current address:",
+    "NEW_EMAIL": "New email address",
+    "SEND": "Send the confirmation link",
+    "SEND_AGAIN": "Send a link again",
+    "WAITING": "We sent a link to {{email}}. Your address changes once you open it. Look in your spam folder too.",
+    "WAITING_UNTIL": "The link works until {{time}}.",
+    "CANCEL": "Cancel this change",
+    "SIGN_IN_OLD": "Sign in with your current address, the old one, to confirm the new one.",
+    "READY": "You are signed in with {{email}}. Confirm to use your new address instead.",
+    "CONFIRM": "Confirm my new address",
+    "DONE": "Your address is now {{email}}. Use it from now on to sign in.",
+    "TO_PROFILE": "Open my profile",
+    "ERROR": {
+      "AUTH_WRONG_PASSWORD": "This password is incorrect.",
+      "EMAIL_UNCHANGED": "This is already your address.",
+      "AUTH_EMAIL_TAKEN": "An account already exists with this email.",
+      "TAKEN_SINCE": "Another account uses this address now.",
+      "AUTH_EMAIL_LINK_INVALID": "This link is no longer valid, or it was sent for another account."
+    }
+  },
+  "EMAIL_PREFERENCES": {
+    "TITLE": "Emails",
+    "ALWAYS_SENT": "Emails about your bookings, orders and payments are always sent.",
+    "REVIEWS": "Reviews",
+    "REVIEWS_TEXT": "The invitation to leave a review after a session or a delivery.",
+    "MESSAGES": "Messages",
+    "MESSAGES_TEXT": "A new message from an artisan, a guide or support, and a support request being closed.",
+    "SAVED": "Your choices are saved.",
+    "STOP_TITLE": "Stop receiving these emails",
+    "STOP_REVIEWS": "You will no longer receive emails about reviews.",
+    "STOP_MESSAGES": "You will no longer receive emails about messages and support requests.",
+    "STOP": "Stop these emails",
+    "STOPPED": "Done: you will no longer receive these messages.",
+    "SWITCH_BACK": "You can switch them on again in your profile.",
+    "TO_PROFILE": "Open my profile",
+    "ERROR": {
+      "EMAIL_STOP_LINK_INVALID": "This link is not valid. You can choose your emails in your profile."
+    }
   }
 }

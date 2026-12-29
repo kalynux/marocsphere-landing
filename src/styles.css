@@ -71,6 +71,8 @@
   --shadow-blur: 30;
   --shadow-spread: -8;
   --shadow-color: rgba(3, 3, 3, 0.10);
+  /* The screen under the banners of app.html (app.ts measures them). */
+  --screen: calc(100dvh - var(--banners, 0px));
 }
 
 *,

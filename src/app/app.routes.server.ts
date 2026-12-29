@@ -25,6 +25,12 @@ export const serverRoutes: ServerRoute[] = [
   // the API, so the server could only ever render the signed-out shell.
   { path: 'login', renderMode: RenderMode.Client },
   { path: 'sign-up', renderMode: RenderMode.Client },
+  { path: 'forgot-password', renderMode: RenderMode.Client },
+  // The links of the mails: they carry a secret, and act on a click only.
+  { path: 'reset-password', renderMode: RenderMode.Client },
+  { path: 'verify-email', renderMode: RenderMode.Client },
+  { path: 'change-email', renderMode: RenderMode.Client },
+  { path: 'stop-emails', renderMode: RenderMode.Client },
   { path: 'cart', renderMode: RenderMode.Client },
   { path: 'checkout', renderMode: RenderMode.Client },
   { path: 'checkout/:checkoutId', renderMode: RenderMode.Client },

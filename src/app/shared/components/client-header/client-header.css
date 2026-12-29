@@ -7,6 +7,12 @@
   --hdr-bg:            #FFFCF8;
   --hdr-border:        #E4D8CC;
   --hdr-height:        72px;
+  --hdr-text:          #2B2521;
+  --hdr-text-muted:    #756B64;
+  --sand-border:       #E4D8CC;
+  --terra:             #B93A25;
+  --terra-soft:        #F7E3DE;
+  --warm-surf:         #F2ECE4;
 }
 
 
@@ -88,7 +94,7 @@ html[dir="rtl"] .gc-header__user-menu { transform-origin: top left; }
    ═══════════════════════════════════════════════════════════════ */
 
 .gc-cockpit {
-  height: 100dvh;
+  height: var(--screen);
   min-height: 560px;
   padding: 10px 10px 10px;
   display: flex;
@@ -405,7 +411,7 @@ html[dir="rtl"] .gc-header__user-menu { transform-origin: top left; }
     position: absolute;
     top: 52px;
     inset-inline: 0;
-    height: calc(100dvh - 52px);
+    height: calc(var(--screen) - 52px);
     padding: 12px 14px 14px;
     background: #fffdf9;
     overflow-y: auto;
