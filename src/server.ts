@@ -12,7 +12,7 @@ import { environment } from './environments/environment';
 import { internalApi } from './server/internal-api';
 import { COMMON_HEADERS, securePage } from './server/security';
 import { reportFromServer } from './server/server-errors';
-import { Sitemap, readSitemapPage } from './server/sitemap';
+import { Sitemap, readGroups, readSitemapPage } from './server/sitemap';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -44,8 +44,12 @@ if (process.env['SITE_INDEXING'] === 'off') {
   });
 }
 
-const sitemap = new Sitemap(environment.siteUrl, ['/', '/marketplace', '/landmarks', ...ARTICLES.map((a) => `/blogs/${a.slug}`)], (kind, page) =>
-  readSitemapPage(internalApi || environment.apiUrl, kind, page),
+const sitemapApi = internalApi || environment.apiUrl;
+const sitemap = new Sitemap(
+  environment.siteUrl,
+  ['/', '/marketplace', '/landmarks', ...ARTICLES.map((a) => `/blogs/${a.slug}`)],
+  (kind, page) => readSitemapPage(sitemapApi, kind, page),
+  () => readGroups(sitemapApi),
 );
 
 /** Which pages exist, for search engines (docs/client/sitemap.md). None on a preview. */

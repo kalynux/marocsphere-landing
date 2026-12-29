@@ -985,6 +985,18 @@
     "REPORT_DECIDED_NO_PROBLEM_FOUND": {
       "TITLE": "Your report",
       "MESSAGE": "We looked at what you reported and found no problem. Thank you."
+    },
+    "CLIENT_POST_HIDDEN": {
+      "TITLE": "Post hidden",
+      "MESSAGE": "Our team hid one of your posts: {{reason}}"
+    },
+    "CLIENT_POST_HIDDEN_AUTOMATIC": {
+      "TITLE": "Post hidden",
+      "MESSAGE": "Several people reported one of your posts: our team is looking at it. Meanwhile, only you see it."
+    },
+    "CLIENT_POST_SHOWN": {
+      "TITLE": "Post online again",
+      "MESSAGE": "Our team put your post back on the site."
     }
   },
   "LANDMARK_PRICE": {

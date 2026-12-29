@@ -15,8 +15,7 @@ export function notificationText(n: AppNotification, translate: TranslateService
     amount: typeof data['amount'] === 'number' ? formatMad(data['amount'], locale) : '',
     startAt: typeof data['startAt'] === 'string' ? formatDateTime(data['startAt'], locale, zone(data['timezone'])) : '',
   };
-  // One text per answer of the staff.
-  const base = `NOTIF_KIND.${n.kind === 'REPORT_DECIDED' ? `REPORT_DECIDED_${data['outcome']}` : n.kind}`;
+  const base = `NOTIF_KIND.${textKey(n.kind, data)}`;
   const title = translate.instant(`${base}.TITLE`, params) as string;
   if (title === `${base}.TITLE`) return { title: n.title, message: n.message };
   const message = translate.instant(`${base}.MESSAGE`, params) as string;
@@ -30,12 +29,19 @@ export function notificationLink(n: AppNotification): { path: string[]; query?: 
   switch (n.refType) {
     case 'RESERVATION': return { path: ['/account/bookings', n.refId] };
     case 'ORDER': return { path: ['/account/orders', n.refId] };
+    case 'POST': return { path: ['/account/posts'] };
     case 'CONVERSATION':
       return n.data?.['conversationType'] === 'SUPPORT' || n.kind === 'SUPPORT_CONVERSATION_CLOSED'
         ? { path: ['/account/support'] }
         : { path: ['/account/messages'], query: { conversation: n.refId } };
     default: return null;
   }
+}
+
+/** The kinds with several texts: per answer of the staff, and a post hidden by reports or by staff, with their reason. */
+function textKey(kind: string, data: Record<string, unknown>): string {
+  if (kind === 'REPORT_DECIDED') return `REPORT_DECIDED_${data['outcome']}`;
+  return kind === 'CLIENT_POST_HIDDEN' && !data['reason'] ? 'CLIENT_POST_HIDDEN_AUTOMATIC' : kind;
 }
 
 function zone(value: unknown): string | undefined {

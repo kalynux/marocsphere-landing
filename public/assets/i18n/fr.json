@@ -985,6 +985,18 @@
     "REPORT_DECIDED_NO_PROBLEM_FOUND": {
       "TITLE": "Votre signalement",
       "MESSAGE": "Nous avons examiné ce que vous avez signalé et n’avons pas trouvé de problème. Merci."
+    },
+    "CLIENT_POST_HIDDEN": {
+      "TITLE": "Publication masquée",
+      "MESSAGE": "Notre équipe a masqué une de vos publications : {{reason}}"
+    },
+    "CLIENT_POST_HIDDEN_AUTOMATIC": {
+      "TITLE": "Publication masquée",
+      "MESSAGE": "Plusieurs personnes ont signalé une de vos publications : notre équipe l’examine. En attendant, vous seul la voyez."
+    },
+    "CLIENT_POST_SHOWN": {
+      "TITLE": "Publication de nouveau en ligne",
+      "MESSAGE": "Notre équipe a remis votre publication en ligne."
     }
   },
   "LANDMARK_PRICE": {

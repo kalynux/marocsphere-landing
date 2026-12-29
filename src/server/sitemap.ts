@@ -35,6 +35,8 @@ export class Sitemap {
     /** The pages that are not in the database. */
     private readonly fixed: string[],
     private readonly read: (kind: SitemapKind, page: number) => Promise<SitemapPage>,
+    /** The address of each interest group; `null` while the community is off. */
+    private readonly groups: () => Promise<string[] | null>,
     private readonly now: () => number = Date.now,
   ) {}
 
@@ -52,6 +54,9 @@ export class Sitemap {
     try {
       const addresses: Address[] = this.fixed.map((path) => ({ path }));
       for (const kind of Object.keys(KINDS) as SitemapKind[]) addresses.push(...(await this.all(kind)));
+      const groups = await this.groups();
+      // Never the posts: their pages are not indexed (docs/client/community.md).
+      if (groups) addresses.push(...['/community', '/community/groups', ...groups.map((slug) => `/community/groups/${slug}`)].map((path) => ({ path })));
       this.files = this.render(addresses);
       this.writtenAt = this.now();
     } catch (error) {
@@ -89,6 +94,15 @@ const document = (root: string, entries: string[]): string =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<${root} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</${root}>\n`;
 
 const escapeXml = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** The interest groups; `null` when the community is off, or not there yet in an older API. */
+export async function readGroups(origin: string): Promise<string[] | null> {
+  const response = await fetch(`${origin}/api/public/community/groups`, { signal: AbortSignal.timeout(10_000) });
+  const body = (await response.json().catch(() => null)) as { data?: { slug: string }[]; error?: { code?: string } } | null;
+  if (response.status === 404 || body?.error?.code === 'COMMUNITY_DISABLED') return null;
+  if (!response.ok || !Array.isArray(body?.data)) throw new Error(`groups: ${response.status}`);
+  return body.data.map((group) => group.slug);
+}
 
 /** Reads one page of the API's list; anything but a complete answer is a failure. */
 export async function readSitemapPage(origin: string, kind: SitemapKind, page: number): Promise<SitemapPage> {

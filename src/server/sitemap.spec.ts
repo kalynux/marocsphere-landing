@@ -1,4 +1,4 @@
-import { Sitemap, SitemapKind, SitemapPage } from './sitemap';
+import { Sitemap, SitemapKind, SitemapPage, readGroups } from './sitemap';
 
 const SITE = 'https://www.example.test';
 const empty: SitemapPage = { data: [], meta: { pages: 1 } };
@@ -7,9 +7,13 @@ const item = (id: string) => ({ id, updatedAt: '2026-12-28T17:31:44.595Z' });
 describe('sitemap', () => {
   let time = 10_000_000;
   let answer: (kind: SitemapKind, page: number) => Promise<SitemapPage>;
-  const make = () => new Sitemap(SITE, ['/', '/marketplace'], (k, p) => answer(k, p), () => time);
+  let groups: string[] | null;
+  const make = () => new Sitemap(SITE, ['/', '/marketplace'], (k, p) => answer(k, p), () => Promise.resolve(groups), () => time);
 
-  beforeEach(() => vi.spyOn(console, 'warn').mockImplementation(() => undefined));
+  beforeEach(() => {
+    groups = null;
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
   afterEach(() => vi.restoreAllMocks());
 
   it('writes the fixed pages and every page of each kind, an item once', async () => {
@@ -45,6 +49,25 @@ describe('sitemap', () => {
     down = false;
     time += 60_000;
     expect((await sitemap.file('sitemap.xml')).body).toContain('/products/b');
+  });
+
+  it('names the community and its groups, unless it is off', async () => {
+    answer = () => Promise.resolve(empty);
+    expect((await make().file('sitemap.xml')).body).not.toContain('/community');
+    groups = ['hiking'];
+    const { body } = await make().file('sitemap.xml');
+    for (const path of ['/community', '/community/groups', '/community/groups/hiking']) expect(body).toContain(`<loc>${SITE}${path}</loc>`);
+  });
+
+  it('reads the groups of the API; off is an answer, a failure is not', async () => {
+    const api = (status: number, body: unknown) => vi.stubGlobal('fetch', () => Promise.resolve(new Response(JSON.stringify(body), { status })));
+    api(200, { data: [{ slug: 'hiking' }, { slug: 'food' }] });
+    expect(await readGroups('')).toEqual(['hiking', 'food']);
+    api(503, { error: { code: 'COMMUNITY_DISABLED' } });
+    expect(await readGroups('')).toBeNull();
+    api(503, { error: { code: 'SERVICE_UNAVAILABLE' } });
+    await expect(readGroups('')).rejects.toThrow('groups: 503');
+    vi.unstubAllGlobals();
   });
 
   it('has nothing to serve before the API answered once', async () => {

@@ -78,6 +78,8 @@ describe('the values and the answers of a notification', () => {
       NOTIF_KIND: {
         CLIENT_BOOKING_REMINDER: { TITLE: 'Soon', MESSAGE: '“{{title}}” starts on {{startAt}}.' },
         CLIENT_ORDER_REFUNDED: { TITLE: 'Refund', MESSAGE: '{{amount}}' },
+        CLIENT_POST_HIDDEN: { TITLE: 'Hidden', MESSAGE: 'Our team wrote: {{reason}}' },
+        CLIENT_POST_HIDDEN_AUTOMATIC: { TITLE: 'Hidden', MESSAGE: 'We are looking.' },
         REPORT_DECIDED_ACTION_TAKEN: { TITLE: 'Done', MESSAGE: 'We acted.' },
         REPORT_DECIDED_NO_PROBLEM_FOUND: { TITLE: 'Read', MESSAGE: 'No problem.' },
       },
@@ -95,6 +97,13 @@ describe('the values and the answers of a notification', () => {
     expect(notificationText(decided, translate).message).toBe('No problem.');
     expect(notificationLink(decided)).toBeNull();
     expect(notificationLink({ ...decided, refType: 'ORDER' })).toBeNull();
+  });
+
+  it('says why a post is hidden, or that staff are looking, and opens my posts', () => {
+    const hidden = { ...base, kind: 'CLIENT_POST_HIDDEN', refType: 'POST', refId: 'p1', data: { postId: 'p1', automatic: false, reason: 'A child’s face' } };
+    expect(notificationText(hidden, translate).message).toBe('Our team wrote: A child’s face');
+    expect(notificationText({ ...hidden, data: { postId: 'p1', automatic: true } }, translate).message).toBe('We are looking.');
+    expect(notificationLink(hidden)).toEqual({ path: ['/account/posts'] });
   });
 
   it('falls back on the text of the API for a kind it does not know', () => {

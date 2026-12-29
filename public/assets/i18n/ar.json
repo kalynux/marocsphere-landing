@@ -985,6 +985,18 @@
     "REPORT_DECIDED_NO_PROBLEM_FOUND": {
       "TITLE": "بلاغك",
       "MESSAGE": "راجعنا ما أبلغت عنه ولم نجد مشكلة. شكراً لك."
+    },
+    "CLIENT_POST_HIDDEN": {
+      "TITLE": "تم إخفاء منشور",
+      "MESSAGE": "أخفى فريقنا أحد منشوراتك: {{reason}}"
+    },
+    "CLIENT_POST_HIDDEN_AUTOMATIC": {
+      "TITLE": "تم إخفاء منشور",
+      "MESSAGE": "أبلغ عدة أشخاص عن أحد منشوراتك: فريقنا يراجعه. في هذه الأثناء، أنت وحدك تراه."
+    },
+    "CLIENT_POST_SHOWN": {
+      "TITLE": "عاد منشورك إلى الموقع",
+      "MESSAGE": "أعاد فريقنا منشورك إلى الموقع."
     }
   },
   "LANDMARK_PRICE": {
