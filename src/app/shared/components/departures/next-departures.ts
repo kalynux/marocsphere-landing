@@ -37,7 +37,8 @@ export class NextDepartures {
   constructor() {
     effect((onCleanup) => {
       const query = { guideId: this.guideId(), cooperativeId: this.cooperativeId(), page: 1, limit: untracked(this.everyone) ? 3 : 12 };
-      const reading = this.departures.list(query).subscribe({ next: ({ items }) => this.next.set(items), error: () => this.next.set([]) });
+      // What the request itself reads (the session) must not start it again.
+      const reading = untracked(() => this.departures.list(query).subscribe({ next: ({ items }) => this.next.set(items), error: () => this.next.set([]) }));
       onCleanup(() => reading.unsubscribe());
     });
   }
