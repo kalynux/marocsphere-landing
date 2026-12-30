@@ -176,12 +176,29 @@ html[dir="rtl"] .gc-header__user-menu { transform-origin: top left; }
   }
 }
 
-.gc-cockpit__nav-title {
+.gc-cockpit__nav-group {
+  margin-top: 4px;
+  font-weight: 650;
+}
+
+.gc-cockpit__nav-item .gc-cockpit__chevron {
+  margin-inline-start: auto;
+  transition: transform 0.15s;
+}
+
+.gc-cockpit__count + .gc-cockpit__chevron {
+  margin-inline-start: 0;
+}
+
+.gc-cockpit__nav-item .gc-cockpit__chevron--open {
+  transform: rotate(180deg);
+}
+
+.gc-cockpit__sub {
   flex-shrink: 0;
-  margin: 10px 9px 2px;
-  color: #6f665f;
-  font-size: 10px;
-  font-weight: 700;
+  margin-inline-start: 16px;
+  padding-inline-start: 5px;
+  border-inline-start: 1px solid var(--ms-border, #e4d8cc);
 }
 
 .gc-cockpit__nav-item {

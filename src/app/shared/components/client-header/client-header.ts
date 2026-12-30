@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, DestroyRef, ElementRef, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -22,9 +22,10 @@ interface Entry {
 }
 
 /** In the order of a trip: prepare it, go with others, what was booked and bought, get help. */
-const MENU: readonly { label: string; entries: readonly Entry[] }[] = [
+const MENU: readonly { label: string; icon: string; entries: readonly Entry[] }[] = [
   {
     label: 'CLIENT_HEADER.GROUP_PREPARE',
+    icon: 'lucide:compass',
     entries: [
       { id: 'itineraries', path: '/account/itineraries', icon: 'lucide:map', label: 'CLIENT.MY_ITINERARIES' },
       { id: 'landmarks', path: '/landmarks', icon: 'lucide:landmark', label: 'LANDMARKS.TITLE' },
@@ -35,6 +36,7 @@ const MENU: readonly { label: string; entries: readonly Entry[] }[] = [
   },
   {
     label: 'CLIENT_HEADER.GROUP_TOGETHER',
+    icon: 'lucide:users',
     entries: [
       { id: 'departures', path: '/departures', icon: 'lucide:calendar', label: 'DEPARTURES.TITLE' },
       { id: 'travel', path: '/community/travel', icon: 'lucide:tent', label: 'CLIENT_HEADER.TRAVEL_GROUPS', community: true },
@@ -44,6 +46,7 @@ const MENU: readonly { label: string; entries: readonly Entry[] }[] = [
   },
   {
     label: 'CLIENT_HEADER.GROUP_MINE',
+    icon: 'lucide:ticket',
     entries: [
       { id: 'my-departures', path: '/departures', query: { scope: 'MINE' }, icon: 'lucide:calendar-check', label: 'DEPARTURES.MINE' },
       { id: 'bookings', path: '/account/bookings', icon: 'lucide:ticket', label: 'BOOKINGS.TITLE' },
@@ -53,6 +56,7 @@ const MENU: readonly { label: string; entries: readonly Entry[] }[] = [
   },
   {
     label: 'CLIENT_HEADER.GROUP_HELP',
+    icon: 'lucide:headphones',
     entries: [
       { id: 'chat', path: '/account/messages', icon: 'lucide:message-circle', label: 'CLIENT_HEADER.CHAT' },
       { id: 'notifications', path: '/account/notifications', icon: 'lucide:bell', label: 'CLIENT_HEADER.NOTIFICATIONS' },
@@ -85,7 +89,7 @@ export class ClientHeader {
 
   private readonly currentUrl = signal(this.router.url);
   private readonly platform = inject(PlatformService);
-  /** The assistant can be turned off: `/account` is then a home without a chat. */
+  /** The assistant can be turned off: its entry goes. */
   protected readonly assistantOn = computed(() => this.platform.known() && !this.platform.assistantOff());
 
   protected readonly menu = computed(() => MENU.map((g) => ({ ...g, entries: g.entries.filter((e) => !e.community || !this.platform.communityOff()) })));
@@ -94,6 +98,7 @@ export class ClientHeader {
   readonly cockpitActive = computed(() => {
     const [url, query] = this.currentUrl().split('?');
     if (url === '/account') return 'dashboard';
+    if (url === '/account/guide') return 'guide';
     if (/^\/(marketplace|products|experiences|artisans|guides|book)\b/.test(url)) return 'marketplace';
     if (url.startsWith('/cart') || url.startsWith('/checkout')) return 'cart';
     if (url.startsWith('/account/favourites')) return 'favourites';
@@ -113,8 +118,26 @@ export class ClientHeader {
     return '';
   });
 
-  /** Dashboard-only tools (conversations overlay, new chat). */
-  readonly showChatTools = computed(() => this.assistantOn() && this.cockpitActive() === 'dashboard');
+  private readonly currentGroup = computed(() => MENU.find((g) => g.entries.some((e) => e.id === this.cockpitActive()))?.label ?? null);
+  /** One group open at a time: that of the page, until another is chosen. */
+  protected readonly opened = linkedSignal(() => this.currentGroup());
+
+  protected toggle(label: string): void {
+    this.opened.update((open) => (open === label ? null : label));
+  }
+
+  /** The count beside an entry. */
+  protected waiting(id: string): number {
+    return id === 'cart' ? this.cartCount() : id === 'notifications' ? this.unreadCount() : 0;
+  }
+
+  /** Shown on a closed group: what someone tells the traveller. The cart is not a reminder to buy. */
+  protected waitingIn(entries: readonly Entry[]): number {
+    return entries.some((e) => e.id === 'notifications') ? this.unreadCount() : 0;
+  }
+
+  /** The assistant's own tools (conversations overlay, new chat). */
+  readonly showChatTools = computed(() => this.assistantOn() && this.cockpitActive() === 'guide');
 
   readonly userMenuWrap = viewChild<ElementRef<HTMLElement>>('userMenuWrap');
   readonly mobileWrap = viewChild<ElementRef<HTMLElement>>('mobileWrap');

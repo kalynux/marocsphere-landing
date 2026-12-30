@@ -13,12 +13,10 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { forkJoin } from 'rxjs';
 import type * as Leaflet from 'leaflet';
 import { AssistantService } from '@core/services/assistant.service';
-import { BookingsService } from '@core/services/bookings.service';
 import { CatalogService } from '@core/services/catalog.service';
 import { ClientService } from '@core/services/client.service';
 import { PlatformService } from '@core/services/platform.service';
@@ -35,7 +33,6 @@ import { FormError } from '@shared/components/form-error/form-error';
 import { Photo } from '@shared/components/photo';
 import { AssistantLinks } from '@shared/components/assistant-links';
 import { ShareTrip } from '@shared/components/share-trip';
-import { NextDeparture } from './next-departure';
 import { craftLabelKey } from '@shared/utils/catalog-labels';
 import {
   Position,
@@ -74,10 +71,10 @@ type MapKind = 'LANDMARK' | PersonPin['kind'];
 
 const MARRAKECH: [number, number] = [31.6295, -7.9811];
 
-/** The client's home: the AI travel assistant, saved itineraries, booking counts, the landmark map. */
+/** Fatima, the AI travel assistant, beside the map of the places. A question asked on another page arrives with it. */
 @Component({
   selector: 'app-client-home',
-  imports: [MadPipe, TranslatePipe, RouterLink, FormError, Photo, AssistantLinks, NextDeparture, ShareTrip],
+  imports: [MadPipe, TranslatePipe, RouterLink, FormError, Photo, AssistantLinks, ShareTrip],
   templateUrl: './client-home.html',
   styleUrls: ['./client-home.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -85,7 +82,6 @@ const MARRAKECH: [number, number] = [31.6295, -7.9811];
 })
 export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDestroy {
   private readonly assistant = inject(AssistantService);
-  private readonly bookings = inject(BookingsService);
   private readonly catalog = inject(CatalogService);
   private readonly client = inject(ClientService);
   private readonly session = inject(Session);
@@ -109,8 +105,8 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   ];
   readonly isLoading = signal(false);
   readonly errorMessage = signal('');
-  readonly counts = signal({ total: 0, pending: 0, completed: 0 });
   readonly itineraries = signal<ItinerarySummary[]>([]);
+  private asked = inject(ActivatedRoute).snapshot.queryParamMap.get('ask');
 
   readonly conversations = signal<AssistantConversation[]>([]);
   readonly history = signal<'loading' | 'ready' | 'failed'>('loading');
@@ -241,20 +237,9 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
   loadDashboard(): void {
     this.isLoading.set(true);
     this.errorMessage.set('');
-    forkJoin({
-      all: this.bookings.list({ limit: 1 }),
-      awaiting: this.bookings.list({ status: 'AWAITING_CONFIRMATION', limit: 1 }),
-      unpaid: this.bookings.list({ status: 'PENDING_PAYMENT', limit: 1 }),
-      completed: this.bookings.list({ status: 'COMPLETED', limit: 1 }),
-      itineraries: this.client.itineraries({ limit: 3 }),
-    }).subscribe({
-      next: (r) => {
-        this.counts.set({
-          total: r.all.meta.total,
-          pending: r.awaiting.meta.total + r.unpaid.meta.total,
-          completed: r.completed.meta.total,
-        });
-        this.itineraries.set(r.itineraries.items);
+    this.client.itineraries({ limit: 3 }).subscribe({
+      next: (page) => {
+        this.itineraries.set(page.items);
         this.isLoading.set(false);
       },
       error: (err: unknown) => {
@@ -272,6 +257,7 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
       next: (page) => {
         this.conversations.set(page.items);
         this.history.set('ready');
+        if (this.takeQuestion()) return;
         if (page.items.length > 0 && this.activeConversationId() === null) this.selectConversation(page.items[0].id);
       },
       error: (err: unknown) => {
@@ -279,6 +265,25 @@ export class ClientHome implements OnInit, AfterViewInit, AfterViewChecked, OnDe
         this.refused(err);
       },
     });
+  }
+
+  /**
+   * The question typed elsewhere starts a new chat. From a page of ours (`history.state`) it is sent; from an address
+   * (`?ask=`, kept through the sign-in) it only waits in the field: a link must not speak for the traveller.
+   */
+  private takeQuestion(): boolean {
+    const { ask, ...rest } = (history.state ?? {}) as { ask?: unknown };
+    const typed = typeof ask === 'string' ? ask : '';
+    const text = typed || (this.asked ?? '');
+    this.asked = null;
+    if (!text) return false;
+    this.createNewChat();
+    this.chatInput.set(text.slice(0, 4000));
+    if (typed) {
+      history.replaceState(rest, '');
+      this.sendMessage();
+    }
+    return true;
   }
 
   selectConversation(id: string): void {

@@ -13,12 +13,13 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { GlassCardDirective } from '@shared/directives/glass-card.directive';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher';
 import { DEFAULT_IMAGE, SITE_ORIGIN, SeoService } from '@core/seo/seo.service';
 import { CatalogService } from '@core/services/catalog.service';
+import { Session } from '@core/auth/session';
 import { PlatformService } from '@core/services/platform.service';
 import { TravelTogether } from '@shared/components/community/travel-together';
 import { PlatformReview } from '@core/models/engagement';
@@ -274,6 +275,17 @@ function toTestimonial(review: PlatformReview): Testimonial {
   };
 }
 
+const OFFERS: readonly { key: string; path: string; query: Record<string, string>; icon: string; image: string }[] = [
+  { key: 'SERVICE_1', path: '/marketplace', query: { tab: 'experiences' }, icon: 'lucide:compass', image: '/images/morocco.jpg' },
+  { key: 'SERVICE_2', path: '/marketplace', query: { tab: 'guides' }, icon: 'lucide:users', image: '/images/Men walking through Moroccan desert.jpg' },
+  { key: 'SERVICE_3', path: '/marketplace', query: { tab: 'products' }, icon: 'lucide:shopping-bag', image: '/images/Ceramica de Maroc.jpg' },
+  { key: 'SERVICE_4', path: '/departures', query: {}, icon: 'lucide:calendar', image: '/images/marrakech2.png' },
+  { key: 'SERVICE_5', path: '/account/guide', query: {}, icon: 'lucide:sparkles', image: '/images/Unique Marrakech Itinerary_ Hidden Gems & Highlights.jpg' },
+  { key: 'SERVICE_6', path: '/landmarks', query: {}, icon: 'lucide:landmark', image: '/images/marrakesh, morocco.jpg' },
+  { key: 'SERVICE_7', path: '/cooperatives', query: {}, icon: 'lucide:handshake', image: '/images/Casbah Ait Benhaddou, Morocco Stock Image - Image….jpg' },
+  { key: 'SERVICE_8', path: '/community', query: {}, icon: 'lucide:message-circle', image: '/images/Moroccan Lanterns Aesthetic _ Marrakech Souk Travel Inspiration.jpg' },
+];
+
 // No stand-in testimonials: the section shows approved reviews only, and stays hidden until
 // there is one. Reviews load in the browser, so an approval shows without a new build.
 
@@ -293,7 +305,6 @@ function toTestimonial(review: PlatformReview): Testimonial {
 })
 export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
   Math = Math;
-  showAllServices = signal(false);
 
   // Auto-Slideshow State
   heroSlides = [
@@ -569,8 +580,6 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
     update();
   }
 
-  // Experiences wishlist
-  wishlist = signal<Record<string, boolean>>({});
 
   // Interactive map experiences
   selectedExperienceId = signal<string>('prod-1');
@@ -821,7 +830,27 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
 
   // Custom Testimonials auto-rotation with progress bar
   private readonly catalog = inject(CatalogService);
-  protected readonly communityOff = inject(PlatformService).communityOff;
+  private readonly router = inject(Router);
+  private readonly platform = inject(PlatformService);
+  protected readonly communityOff = this.platform.communityOff;
+  protected readonly assistantOff = this.platform.assistantOff;
+  protected readonly isClient = inject(Session).isClient;
+
+  protected readonly wishes = [
+    { key: 'LANDING_PAGE.WISH_LEARN', path: '/marketplace', query: { tab: 'products', offering: 'WORKSHOP' }, icon: 'lucide:handshake' },
+    { key: 'LANDING_PAGE.WISH_GROUP', path: '/departures', query: {}, icon: 'lucide:calendar' },
+    { key: 'LANDING_PAGE.WISH_SEE', path: '/landmarks', query: {}, icon: 'lucide:landmark' },
+  ];
+
+  /** What a traveller can do here: each card opens its page. */
+  protected readonly offers = computed(() => OFFERS.filter((o) => !(o.path === '/community' && this.communityOff()) && !(o.path === '/account/guide' && this.assistantOff())));
+
+  /** A visitor signs in first: their question waits for them in the field. */
+  protected ask(text: string): void {
+    const question = text.trim();
+    if (this.isClient()) void this.router.navigate(['/account/guide'], question ? { state: { ask: question } } : {});
+    else void this.router.navigate(['/sign-up'], { queryParams: { next: '/account/guide' + (question ? '?ask=' + encodeURIComponent(question) : '') } });
+  }
   testimonials = signal<Testimonial[]>([]);
   averageRating = computed(() => {
     const reviews = this.testimonials();
@@ -845,7 +874,6 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
   private isTouchDevice = false;
   private prefersReducedMotion = false;
   private servicesSection = viewChild<ElementRef<HTMLElement>>('servicesSection');
-  private extraGrid = viewChild<ElementRef<HTMLElement>>('extraGrid');
   private servicesRevealObserver: IntersectionObserver | null = null;
   private serviceCards: HTMLElement[] = [];
   private parallaxActive = false;
@@ -857,7 +885,6 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
       this.updateServiceParallax();
     });
   };
-  private isServicesToggling = false;
 
   // References to DOM elements
   private statsSection = viewChild<ElementRef>('statsSection');
@@ -991,38 +1018,6 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
         const el = this.craftTrack()?.nativeElement;
         if (el) el.removeEventListener('scroll', this.onCraftScroll);
       }
-    }
-  }
-
-  toggleServices(): void {
-    if (this.isServicesToggling) return;
-    const grid = this.extraGrid()?.nativeElement;
-    if (!grid || this.prefersReducedMotion) {
-      this.showAllServices.update((v) => !v);
-      return;
-    }
-
-    if (this.showAllServices()) {
-      // Collapse: fade cards out first, then remove them from layout
-      this.isServicesToggling = true;
-      grid.classList.add('is-collapsing');
-      window.setTimeout(() => {
-        this.showAllServices.set(false);
-        grid.classList.remove('is-collapsing');
-        this.isServicesToggling = false;
-      }, 200);
-    } else {
-      // Expand: paint the grid, then stagger the extra cards in
-      this.isServicesToggling = true;
-      this.showAllServices.set(true);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          grid.classList.add('is-expanded');
-          this.isServicesToggling = false;
-        });
-      });
-      // Clear the entrance animation once finished so hover transforms work
-      window.setTimeout(() => grid.classList.remove('is-expanded'), 350 + 4 * 70 + 120);
     }
   }
 
@@ -1212,10 +1207,6 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
   }
 
   // Wishlist actions
-  toggleWishlist(expId: string): void {
-    this.wishlist.update((w) => ({ ...w, [expId]: !w[expId] }));
-  }
-
   // Testimonials Slider custom logic
   startTestimonialTimer(): void {
     if (this.testimonialTimer) clearInterval(this.testimonialTimer);

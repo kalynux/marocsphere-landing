@@ -179,6 +179,11 @@ export const routes: Routes = [
           {
             path: '',
             title: 'PAGE_TITLE.ACCOUNT',
+            loadComponent: () => import('@features/client/today/today-page').then((m) => m.TodayPage),
+          },
+          {
+            path: 'guide',
+            title: 'CLIENT.AI_GUIDE',
             loadComponent: () => import('@features/client/home/client-home').then((m) => m.ClientHome),
           },
           {

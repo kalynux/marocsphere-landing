@@ -12,12 +12,12 @@
 
         <!-- CENTER NAV LINKS -->
         <nav class="hero-nav__links" aria-label="Main navigation">
-          <a href="#blogs" class="hero-nav__link">{{ 'NAVBAR.BLOGS' | translate }}</a>
-          <a href="#services" class="hero-nav__link">{{ 'NAVBAR.SERVICES' | translate }}</a>
-          <a href="#experiences" class="hero-nav__link">{{ 'NAVBAR.FEATURES' | translate }}</a>
-          @if (testimonials().length) { <a href="#reviews" class="hero-nav__link">{{ 'NAVBAR.REVIEWS' | translate }}</a> }
+          <a routerLink="/departures" class="hero-nav__link">{{ 'DEPARTURES.MENU' | translate }}</a>
+          <a routerLink="/marketplace" class="hero-nav__link">{{ 'CLIENT_HEADER.MARKETPLACE' | translate }}</a>
+          <a routerLink="/landmarks" class="hero-nav__link">{{ 'LANDMARKS.TITLE' | translate }}</a>
           <a routerLink="/cooperatives" class="hero-nav__link">{{ 'COOPERATIVES.TITLE' | translate }}</a>
           @if (!communityOff()) { <a routerLink="/community" class="hero-nav__link">{{ 'COMMUNITY.MENU' | translate }}</a> }
+          <a href="#blogs" class="hero-nav__link">{{ 'NAVBAR.BLOGS' | translate }}</a>
         </nav>
 
         <!-- RIGHT ACTIONS -->
@@ -25,8 +25,8 @@
           <!-- Globe-only language switcher -->
           <app-language-switcher></app-language-switcher>
           <!-- Single Connexion action -->
-          <a routerLink="/login" class="hero-nav__connexion">
-            {{ 'NAVBAR.CONNEXION' | translate }}
+          <a [routerLink]="isClient() ? '/account' : '/login'" class="hero-nav__connexion">
+            {{ (isClient() ? 'CLIENT_HEADER.HOME' : 'NAVBAR.CONNEXION') | translate }}
           </a>
         </div>
       </div>
@@ -65,18 +65,23 @@
               {{ 'LANDING_PAGE.HERO_DESCRIPTION' | translate }}
             </p>
 
-            <div class="hero-actions">
-              <a href="#experiences" class="hero-cta-primary">
+            @if (!assistantOff()) {
+            <form class="hero-ask hero-actions" (submit)="$event.preventDefault(); ask(question.value)">
+              <input #question name="question" class="hero-ask__field" maxlength="500" [placeholder]="'TODAY.ASK_PLACEHOLDER' | translate" [attr.aria-label]="'TODAY.ASK_PLACEHOLDER' | translate" />
+              <button type="submit" class="hero-cta-primary">
                 <span>{{ 'LANDING_PAGE.HERO_CTA_PRIMARY' | translate }}</span>
-                <iconify-icon
-                  icon="lucide:arrow-right"
-                  class="rtl:rotate-180"
-                  aria-hidden="true"
-                ></iconify-icon>
+                <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180" aria-hidden="true"></iconify-icon>
+              </button>
+              <p class="hero-ask__hint">{{ (isClient() ? 'LANDING_PAGE.HERO_HINT_CLIENT' : 'LANDING_PAGE.HERO_HINT') | translate }}</p>
+            </form>
+            }
+            <div class="hero-actions">
+              @for (w of wishes; track w.key) {
+              <a [routerLink]="w.path" [queryParams]="w.query" class="hero-cta-secondary">
+                <iconify-icon [icon]="w.icon" aria-hidden="true"></iconify-icon>
+                <span>{{ w.key | translate }}</span>
               </a>
-              <a [routerLink]="[]" fragment="footer" class="hero-cta-secondary">
-                <span>{{ 'LANDING_PAGE.HERO_CTA_SECONDARY' | translate }}</span>
-              </a>
+              }
             </div>
 
             <!-- Scroll to discover -->
@@ -90,7 +95,58 @@
         </div>
       </section>
 
-      <!-- ─── Statistics : own section, clean white background, never overlapping hero ─── -->
+      <!-- What We Offer (Services) : Premium Editorial -->
+      <section
+        class="services-section py-24 relative"
+        id="services"
+        data-panel
+        data-section-bg="#faf7f1"
+        #servicesSection
+      >
+        <div class="max-w-7xl mx-auto px-6 space-y-14">
+          <!-- Section Header -->
+          <div
+            class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 services-header-reveal"
+          >
+            <div>
+              <p class="services-header__eyebrow">
+                {{ 'LANDING_PAGE.SERVICES_EYEBROW' | translate }}
+              </p>
+              <h3 class="services-header__title">
+                {{ 'LANDING_PAGE.SERVICES_TITLE' | translate }}
+              </h3>
+            </div>
+            <p class="services-header__subtitle">
+              {{ 'LANDING_PAGE.SERVICES_SUBTITLE' | translate }}
+            </p>
+          </div>
+
+          <div class="services-grid services-grid--main">
+            @for (o of offers(); track o.key; let i = $index) {
+            <a class="service-card" [style.--card-index]="i" [routerLink]="o.path" [queryParams]="o.query">
+              <div class="service-card__image-wrap">
+                <img [src]="o.image" alt="" class="service-card__image" loading="lazy" />
+                <div class="service-card__gradient"></div>
+                <div class="service-card__shine"></div>
+              </div>
+              <div class="service-card__body">
+                <div class="service-card__category">
+                  <iconify-icon [icon]="o.icon"></iconify-icon>
+                  <span>{{ 'LANDING_PAGE.' + o.key + '_CAT' | translate }}</span>
+                </div>
+                <h4 class="service-card__title">{{ 'LANDING_PAGE.' + o.key + '_TITLE' | translate }}</h4>
+                <p class="service-card__desc">{{ 'LANDING_PAGE.' + o.key + '_DESC' | translate }}</p>
+                <div class="service-card__arrow">
+                  <span>{{ 'COMMON.EXPLORE' | translate }}</span>
+                  <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
+                </div>
+              </div>
+              <div class="service-card__glow"></div>
+            </a>
+            }
+          </div>
+        </div>
+      </section>
 
       <!-- ═══════════════════════════════════════════════════════
                Craft Passport Cards : Artisan Collection
@@ -114,7 +170,7 @@
                 {{ 'LANDING_PAGE.FEATURED_DESC' | translate }}
               </p>
             </div>
-            <a href="/login" class="craft-header__link">
+            <a routerLink="/marketplace" [queryParams]="{ tab: 'products' }" class="craft-header__link">
               {{ 'LANDING_PAGE.CRAFT_CTA' | translate }}
               <iconify-icon
                 icon="lucide:arrow-right"
@@ -150,21 +206,9 @@
                       />
                       <div class="craft-card__image-gradient"></div>
 
-                      <button
-                        class="craft-card__favourite"
-                        [class.craft-card__favourite--active]="wishlist()[exp.id]"
-                        (click)="toggleWishlist(exp.id); $event.stopPropagation()"
-                        [attr.aria-label]="
-                          wishlist()[exp.id] ? 'Remove from favourites' : 'Add to favourites'
-                        "
-                      >
-                        <iconify-icon
-                          [icon]="wishlist()[exp.id] ? 'mdi:heart' : 'mdi:heart-outline'"
-                        ></iconify-icon>
-                      </button>
-
                       <a
                         routerLink="/marketplace"
+                        [queryParams]="{ tab: 'products' }"
                         class="craft-card__link"
                         [attr.aria-label]="'View ' + (exp.titleKey | translate)"
                         (click)="$event.stopPropagation()"
@@ -317,7 +361,6 @@
             </article>
 
             <article class="identity-art-card identity-art-card--ai reveal-on-scroll">
-              <span class="identity-art-card__orbit" aria-hidden="true"><i></i></span>
               <div class="identity-art-card__copy">
                 <h4>{{ 'LANDING_PAGE.IDENTITY_AI_TITLE' | translate }}</h4>
                 <p>{{ 'LANDING_PAGE.IDENTITY_AI_DESC' | translate }}</p>
@@ -708,402 +751,6 @@
       </section>
       }
 
-      <!-- What We Offer (Services) : Premium Editorial -->
-      <section
-        class="services-section py-24 relative"
-        id="services"
-        data-panel
-        data-section-bg="#faf7f1"
-        #servicesSection
-      >
-        <div class="max-w-7xl mx-auto px-6 space-y-14">
-          <!-- Section Header -->
-          <div
-            class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 services-header-reveal"
-          >
-            <div>
-              <p class="services-header__eyebrow">
-                {{ 'LANDING_PAGE.SERVICES_EYEBROW' | translate }}
-              </p>
-              <h3 class="services-header__title">
-                {{ 'LANDING_PAGE.SERVICES_TITLE' | translate }}
-              </h3>
-            </div>
-            <p class="services-header__subtitle">
-              {{ 'LANDING_PAGE.SERVICES_SUBTITLE' | translate }}
-            </p>
-          </div>
-
-          <!-- Main 4 Services Grid -->
-          <div class="services-grid services-grid--main">
-            <!-- Service 1 : Discover Authentic Experiences -->
-            <div class="service-card" style="--card-index: 0" tabindex="0">
-              <div class="service-card__image-wrap">
-                <img
-                  src="/images/morocco.jpg"
-                  alt="Discover Authentic Experiences"
-                  class="service-card__image"
-                  loading="lazy"
-                />
-                <div class="service-card__gradient"></div>
-                <div class="service-card__shine"></div>
-              </div>
-              <div class="service-card__body">
-                <div class="service-card__category">
-                  <iconify-icon icon="lucide:compass"></iconify-icon>
-                  <span>{{ 'LANDING_PAGE.SERVICE_1_CAT' | translate }}</span>
-                </div>
-                <h4 class="service-card__title">
-                  {{ 'LANDING_PAGE.SERVICE_1_TITLE' | translate }}
-                </h4>
-                <p class="service-card__desc">
-                  {{ 'LANDING_PAGE.SERVICE_1_DESC' | translate }}
-                </p>
-                <div class="service-card__hover-content">
-                  <div class="service-card__hover-icon">
-                    <iconify-icon icon="lucide:compass"></iconify-icon>
-                  </div>
-                  <span class="service-card__hover-duration">{{
-                    'LANDING_PAGE.SERVICE_1_DURATION' | translate
-                  }}</span>
-                  <div class="service-card__hover-cta">
-                    <span>{{ 'LANDING_PAGE.SERVICE_CTA' | translate }}</span>
-                    <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                  </div>
-                </div>
-                <div class="service-card__arrow">
-                  <span>{{ 'COMMON.EXPLORE' | translate }}</span>
-                  <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                </div>
-              </div>
-              <div class="service-card__glow"></div>
-            </div>
-
-            <!-- Service 2 : Certified Local Guides -->
-            <div class="service-card" style="--card-index: 1" tabindex="0">
-              <div class="service-card__image-wrap">
-                <img
-                  src="/images/Men walking through Moroccan desert.jpg"
-                  alt="Certified Local Guides"
-                  class="service-card__image"
-                  loading="lazy"
-                />
-                <div class="service-card__gradient"></div>
-                <div class="service-card__shine"></div>
-              </div>
-              <div class="service-card__body">
-                <div class="service-card__category">
-                  <iconify-icon icon="lucide:map-pin"></iconify-icon>
-                  <span>{{ 'LANDING_PAGE.SERVICE_2_CAT' | translate }}</span>
-                </div>
-                <h4 class="service-card__title">
-                  {{ 'LANDING_PAGE.SERVICE_2_TITLE' | translate }}
-                </h4>
-                <p class="service-card__desc">
-                  {{ 'LANDING_PAGE.SERVICE_2_DESC' | translate }}
-                </p>
-                <div class="service-card__hover-content">
-                  <div class="service-card__hover-icon">
-                    <iconify-icon icon="lucide:map-pin"></iconify-icon>
-                  </div>
-                  <span class="service-card__hover-duration">{{
-                    'LANDING_PAGE.SERVICE_2_DURATION' | translate
-                  }}</span>
-                  <div class="service-card__hover-cta">
-                    <span>{{ 'LANDING_PAGE.SERVICE_CTA' | translate }}</span>
-                    <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                  </div>
-                </div>
-                <div class="service-card__arrow">
-                  <span>{{ 'COMMON.EXPLORE' | translate }}</span>
-                  <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                </div>
-              </div>
-              <div class="service-card__glow"></div>
-            </div>
-
-            <!-- Service 3 : Traditional Moroccan Artisans -->
-            <div class="service-card" style="--card-index: 2" tabindex="0">
-              <div class="service-card__image-wrap">
-                <img
-                  src="/images/Ceramica de Maroc.jpg"
-                  alt="Traditional Moroccan Artisans"
-                  class="service-card__image"
-                  loading="lazy"
-                />
-                <div class="service-card__gradient"></div>
-                <div class="service-card__shine"></div>
-              </div>
-              <div class="service-card__body">
-                <div class="service-card__category">
-                  <iconify-icon icon="lucide:palette"></iconify-icon>
-                  <span>{{ 'LANDING_PAGE.SERVICE_3_CAT' | translate }}</span>
-                </div>
-                <h4 class="service-card__title">
-                  {{ 'LANDING_PAGE.SERVICE_3_TITLE' | translate }}
-                </h4>
-                <p class="service-card__desc">
-                  {{ 'LANDING_PAGE.SERVICE_3_DESC' | translate }}
-                </p>
-                <div class="service-card__hover-content">
-                  <div class="service-card__hover-icon">
-                    <iconify-icon icon="lucide:palette"></iconify-icon>
-                  </div>
-                  <span class="service-card__hover-duration">{{
-                    'LANDING_PAGE.SERVICE_3_DURATION' | translate
-                  }}</span>
-                  <div class="service-card__hover-cta">
-                    <span>{{ 'LANDING_PAGE.SERVICE_CTA' | translate }}</span>
-                    <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                  </div>
-                </div>
-                <div class="service-card__arrow">
-                  <span>{{ 'COMMON.EXPLORE' | translate }}</span>
-                  <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                </div>
-              </div>
-              <div class="service-card__glow"></div>
-            </div>
-
-            <!-- Service 4 : Destination Management Companies -->
-            <div class="service-card" style="--card-index: 3" tabindex="0">
-              <div class="service-card__image-wrap">
-                <img
-                  src="/images/marrakech2.png"
-                  alt="Destination Management Companies"
-                  class="service-card__image"
-                  loading="lazy"
-                />
-                <div class="service-card__gradient"></div>
-                <div class="service-card__shine"></div>
-              </div>
-              <div class="service-card__body">
-                <div class="service-card__category">
-                  <iconify-icon icon="lucide:building-2"></iconify-icon>
-                  <span>{{ 'LANDING_PAGE.SERVICE_4_CAT' | translate }}</span>
-                </div>
-                <h4 class="service-card__title">
-                  {{ 'LANDING_PAGE.SERVICE_4_TITLE' | translate }}
-                </h4>
-                <p class="service-card__desc">
-                  {{ 'LANDING_PAGE.SERVICE_4_DESC' | translate }}
-                </p>
-                <div class="service-card__hover-content">
-                  <div class="service-card__hover-icon">
-                    <iconify-icon icon="lucide:building-2"></iconify-icon>
-                  </div>
-                  <span class="service-card__hover-duration">{{
-                    'LANDING_PAGE.SERVICE_4_DURATION' | translate
-                  }}</span>
-                  <div class="service-card__hover-cta">
-                    <span>{{ 'LANDING_PAGE.SERVICE_CTA' | translate }}</span>
-                    <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                  </div>
-                </div>
-                <div class="service-card__arrow">
-                  <span>{{ 'COMMON.EXPLORE' | translate }}</span>
-                  <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                </div>
-              </div>
-              <div class="service-card__glow"></div>
-            </div>
-          </div>
-
-          <!-- Extra Expandable Services Grid -->
-          <div
-            [class.hidden]="!showAllServices()"
-            class="services-grid services-grid--extra mt-6"
-            [style.display]="showAllServices() ? 'grid' : 'none'"
-            #extraGrid
-          >
-            <!-- Service 5 : AI Trip Planning -->
-            <div class="service-card" style="--card-index: 4" tabindex="0">
-              <div class="service-card__image-wrap">
-                <img
-                  src="/images/Unique Marrakech Itinerary_ Hidden Gems & Highlights.jpg"
-                  alt="AI Trip Planning"
-                  class="service-card__image"
-                  loading="lazy"
-                />
-                <div class="service-card__gradient"></div>
-                <div class="service-card__shine"></div>
-              </div>
-              <div class="service-card__body">
-                <div class="service-card__category">
-                  <iconify-icon icon="lucide:sparkles"></iconify-icon>
-                  <span>{{ 'LANDING_PAGE.SERVICE_5_CAT' | translate }}</span>
-                </div>
-                <h4 class="service-card__title">
-                  {{ 'LANDING_PAGE.SERVICE_5_TITLE' | translate }}
-                </h4>
-                <p class="service-card__desc">
-                  {{ 'LANDING_PAGE.SERVICE_5_DESC' | translate }}
-                </p>
-                <div class="service-card__hover-content">
-                  <div class="service-card__hover-icon">
-                    <iconify-icon icon="lucide:sparkles"></iconify-icon>
-                  </div>
-                  <span class="service-card__hover-duration">{{
-                    'LANDING_PAGE.SERVICE_5_DURATION' | translate
-                  }}</span>
-                  <div class="service-card__hover-cta">
-                    <span>{{ 'LANDING_PAGE.SERVICE_CTA' | translate }}</span>
-                    <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                  </div>
-                </div>
-                <div class="service-card__arrow">
-                  <span>{{ 'COMMON.EXPLORE' | translate }}</span>
-                  <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                </div>
-              </div>
-              <div class="service-card__glow"></div>
-            </div>
-
-            <!-- Service 6 : Live Navigation -->
-            <div class="service-card" style="--card-index: 5" tabindex="0">
-              <div class="service-card__image-wrap">
-                <img
-                  src="/images/marrakesh, morocco.jpg"
-                  alt="Live Navigation"
-                  class="service-card__image"
-                  loading="lazy"
-                />
-                <div class="service-card__gradient"></div>
-                <div class="service-card__shine"></div>
-              </div>
-              <div class="service-card__body">
-                <div class="service-card__category">
-                  <iconify-icon icon="lucide:navigation"></iconify-icon>
-                  <span>{{ 'LANDING_PAGE.SERVICE_6_CAT' | translate }}</span>
-                </div>
-                <h4 class="service-card__title">
-                  {{ 'LANDING_PAGE.SERVICE_6_TITLE' | translate }}
-                </h4>
-                <p class="service-card__desc">
-                  {{ 'LANDING_PAGE.SERVICE_6_DESC' | translate }}
-                </p>
-                <div class="service-card__hover-content">
-                  <div class="service-card__hover-icon">
-                    <iconify-icon icon="lucide:navigation"></iconify-icon>
-                  </div>
-                  <span class="service-card__hover-duration">{{
-                    'LANDING_PAGE.SERVICE_6_DURATION' | translate
-                  }}</span>
-                  <div class="service-card__hover-cta">
-                    <span>{{ 'LANDING_PAGE.SERVICE_CTA' | translate }}</span>
-                    <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                  </div>
-                </div>
-                <div class="service-card__arrow">
-                  <span>{{ 'COMMON.EXPLORE' | translate }}</span>
-                  <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                </div>
-              </div>
-              <div class="service-card__glow"></div>
-            </div>
-
-            <!-- Service 7 : Cultural Heritage -->
-            <div class="service-card" style="--card-index: 6" tabindex="0">
-              <div class="service-card__image-wrap">
-                <img
-                  src="/images/Casbah Ait Benhaddou, Morocco Stock Image - Image….jpg"
-                  alt="Cultural Heritage"
-                  class="service-card__image"
-                  loading="lazy"
-                />
-                <div class="service-card__gradient"></div>
-                <div class="service-card__shine"></div>
-              </div>
-              <div class="service-card__body">
-                <div class="service-card__category">
-                  <iconify-icon icon="lucide:landmark"></iconify-icon>
-                  <span>{{ 'LANDING_PAGE.SERVICE_7_CAT' | translate }}</span>
-                </div>
-                <h4 class="service-card__title">
-                  {{ 'LANDING_PAGE.SERVICE_7_TITLE' | translate }}
-                </h4>
-                <p class="service-card__desc">
-                  {{ 'LANDING_PAGE.SERVICE_7_DESC' | translate }}
-                </p>
-                <div class="service-card__hover-content">
-                  <div class="service-card__hover-icon">
-                    <iconify-icon icon="lucide:landmark"></iconify-icon>
-                  </div>
-                  <span class="service-card__hover-duration">{{
-                    'LANDING_PAGE.SERVICE_7_DURATION' | translate
-                  }}</span>
-                  <div class="service-card__hover-cta">
-                    <span>{{ 'LANDING_PAGE.SERVICE_CTA' | translate }}</span>
-                    <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                  </div>
-                </div>
-                <div class="service-card__arrow">
-                  <span>{{ 'COMMON.EXPLORE' | translate }}</span>
-                  <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                </div>
-              </div>
-              <div class="service-card__glow"></div>
-            </div>
-
-            <!-- Service 8 : Safe Reservations -->
-            <div class="service-card" style="--card-index: 7" tabindex="0">
-              <div class="service-card__image-wrap">
-                <img
-                  src="/images/Moroccan Lanterns Aesthetic _ Marrakech Souk Travel Inspiration.jpg"
-                  alt="Safe Reservations"
-                  class="service-card__image"
-                  loading="lazy"
-                />
-                <div class="service-card__gradient"></div>
-                <div class="service-card__shine"></div>
-              </div>
-              <div class="service-card__body">
-                <div class="service-card__category">
-                  <iconify-icon icon="lucide:shield-check"></iconify-icon>
-                  <span>{{ 'LANDING_PAGE.SERVICE_8_CAT' | translate }}</span>
-                </div>
-                <h4 class="service-card__title">
-                  {{ 'LANDING_PAGE.SERVICE_8_TITLE' | translate }}
-                </h4>
-                <p class="service-card__desc">
-                  {{ 'LANDING_PAGE.SERVICE_8_DESC' | translate }}
-                </p>
-                <div class="service-card__hover-content">
-                  <div class="service-card__hover-icon">
-                    <iconify-icon icon="lucide:shield-check"></iconify-icon>
-                  </div>
-                  <span class="service-card__hover-duration">{{
-                    'LANDING_PAGE.SERVICE_8_DURATION' | translate
-                  }}</span>
-                  <div class="service-card__hover-cta">
-                    <span>{{ 'LANDING_PAGE.SERVICE_CTA' | translate }}</span>
-                    <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                  </div>
-                </div>
-                <div class="service-card__arrow">
-                  <span>{{ 'COMMON.EXPLORE' | translate }}</span>
-                  <iconify-icon icon="lucide:arrow-right" class="rtl:rotate-180"></iconify-icon>
-                </div>
-              </div>
-              <div class="service-card__glow"></div>
-            </div>
-          </div>
-
-          <!-- Toggle Button -->
-          <div class="text-center mt-12 reveal-on-scroll">
-            <button (click)="toggleServices()" class="services-toggle-btn">
-              {{
-                showAllServices()
-                  ? ('LANDING_PAGE.SERVICE_SHOW_LESS' | translate)
-                  : ('LANDING_PAGE.SERVICE_SHOW_ALL' | translate)
-              }}
-              <iconify-icon
-                [icon]="showAllServices() ? 'lucide:chevron-up' : 'lucide:chevron-down'"
-              ></iconify-icon>
-            </button>
-          </div>
-        </div>
-      </section>
     </main>
     <footer id="footer" class="ms-footer">
       <!-- Subtle Moroccan motif -->

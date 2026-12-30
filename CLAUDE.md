@@ -55,7 +55,7 @@ src/app/
 │                   simulated or off), currency (EUR and USD)
 ├── features/       pages: home, blog, auth, marketplace, product, experience, artisan, guide, landmarks,
 │                   trip (a shared one), community (feed, post, groups), cart, checkout, booking,
-│                   client/ (home, itineraries, posts, bookings, orders, favourites, chat, notifications,
+│                   client/ (today: where the trip stands, home: the assistant at /account/guide, itineraries, posts, bookings, orders, favourites, chat, notifications,
 │                   support, profile), not-found
 └── shared/         components (headers, cards, community/, photo, gallery, maps, payment panel, dialogs, …), pipes
                     (mad, msDate, msDateTime, msAgo, msDuration), utils (paged lists, item actions,

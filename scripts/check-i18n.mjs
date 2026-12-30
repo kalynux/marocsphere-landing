@@ -45,6 +45,9 @@ const PRODUCT_DETAIL_LEAVES = [
   'PROD_HANDMADE', 'PROD_MIXED', 'PROD_MACHINE_ASSISTED',
 ];
 const DYNAMIC = [
+  // What a traveller can do here (home page), and where to begin (their own page).
+  ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((n) => ['CAT', 'TITLE', 'DESC'].map((t) => `LANDING_PAGE.SERVICE_${n}_${t}`)),
+  ...['GROUP', 'LEARN', 'SEE'].map((s) => `TODAY.START_${s}_TEXT`),
   ...CRAFTS.map((c) => `CRAFT.${c}`),
   ...[...PRODUCT_CATEGORIES, ...EXPERIENCE_CATEGORIES].map((c) => `CATEGORY.${c}`),
   ...LANDMARK_CATEGORIES.map((c) => `LANDMARK_CATEGORY.${c}`),

@@ -27,9 +27,21 @@
         [attr.aria-current]="cockpitActive() === 'dashboard' ? 'page' : null"
         (click)="closeMobileMenu()"
       >
-        <iconify-icon [icon]="assistantOn() ? 'lucide:sparkles' : 'lucide:house'"></iconify-icon>
-        <span>{{ (assistantOn() ? 'CLIENT.AI_GUIDE' : 'CLIENT_HEADER.HOME') | translate }}</span>
+        <iconify-icon icon="lucide:house"></iconify-icon>
+        <span>{{ 'CLIENT_HEADER.HOME' | translate }}</span>
       </a>
+      @if (assistantOn()) {
+        <a
+          routerLink="/account/guide"
+          class="gc-cockpit__nav-item"
+          [class.gc-cockpit__nav-item--active]="cockpitActive() === 'guide'"
+          [attr.aria-current]="cockpitActive() === 'guide' ? 'page' : null"
+          (click)="closeMobileMenu()"
+        >
+          <iconify-icon icon="lucide:sparkles"></iconify-icon>
+          <span>{{ 'CLIENT_HEADER.ASK' | translate }}</span>
+        </a>
+      }
       @if (showChatTools()) {
         <button
           type="button"
@@ -43,7 +55,15 @@
         </button>
       }
       @for (group of menu(); track group.label) {
-        <h2 class="gc-cockpit__nav-title">{{ group.label | translate }}</h2>
+        @let open = opened() === group.label;
+        <button type="button" class="gc-cockpit__nav-item gc-cockpit__nav-group" [attr.aria-expanded]="open" (click)="toggle(group.label)">
+          <iconify-icon [icon]="group.icon"></iconify-icon>
+          <span>{{ group.label | translate }}</span>
+          @if (!open && waitingIn(group.entries); as count) { <span class="gc-cockpit__count">{{ count }}</span> }
+          <iconify-icon icon="lucide:chevron-down" class="gc-cockpit__chevron" [class.gc-cockpit__chevron--open]="open"></iconify-icon>
+        </button>
+        @if (open) {
+        <div class="gc-cockpit__sub">
         @for (e of group.entries; track e.id) {
           <a
             [routerLink]="e.path"
@@ -55,9 +75,10 @@
           >
             <iconify-icon [icon]="e.icon"></iconify-icon>
             <span>{{ e.label | translate }}</span>
-            @if (e.id === 'cart' && cartCount() > 0) { <span class="gc-cockpit__count">{{ cartCount() }}</span> }
-            @if (e.id === 'notifications' && unreadCount() > 0) { <span class="gc-cockpit__count">{{ unreadCount() }}</span> }
+            @if (waiting(e.id); as count) { <span class="gc-cockpit__count">{{ count }}</span> }
           </a>
+        }
+        </div>
         }
       }
     </nav>
