@@ -44,7 +44,7 @@
   },
   "SIGNUP": {
     "TITLE": "Create account",
-    "SUBTITLE": "It is free, and you can close your account whenever you like.",
+    "SUBTITLE": "It is free.",
     "ROLE_CLIENT": "Client",
     "ROLE_ARTISAN": "Artisan",
     "FIRST_NAME": "First name",
