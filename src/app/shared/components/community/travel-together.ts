@@ -24,7 +24,7 @@ import { TravelCard } from './travel-card';
     <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       @for (s of steps; track s.key) {
       <li class="bg-card border border-border rounded-3xl p-5 flex flex-col gap-2">
-        <iconify-icon [attr.icon]="s.icon" class="text-2xl text-primary"></iconify-icon>
+        <iconify-icon [attr.icon]="s.icon" class="self-start text-2xl text-primary"></iconify-icon>
         <span class="font-heading font-bold">{{ s.key | translate }}</span>
         <span class="text-sm text-muted-foreground">{{ s.text | translate }}</span>
       </li>
