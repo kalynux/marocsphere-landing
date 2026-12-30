@@ -15,6 +15,7 @@ import {
   PublicReview,
 } from '../models/catalog';
 import { CooperativeSummary } from '../models/account';
+import { CooperativeCard, CooperativeSheet } from '../models/cooperative';
 import { PlatformReview } from '../models/engagement';
 import { SharedTrip } from '../models/itinerary';
 
@@ -104,6 +105,19 @@ export class CatalogService {
 
   cooperatives(q: string): Observable<CooperativeSummary[]> {
     return this.api.get('/public/cooperatives/search', { q });
+  }
+
+  /** Those that have a page on the site. */
+  cooperativePages(query: Query = {}): Observable<Page<CooperativeCard>> {
+    return this.api.page('/public/cooperatives', query);
+  }
+
+  cooperative(id: string): Observable<CooperativeSheet> {
+    return this.api.get(`/public/cooperatives/${enc(id)}`);
+  }
+
+  cooperativeProducts(id: string, query: Query = {}): Observable<Page<ProductCard>> {
+    return this.api.page(`/public/cooperatives/${enc(id)}/products`, query);
   }
 
   /** Approved reviews of MarocSphere, for the landing page. */

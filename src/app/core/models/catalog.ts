@@ -196,7 +196,8 @@ export interface PublicArtisan {
   craftCategory: Craft | null;
   bio: string | null;
   city: string | null;
-  cooperative: { id: string; name: string; city: string | null } | null;
+  /** `hasPage`: it can be opened; absent from an older API. */
+  cooperative: { id: string; name: string; city: string | null; hasPage?: boolean } | null;
   exportEligible: boolean;
   /** Absent from an API that does not have it yet, as for guides. */
   visitPoint?: VisitPoint | null;

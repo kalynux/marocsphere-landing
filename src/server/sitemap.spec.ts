@@ -39,7 +39,7 @@ describe('sitemap', () => {
     ids = ['b'];
     time += 49 * 60_000;
     expect((await sitemap.file('sitemap.xml')).body).toContain('/products/a');
-    expect(calls).toBe(5);
+    expect(calls).toBe(6);
     time += 60_000;
     down = true;
     expect((await sitemap.file('sitemap.xml')).body).toContain('/products/a');

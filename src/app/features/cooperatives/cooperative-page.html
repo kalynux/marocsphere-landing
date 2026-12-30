@@ -1,0 +1,111 @@
+<div class="min-h-full w-full bg-background text-foreground font-sans">
+  <div class="max-w-6xl mx-auto px-4 lg:px-8 py-8 flex flex-col gap-8">
+    <a routerLink="/cooperatives" class="text-xs text-muted-foreground hover:text-primary flex items-center gap-1 w-fit">
+      <iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon> {{ 'COOPERATIVES.TITLE' | translate }}
+    </a>
+    @if (shown(); as c) {
+    <app-form-error [text]="actions.error()" />
+    <header class="bg-card border border-border rounded-3xl overflow-hidden shadow-sm">
+      @if (c.cover; as cover) { <app-photo [sizes]="cover" [url]="cover.full.url" [alt]="c.name" first width="100vw" class="h-52 sm:h-72 bg-muted" /> }
+      <div class="p-6 flex flex-col gap-3">
+        <h1 class="text-3xl font-heading font-bold break-words">{{ c.name }}</h1>
+        <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <span class="flex items-center gap-1"><iconify-icon icon="lucide:map-pin"></iconify-icon> {{ c.city }}</span>
+          @if (c.foundedYear) { <span>{{ 'COOPERATIVES.SINCE' | translate: { year: c.foundedYear } }}</span> }
+          @if (c.memberCount) { <span>{{ 'COOPERATIVES.MEMBERS_DECLARED' | translate: { count: c.memberCount } }}</span> }
+          @if (c.verified) { <span class="flex items-center gap-1 font-semibold text-green-700"><iconify-icon icon="lucide:shield-check"></iconify-icon> {{ 'COOPERATIVES.HAS_VERIFIED' | translate }}</span> }
+        </p>
+        <p class="flex flex-wrap gap-1.5 text-xs">@for (craft of c.crafts; track craft) { <span class="px-2 py-1 rounded-lg bg-muted">{{ craftLabelKey(craft) | translate }}</span> }</p>
+      </div>
+    </header>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+      <section class="lg:col-span-2 bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-3">
+        <h2 class="font-heading font-bold text-xl">{{ 'COOPERATIVES.STORY' | translate }}</h2>
+        <p class="text-sm text-muted-foreground leading-relaxed whitespace-pre-line break-words">{{ c.story | msLocal }}</p>
+      </section>
+
+      <div class="flex flex-col gap-6 min-w-0">
+        <section class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-3">
+          <h2 class="font-heading font-bold text-base">{{ 'COOPERATIVES.LICENCES' | translate }}</h2>
+          @for (l of c.licences; track $index) {
+          <div class="text-sm border-t border-border/60 pt-3 first-of-type:border-0 first-of-type:pt-0">
+            <p class="font-semibold break-words">{{ l.name }}</p>
+            <p class="text-xs text-muted-foreground break-words">{{ 'COOPERATIVES.KIND_' + l.kind | translate }}@if (l.number) { · <bdi>{{ l.number }}</bdi> }@if (l.issuer) { · {{ l.issuer }} }</p>
+            <p class="text-xs font-semibold flex items-center gap-1 mt-1" [class]="states[l.state].classes">
+              <iconify-icon [icon]="states[l.state].icon"></iconify-icon>
+              @switch (l.state) {
+                @case ('VERIFIED') { {{ 'COOPERATIVES.VERIFIED' | translate: { date: (l.verifiedOn | date: 'dd/MM/yyyy') } }} }
+                @case ('EXPIRED') { {{ 'COOPERATIVES.EXPIRED' | translate: { date: (l.expiresOn | date: 'dd/MM/yyyy') } }} }
+                @default { {{ 'COOPERATIVES.DECLARED' | translate }} }
+              }
+            </p>
+          </div>
+          } @empty { <p class="text-sm text-muted-foreground">{{ 'COOPERATIVES.NO_LICENCE' | translate }}</p> }
+        </section>
+
+        @if (c.contact; as contact) { @if (contact.phone || contact.email || contact.website) {
+        <section class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-2 text-sm">
+          <h2 class="font-heading font-bold text-base">{{ 'COOPERATIVES.CONTACT' | translate }}</h2>
+          @if (contact.phone) { <a [href]="'tel:' + contact.phone" class="hover:text-primary"><bdi>{{ contact.phone }}</bdi></a> }
+          @if (contact.email) { <a [href]="'mailto:' + contact.email" class="hover:text-primary break-all">{{ contact.email }}</a> }
+          @if (contact.website) { <a [href]="contact.website" target="_blank" rel="noopener nofollow" class="hover:text-primary break-all">{{ contact.website }}</a> }
+        </section>
+        } }
+      </div>
+    </div>
+
+    @if (c.location; as at) {
+    <section class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-heading font-bold text-xl">{{ 'COOPERATIVES.WHERE' | translate }}</h2>
+        <a [href]="directionsUrl(at)" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90">{{ 'CLIENT.GO_THERE' | translate }}</a>
+      </div>
+      <app-places-map dots [stops]="pins()" class="h-64 rounded-3xl overflow-hidden border border-border" />
+    </section>
+    }
+
+    <section class="flex flex-col gap-4">
+      <h2 class="font-heading font-bold text-xl">{{ 'COOPERATIVES.ARTISANS' | translate }}</h2>
+      @if (artisans.empty()) { <p class="text-sm text-muted-foreground">{{ 'COOPERATIVES.NO_ARTISAN' | translate }}</p> }
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        @for (a of artisans.items(); track a.id) {
+        <li><a [routerLink]="['/artisans', a.id]" class="h-full flex items-center gap-3 p-4 bg-card border border-border rounded-2xl hover:border-primary">
+          <iconify-icon icon="lucide:user" class="text-xl text-primary shrink-0"></iconify-icon>
+          <span class="min-w-0"><span class="block font-semibold break-words">{{ fullName(a.firstName, a.lastName) }}</span><span class="block text-xs text-muted-foreground">{{ craftLabelKey(a.craftCategory) | translate }}</span></span>
+        </a></li>
+        }
+      </ul>
+      <app-list-foot [list]="artisans" />
+    </section>
+
+    @if (workshops.items().length) {
+    <section class="flex flex-col gap-4">
+      <h2 class="font-heading font-bold text-xl">{{ 'COOPERATIVES.WORKSHOPS' | translate }}</h2>
+      <p class="text-sm text-muted-foreground">{{ 'COOPERATIVES.WORKSHOPS_TEXT' | translate }}</p>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        @for (p of workshops.items(); track p.id) {
+        <div class="flex flex-col gap-2">
+          <p class="text-xs font-semibold flex items-center gap-1"><iconify-icon icon="lucide:user" class="text-primary"></iconify-icon> {{ 'COOPERATIVES.LED_BY' | translate: { name: fullName(p.artisan.firstName, p.artisan.lastName) } }}</p>
+          <app-product-card [product]="p" />
+        </div>
+        }
+      </div>
+      <app-list-foot [list]="workshops" />
+    </section>
+    }
+
+    <section class="flex flex-col gap-4">
+      <h2 class="font-heading font-bold text-xl">{{ 'COOPERATIVES.PRODUCTS' | translate }}</h2>
+      @if (products.empty()) { <p class="text-sm text-muted-foreground">{{ 'COOPERATIVES.NO_PRODUCT' | translate }}</p> }
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">@for (p of products.items(); track p.id) { <app-product-card [product]="p" /> }</div>
+      <app-list-foot [list]="products" />
+    </section>
+    } @else if (failure()) {
+    <app-form-error [text]="failure()" />
+    @if (!missing()) { <button type="button" (click)="read.reload()" class="self-start px-4 py-2 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted">{{ 'COMMON.RETRY' | translate }}</button> }
+    } @else {
+    <p class="p-6 text-center text-muted-foreground" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+    }
+  </div>
+</div>

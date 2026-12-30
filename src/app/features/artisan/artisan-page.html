@@ -159,7 +159,7 @@
         @if (a.cooperative) {
         <div class="flex justify-between gap-3 border-b border-border/60 pb-2">
           <span class="text-muted-foreground font-medium">{{ 'ARTISAN_PROFILE.CRAFT_COOPERATIVE' | translate }}</span>
-          <span class="font-bold text-foreground text-end">{{ a.cooperative.name }}@if (a.cooperative.city) { ({{ a.cooperative.city }}) }</span>
+          <span class="font-bold text-foreground text-end">@if (a.cooperative.hasPage) { <a [routerLink]="['/cooperatives', a.cooperative.id]" class="text-primary underline">{{ a.cooperative.name }}</a> } @else { {{ a.cooperative.name }} }@if (a.cooperative.city) { ({{ a.cooperative.city }}) }</span>
         </div>
         }
         <div class="flex justify-between gap-3">

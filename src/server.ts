@@ -47,7 +47,7 @@ if (process.env['SITE_INDEXING'] === 'off') {
 const sitemapApi = internalApi || environment.apiUrl;
 const sitemap = new Sitemap(
   environment.siteUrl,
-  ['/', '/marketplace', '/landmarks', ...ARTICLES.map((a) => `/blogs/${a.slug}`)],
+  ['/', '/marketplace', '/landmarks', '/cooperatives', ...ARTICLES.map((a) => `/blogs/${a.slug}`)],
   (kind, page) => readSitemapPage(sitemapApi, kind, page),
   () => readGroups(sitemapApi),
 );

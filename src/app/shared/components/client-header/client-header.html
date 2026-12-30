@@ -60,6 +60,15 @@
         <iconify-icon icon="lucide:landmark"></iconify-icon>
         <span>{{ 'LANDMARKS.TITLE' | translate }}</span>
       </a>
+      <a
+        routerLink="/cooperatives"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'cooperatives'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:handshake"></iconify-icon>
+        <span>{{ 'COOPERATIVES.TITLE' | translate }}</span>
+      </a>
       @if (!communityOff()) {
       <a
         routerLink="/community"

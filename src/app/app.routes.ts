@@ -90,6 +90,14 @@ export const routes: Routes = [
         loadComponent: () => import('@features/landmarks/landmark-page').then((m) => m.LandmarkPage),
       },
       {
+        path: 'cooperatives',
+        loadComponent: () => import('@features/cooperatives/cooperatives-page').then((m) => m.CooperativesPage),
+      },
+      {
+        path: 'cooperatives/:id',
+        loadComponent: () => import('@features/cooperatives/cooperative-page').then((m) => m.CooperativePage),
+      },
+      {
         path: 'community',
         loadComponent: () => import('@features/community/community-page').then((m) => m.CommunityPage),
       },

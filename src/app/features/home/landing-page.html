@@ -16,6 +16,7 @@
           <a href="#services" class="hero-nav__link">{{ 'NAVBAR.SERVICES' | translate }}</a>
           <a href="#experiences" class="hero-nav__link">{{ 'NAVBAR.FEATURES' | translate }}</a>
           @if (testimonials().length) { <a href="#reviews" class="hero-nav__link">{{ 'NAVBAR.REVIEWS' | translate }}</a> }
+          <a routerLink="/cooperatives" class="hero-nav__link">{{ 'COOPERATIVES.TITLE' | translate }}</a>
           @if (!communityOff()) { <a routerLink="/community" class="hero-nav__link">{{ 'COMMUNITY.MENU' | translate }}</a> }
         </nav>
 
@@ -1150,6 +1151,7 @@
                 }}</a>
                 }
               </li>
+              <li><a routerLink="/cooperatives" class="ms-footer__link">{{ 'COOPERATIVES.TITLE' | translate }}</a></li>
               @if (!communityOff()) {
               <li><a routerLink="/community" class="ms-footer__link">{{ 'COMMUNITY.TITLE' | translate }}</a></li>
               }

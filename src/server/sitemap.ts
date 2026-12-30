@@ -5,7 +5,7 @@ export interface SitemapPage {
 }
 
 /** The API's kinds, and where the site shows each. */
-const KINDS = { PRODUCT: 'products', EXPERIENCE: 'experiences', ARTISAN: 'artisans', GUIDE: 'guides', LANDMARK: 'landmarks' } as const;
+const KINDS = { PRODUCT: 'products', EXPERIENCE: 'experiences', ARTISAN: 'artisans', GUIDE: 'guides', LANDMARK: 'landmarks', COOPERATIVE: 'cooperatives' } as const;
 export type SitemapKind = keyof typeof KINDS;
 
 /** What one file may hold (sitemaps.org). */

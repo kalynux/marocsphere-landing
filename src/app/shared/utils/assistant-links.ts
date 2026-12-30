@@ -12,6 +12,7 @@ const ITEMS: Record<string, { path: string; icon: string }> = {
   EXPERIENCE: { path: '/experiences', icon: 'lucide:compass' },
   ARTISAN: { path: '/artisans', icon: 'lucide:user' },
   GUIDE: { path: '/guides', icon: 'lucide:user' },
+  COOPERATIVE: { path: '/cooperatives', icon: 'lucide:handshake' },
 };
 const PAGES: Record<string, { path: string; icon: string; label: string }> = {
   BOOKINGS: { path: '/account/bookings', icon: 'lucide:calendar-check', label: 'BOOKINGS.TITLE' },
