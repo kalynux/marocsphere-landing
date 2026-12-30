@@ -2012,7 +2012,7 @@
     "YOUR_SHARE": "Votre part",
     "PAID_ON": "payé le {{date}}",
     "PAID_TODAY": "Payé aujourd’hui",
-    "NOT_PAID": "Pas encore payé",
+    "NOT_PAID": "Annuler",
     "TRAVELLERS": "Voyageurs ({{count}})",
     "PEOPLE": "{{count}} personne(s)",
     "PRESENT": "Présents",

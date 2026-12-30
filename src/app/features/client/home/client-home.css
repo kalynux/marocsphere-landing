@@ -1527,6 +1527,11 @@
     inset-inline: auto 60px;
   }
 
+  /* The title stays clear of that button. */
+  .chat-header-left {
+    padding-inline-end: 52px;
+  }
+
   .chat-card {
     min-height: 390px;
   }

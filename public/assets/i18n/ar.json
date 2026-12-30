@@ -2012,7 +2012,7 @@
     "YOUR_SHARE": "حصتك",
     "PAID_ON": "دُفع في {{date}}",
     "PAID_TODAY": "دُفع اليوم",
-    "NOT_PAID": "لم يُدفع بعد",
+    "NOT_PAID": "تراجع",
     "TRAVELLERS": "المسافرون ({{count}})",
     "PEOPLE": "{{count}} شخص",
     "PRESENT": "الحاضرون",
