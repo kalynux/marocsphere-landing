@@ -47,6 +47,11 @@ export class TravelGroupsService {
     return this.api.post(`${MINE}/${enc(id)}/invitation/accept`, { note: null, adult: true });
   }
 
+  /** The reader still comes, after a change of city or dates. */
+  acceptChange(id: string): Observable<TravelGroup> {
+    return this.api.post(`${MINE}/${enc(id)}/change/accept`);
+  }
+
   /** Leaves, takes the request back, or refuses the invitation. */
   leave(id: string): Observable<unknown> {
     return this.api.delete(`${MINE}/${enc(id)}/membership`);
@@ -62,6 +67,11 @@ export class TravelGroupsService {
 
   remove(id: string, memberId: string): Observable<TravelMember[]> {
     return this.api.delete(this.member(id, memberId));
+  }
+
+  /** The group is theirs from now on. */
+  give(id: string, memberId: string): Observable<TravelMember[]> {
+    return this.api.post(`${this.member(id, memberId)}/organiser`);
   }
 
   block(id: string, memberId: string): Observable<unknown> {

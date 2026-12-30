@@ -1029,6 +1029,46 @@
     "TRIP_SHOWN": {
       "TITLE": "Groupe de nouveau en ligne",
       "MESSAGE": "« {{tripTitle}} » est de nouveau visible."
+    },
+    "TRIP_CHANGED": {
+      "TITLE": "Le voyage a changé",
+      "MESSAGE": "La ville ou les dates de « {{tripTitle}} » ont changé : dites si vous venez toujours."
+    },
+    "TRIP_CLOSED": {
+      "TITLE": "Groupe clos",
+      "MESSAGE": "L’organisateur a clos « {{tripTitle}} »."
+    },
+    "TRIP_MEMBER_LEFT": {
+      "TITLE": "Un voyageur est parti",
+      "MESSAGE": "Quelqu’un a quitté « {{tripTitle}} »."
+    },
+    "TRIP_ORGANISER_GIVEN": {
+      "TITLE": "Vous organisez le groupe",
+      "MESSAGE": "« {{tripTitle}} » est maintenant à vous."
+    },
+    "CLIENT_DEPARTURE_CONFIRMED": {
+      "TITLE": "Départ confirmé",
+      "MESSAGE": "« {{departureTitle}} » part le {{startAt}}. Rendez-vous : {{meetingPoint}}."
+    },
+    "CLIENT_DEPARTURE_REMOVED": {
+      "TITLE": "Vous n’êtes plus inscrit",
+      "MESSAGE": "Notre équipe vous a retiré de « {{departureTitle}} »."
+    },
+    "CLIENT_DEPARTURE_CANCELLED_MINIMUM_NOT_REACHED": {
+      "TITLE": "Départ annulé",
+      "MESSAGE": "Il manquait des voyageurs pour « {{departureTitle}} ». Vous n’avez rien à payer."
+    },
+    "CLIENT_DEPARTURE_CANCELLED_HOST": {
+      "TITLE": "Départ annulé",
+      "MESSAGE": "L’organisateur a annulé « {{departureTitle}} » : {{reason}}"
+    },
+    "CLIENT_DEPARTURE_CANCELLED_STAFF": {
+      "TITLE": "Départ annulé",
+      "MESSAGE": "MarocSphere a annulé « {{departureTitle}} » : {{reason}}"
+    },
+    "CLIENT_DEPARTURE_CANCELLED_HOST_LEFT": {
+      "TITLE": "Départ annulé",
+      "MESSAGE": "L’organisateur de « {{departureTitle}} » a quitté MarocSphere."
     }
   },
   "LANDMARK_PRICE": {
@@ -1820,6 +1860,58 @@
     "ERROR_ALREADY_PROPOSED": "C’est déjà proposé pour ce jour : votez pour.",
     "ERROR_TOO_MANY_PROPOSALS": "Un groupe compte 100 propositions au plus.",
     "ERROR_NOTHING_KEPT": "L’organisateur n’a encore rien retenu.",
-    "ERROR_REFUSED_VALUE": "Une valeur n’est pas acceptée. Vérifiez les dates et les textes."
+    "ERROR_REFUSED_VALUE": "Une valeur n’est pas acceptée. Vérifiez les dates et les textes.",
+    "CHANGED": "L’organisateur a changé la ville ou les dates. Regardez-les, puis dites si vous venez toujours. Sinon, quittez le groupe.",
+    "STILL_COME": "Je viens toujours",
+    "NOT_ANSWERED": "N’a pas encore confirmé le changement",
+    "GIVE": "Lui confier le groupe",
+    "GIVE_QUESTION": "Confier le groupe à {{name}} ? Cette personne l’organisera à votre place, et vous en resterez membre."
+  },
+  "DEPARTURES": {
+    "TITLE": "Départs à rejoindre",
+    "SUBTITLE": "Un guide certifié ou une coopérative fixe la date et le programme. Dès que vous êtes assez nombreux, le départ est confirmé.",
+    "SEE_ALL": "Voir tous les départs",
+    "TO_COME": "À venir",
+    "MINE": "Mes départs",
+    "NONE": "Aucun départ prévu pour l’instant.",
+    "NONE_FOUND": "Aucun départ pour cette ville et ces dates.",
+    "NONE_MINE": "Vous n’êtes inscrit à aucun départ.",
+    "BY_GUIDE": "Guide certifié",
+    "BY_COOPERATIVE": "Coopérative",
+    "WITH_GUIDE": "Votre guide",
+    "WITH_COOPERATIVE": "La coopérative qui vous reçoit",
+    "RECEIVED_BY": "Vous serez reçu par",
+    "OPEN": "Inscriptions ouvertes",
+    "CONFIRMED": "Départ confirmé",
+    "CANCELLED": "Départ annulé",
+    "OVER": "Terminé",
+    "FULL": "Complet",
+    "PEOPLE": "{{count}} inscrit(s), {{total}} au plus",
+    "STILL_NEEDED": "Encore {{count}} personne(s) pour partir.",
+    "UNTIL": "Date limite : {{date}}.",
+    "PROGRAMME": "Programme",
+    "INCLUDED": "Compris dans le prix",
+    "NOT_INCLUDED": "Ni le transport jusqu’au rendez-vous ni l’hébergement ne sont compris.",
+    "MEETING_POINT": "Rendez-vous",
+    "PAID_THERE": "Rien à payer en ligne : vous réglez sur place, directement à l’organisateur.",
+    "HOW_MANY": "Combien êtes-vous ?",
+    "NOTE": "Un mot à l’organisateur",
+    "NOTE_EXAMPLE": "Langue, régime alimentaire, enfants, rythme de marche",
+    "JOIN": "S’inscrire",
+    "JOIN_HELP": "Si le départ n’est pas confirmé à la date limite, il est annulé et nous vous prévenons.",
+    "YOU_ARE_IN": "Vous êtes inscrit pour {{count}} personne(s). Nous vous écrirons dès que le départ est confirmé.",
+    "YOU_LEAVE": "Vous partez ! {{count}} place(s) à votre nom.",
+    "LEAVE": "Rendre mes places",
+    "LEAVE_QUESTION": "Rendre vos places ? D’autres voyageurs pourront les prendre.",
+    "CAUSE_MINIMUM_NOT_REACHED": "Il n’y avait pas assez de voyageurs à la date limite.",
+    "CAUSE_NOT_APPROVED": "Il n’a pas été validé à temps par MarocSphere.",
+    "CAUSE_HOST": "L’organisateur l’a annulé.",
+    "CAUSE_STAFF": "MarocSphere l’a annulé.",
+    "CAUSE_HOST_LEFT": "L’organisateur a quitté MarocSphere.",
+    "ERROR_GONE": "Ce départ n’existe plus.",
+    "ERROR_FULL": "Il ne reste pas assez de places.",
+    "ERROR_CLOSED": "Les inscriptions sont closes.",
+    "ERROR_REFUSED": "Vous ne pouvez pas vous inscrire à ce départ.",
+    "ERROR_TOO_MANY": "Vous êtes déjà inscrit à 10 départs à venir."
   }
 }

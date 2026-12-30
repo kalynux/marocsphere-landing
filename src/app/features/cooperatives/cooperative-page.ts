@@ -11,6 +11,7 @@ import { injectNotFound } from '@core/seo/not-found';
 import { SeoService } from '@core/seo/seo.service';
 import { CatalogService } from '@core/services/catalog.service';
 import { ProductCardView } from '@shared/components/cards/product-card';
+import { NextDepartures } from '@shared/components/departures/next-departures';
 import { FormError } from '@shared/components/form-error/form-error';
 import { ListFoot } from '@shared/components/list-foot';
 import { Photo } from '@shared/components/photo';
@@ -36,7 +37,7 @@ const STATES: Record<LicenceState, { icon: string; classes: string }> = {
  */
 @Component({
   selector: 'app-cooperative-page',
-  imports: [DatePipe, RouterLink, TranslatePipe, FormError, ListFoot, LocalTextPipe, Photo, PlacesMap, ProductCardView],
+  imports: [DatePipe, RouterLink, TranslatePipe, FormError, ListFoot, LocalTextPipe, NextDepartures, Photo, PlacesMap, ProductCardView],
   providers: [ItemActions],
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

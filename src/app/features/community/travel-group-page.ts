@@ -55,6 +55,12 @@ type Tab = 'TALK' | 'PLAN' | 'PEOPLE';
         </ul>
         @if (g.organiser) { <p class="text-sm text-muted-foreground">{{ 'TRAVEL.ORGANISED_BY' | translate }} <bdi class="font-semibold text-foreground">{{ g.organiser }}</bdi></p> }
         @if (g.description) { <p dir="auto" class="text-sm whitespace-pre-line break-words">{{ g.description }}</p> }
+        @if (g.changeToAccept && open()) {
+        <div class="p-4 rounded-2xl border border-primary bg-primary/5 flex flex-col gap-3 text-sm" role="status">
+          <p>{{ 'TRAVEL.CHANGED' | translate }}</p>
+          <button type="button" (click)="act(groups.acceptChange(g.id))" [disabled]="busy()" class="self-start px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold">{{ 'TRAVEL.STILL_COME' | translate }}</button>
+        </div>
+        }
         <app-form-error [text]="error()" />
         <div class="flex flex-wrap items-center gap-3 text-sm font-semibold">
           @if (g.organisedByMe) {

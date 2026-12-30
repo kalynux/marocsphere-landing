@@ -18,6 +18,7 @@ with its fields, answers and errors, and what the app must build. Start with
 | [support-chat.md](support-chat.md) | Writing to MarocSphere's support team |
 | [platform-review.md](platform-review.md) | My review of MarocSphere itself |
 | [platform-review-prompt.md](platform-review-prompt.md) | When to ask a client to review MarocSphere, and "later" |
+| [cooperatives.md](cooperatives.md) | The cooperatives and their pages |
 | [sign-up.md](sign-up.md) | Creating a client, artisan or guide account, with the cooperative search |
 | [my-addresses.md](my-addresses.md) | The client's profile and delivery addresses |
 | [products.md](products.md) | Browsing products, a product's page, an artisan's products and sustainability |
@@ -34,6 +35,8 @@ with its fields, answers and errors, and what the app must build. Start with
 | [reviews.md](reviews.md) | Reviewing an artisan or a guide after a session or a delivery |
 | [messages.md](messages.md) | Writing to an artisan or a guide |
 | [community.md](community.md) | The travellers' posts, their likes and the interest groups |
+| [travel-groups.md](travel-groups.md) | Travelling together: find or open a group, talk, choose the stops and the guide |
+| [departures.md](departures.md) | The departures of a guide or a cooperative: find one, join, give the places back |
 | [reports.md](reports.md) | Reporting a product, an experience, an artisan, a guide, a review, a message or a post |
 | [itineraries.md](itineraries.md) | Planning a trip: days and stops |
 | [assistant.md](assistant.md) | The AI assistant: chat, conversations, saving a trip draft |

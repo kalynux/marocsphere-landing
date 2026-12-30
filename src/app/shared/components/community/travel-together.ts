@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TravelGroup } from '@core/models/travel-group';
 import { TravelGroupsService } from '@core/services/travel-groups.service';
+import { NextDepartures } from '../departures/next-departures';
 import { TravelCard } from './travel-card';
 
 /** "Travel together" on the home page: how it works, and the next groups to leave. */
 @Component({
   selector: 'app-travel-together',
-  imports: [RouterLink, TranslatePipe, TravelCard],
+  imports: [RouterLink, TranslatePipe, NextDepartures, TravelCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
@@ -35,6 +36,7 @@ import { TravelCard } from './travel-card';
       @for (g of next(); track g.id) { <li class="min-w-0"><app-travel-card [group]="g" /></li> }
     </ul>
     }
+    <app-next-departures />
   </div>`,
 })
 export class TravelTogether {

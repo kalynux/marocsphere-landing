@@ -24,6 +24,7 @@ import { TRAVEL_ERRORS } from '@shared/utils/travel-errors';
           @if (m.me) { ({{ 'TRAVEL.YOU' | translate }}) }
           @if (m.organiser) { <span class="ms-1 px-2 py-0.5 rounded-full bg-muted text-xs font-semibold">{{ 'TRAVEL.ORGANISER' | translate }}</span> }
           @if (m.status !== 'MEMBER') { <span class="ms-1 px-2 py-0.5 rounded-full border border-primary text-primary text-xs font-semibold">{{ (m.status === 'REQUESTED' ? 'TRAVEL.ASKS' : 'TRAVEL.INVITED') | translate }}</span> }
+          @if (m.changeToAccept) { <span class="ms-1 px-2 py-0.5 rounded-full border border-border text-xs font-semibold">{{ 'TRAVEL.NOT_ANSWERED' | translate }}</span> }
           @if (m.note) { <span dir="auto" class="block mt-1 text-muted-foreground whitespace-pre-line break-words">{{ m.note }}</span> }
         </span>
         @if (group().organisedByMe && open() && m.status === 'REQUESTED') {
@@ -31,15 +32,16 @@ import { TRAVEL_ERRORS } from '@shared/utils/travel-errors';
         <button type="button" (click)="act(groups.answer(group().id, m.id, false))" [disabled]="busy()" class="px-4 py-2 rounded-xl border border-border text-sm font-semibold hover:bg-muted disabled:opacity-60">{{ 'TRAVEL.DECLINE' | translate }}</button>
         }
         @if (!m.me) {
-          @if (group().organisedByMe && open() && m.status === 'MEMBER') { <button type="button" (click)="asked.set({ member: m, block: false })" [disabled]="busy()" class="text-sm underline text-muted-foreground">{{ 'TRAVEL.REMOVE' | translate }}</button> }
-          <button type="button" (click)="asked.set({ member: m, block: true })" [disabled]="busy()" class="text-sm underline text-muted-foreground">{{ 'COMMUNITY.BLOCK' | translate }}</button>
+          @if (group().organisedByMe && open() && m.status === 'MEMBER') { <button type="button" (click)="asked.set({ member: m, what: 'GIVE' })" [disabled]="busy()" class="text-sm underline text-muted-foreground">{{ 'TRAVEL.GIVE' | translate }}</button>
+          <button type="button" (click)="asked.set({ member: m, what: 'REMOVE' })" [disabled]="busy()" class="text-sm underline text-muted-foreground">{{ 'TRAVEL.REMOVE' | translate }}</button> }
+          <button type="button" (click)="asked.set({ member: m, what: 'BLOCK' })" [disabled]="busy()" class="text-sm underline text-muted-foreground">{{ 'COMMUNITY.BLOCK' | translate }}</button>
         }
       </li>
       }
     </ul>
   </div>
   @if (asked(); as a) {
-  <app-confirm-dialog [question]="(a.block ? 'TRAVEL.BLOCK_QUESTION' : 'TRAVEL.REMOVE_QUESTION') | translate: { name: a.member.name || ('TRAVEL.A_TRAVELLER' | translate) }" [yes]="a.block ? 'COMMUNITY.BLOCK' : 'TRAVEL.REMOVE'" (answer)="answered($event)" />
+  <app-confirm-dialog [question]="'TRAVEL.' + a.what + '_QUESTION' | translate: { name: a.member.name || ('TRAVEL.A_TRAVELLER' | translate) }" [yes]="a.what === 'BLOCK' ? 'COMMUNITY.BLOCK' : 'TRAVEL.' + a.what" (answer)="answered($event)" />
   }`,
 })
 export class TravelMembers {
@@ -53,7 +55,7 @@ export class TravelMembers {
   private readonly members = signal<TravelMember[]>([]);
   /** Who waits for an answer comes first. */
   protected readonly sorted = computed(() => [...this.members()].sort((a, b) => Number(b.status === 'REQUESTED') - Number(a.status === 'REQUESTED')));
-  protected readonly asked = signal<{ member: TravelMember; block: boolean } | null>(null);
+  protected readonly asked = signal<{ member: TravelMember; what: 'GIVE' | 'REMOVE' | 'BLOCK' } | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
 
@@ -80,7 +82,10 @@ export class TravelMembers {
   protected answered(yes: boolean): void {
     const a = this.asked();
     this.asked.set(null);
-    if (yes && a) this.act(a.block ? this.groups.block(this.group().id, a.member.id) : this.groups.remove(this.group().id, a.member.id));
+    if (!yes || !a) return;
+    const [group, member] = [this.group().id, a.member.id];
+    if (a.what === 'GIVE') this.act(this.groups.give(group, member));
+    else this.act(a.what === 'BLOCK' ? this.groups.block(group, member) : this.groups.remove(group, member));
   }
 
   private read(): void {

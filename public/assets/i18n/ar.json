@@ -1029,6 +1029,46 @@
     "TRIP_SHOWN": {
       "TITLE": "عادت المجموعة إلى الموقع",
       "MESSAGE": "أصبحت «{{tripTitle}}» مرئية من جديد."
+    },
+    "TRIP_CHANGED": {
+      "TITLE": "تغيرت الرحلة",
+      "MESSAGE": "تغيرت مدينة « {{tripTitle}} » أو تواريخها: أخبرنا إن كنت لا تزال قادما."
+    },
+    "TRIP_CLOSED": {
+      "TITLE": "أغلقت المجموعة",
+      "MESSAGE": "أغلق المنظم « {{tripTitle}} »."
+    },
+    "TRIP_MEMBER_LEFT": {
+      "TITLE": "غادر أحد المسافرين",
+      "MESSAGE": "غادر شخص « {{tripTitle}} »."
+    },
+    "TRIP_ORGANISER_GIVEN": {
+      "TITLE": "أنت منظم المجموعة",
+      "MESSAGE": "أصبحت « {{tripTitle}} » لك الآن."
+    },
+    "CLIENT_DEPARTURE_CONFIRMED": {
+      "TITLE": "تأكدت الرحلة",
+      "MESSAGE": "تنطلق « {{departureTitle}} » في {{startAt}}. نقطة اللقاء: {{meetingPoint}}."
+    },
+    "CLIENT_DEPARTURE_REMOVED": {
+      "TITLE": "لم تعد مسجلا",
+      "MESSAGE": "أزالك فريقنا من « {{departureTitle}} »."
+    },
+    "CLIENT_DEPARTURE_CANCELLED_MINIMUM_NOT_REACHED": {
+      "TITLE": "ألغيت الرحلة",
+      "MESSAGE": "لم يكتمل العدد في « {{departureTitle}} ». ليس عليك دفع أي شيء."
+    },
+    "CLIENT_DEPARTURE_CANCELLED_HOST": {
+      "TITLE": "ألغيت الرحلة",
+      "MESSAGE": "ألغى المنظم « {{departureTitle}} »: {{reason}}"
+    },
+    "CLIENT_DEPARTURE_CANCELLED_STAFF": {
+      "TITLE": "ألغيت الرحلة",
+      "MESSAGE": "ألغى MarocSphere « {{departureTitle}} »: {{reason}}"
+    },
+    "CLIENT_DEPARTURE_CANCELLED_HOST_LEFT": {
+      "TITLE": "ألغيت الرحلة",
+      "MESSAGE": "غادر منظم « {{departureTitle}} » MarocSphere."
     }
   },
   "LANDMARK_PRICE": {
@@ -1820,6 +1860,58 @@
     "ERROR_ALREADY_PROPOSED": "هذا مقترح بالفعل لهذا اليوم: صوّتوا له.",
     "ERROR_TOO_MANY_PROPOSALS": "لا تتجاوز اقتراحات المجموعة 100.",
     "ERROR_NOTHING_KEPT": "لم يعتمد المنظِّم شيئاً بعد.",
-    "ERROR_REFUSED_VALUE": "إحدى القيم غير مقبولة. تحققوا من التواريخ والنصوص."
+    "ERROR_REFUSED_VALUE": "إحدى القيم غير مقبولة. تحققوا من التواريخ والنصوص.",
+    "CHANGED": "غير المنظم المدينة أو التواريخ. اطلع عليها ثم أخبرنا إن كنت لا تزال قادما، وإلا فغادر المجموعة.",
+    "STILL_COME": "ما زلت قادما",
+    "NOT_ANSWERED": "لم يؤكد التغيير بعد",
+    "GIVE": "تسليم المجموعة له",
+    "GIVE_QUESTION": "هل تسلم المجموعة إلى {{name}}؟ سينظمها بدلا منك وتبقى عضوا فيها."
+  },
+  "DEPARTURES": {
+    "TITLE": "رحلات جماعية بموعد محدد",
+    "SUBTITLE": "يحدد مرشد معتمد أو تعاونية التاريخ والبرنامج. تتأكد الرحلة فور بلوغ العدد الكافي من المسافرين.",
+    "SEE_ALL": "عرض كل الرحلات",
+    "TO_COME": "القادمة",
+    "MINE": "رحلاتي",
+    "NONE": "لا توجد رحلة مبرمجة حاليا.",
+    "NONE_FOUND": "لا توجد رحلة في هذه المدينة وهذه التواريخ.",
+    "NONE_MINE": "لم تسجل في أي رحلة بعد.",
+    "BY_GUIDE": "مرشد معتمد",
+    "BY_COOPERATIVE": "تعاونية",
+    "WITH_GUIDE": "مرشدك",
+    "WITH_COOPERATIVE": "التعاونية التي تستقبلك",
+    "RECEIVED_BY": "سيستقبلك",
+    "OPEN": "التسجيل مفتوح",
+    "CONFIRMED": "رحلة مؤكدة",
+    "CANCELLED": "رحلة ملغاة",
+    "OVER": "انتهت",
+    "FULL": "مكتملة",
+    "PEOPLE": "المسجلون: {{count}}، الحد الأقصى: {{total}}",
+    "STILL_NEEDED": "العدد الناقص للانطلاق: {{count}}.",
+    "UNTIL": "آخر أجل: {{date}}.",
+    "PROGRAMME": "البرنامج",
+    "INCLUDED": "يشمل السعر",
+    "NOT_INCLUDED": "لا يشمل السعر النقل إلى نقطة اللقاء ولا المبيت.",
+    "MEETING_POINT": "نقطة اللقاء",
+    "PAID_THERE": "لا دفع عبر الإنترنت: تدفع للمنظم مباشرة في عين المكان.",
+    "HOW_MANY": "كم عددكم؟",
+    "NOTE": "كلمة إلى المنظم",
+    "NOTE_EXAMPLE": "اللغة، النظام الغذائي، الأطفال، وتيرة المشي",
+    "JOIN": "التسجيل",
+    "JOIN_HELP": "إذا لم تتأكد الرحلة قبل آخر أجل، تلغى ونخبرك بذلك.",
+    "YOU_ARE_IN": "أنت مسجل. عدد الأشخاص: {{count}}. سنكتب إليك فور تأكيد الرحلة.",
+    "YOU_LEAVE": "ستسافر! عدد الأماكن باسمك: {{count}}.",
+    "LEAVE": "التخلي عن أماكني",
+    "LEAVE_QUESTION": "هل تتخلى عن أماكنك؟ سيتمكن مسافرون آخرون من أخذها.",
+    "CAUSE_MINIMUM_NOT_REACHED": "لم يكن عدد المسافرين كافيا عند آخر أجل.",
+    "CAUSE_NOT_APPROVED": "لم يوافق عليها MarocSphere في الوقت المحدد.",
+    "CAUSE_HOST": "ألغاها المنظم.",
+    "CAUSE_STAFF": "ألغاها MarocSphere.",
+    "CAUSE_HOST_LEFT": "غادر المنظم MarocSphere.",
+    "ERROR_GONE": "لم تعد هذه الرحلة موجودة.",
+    "ERROR_FULL": "لم تبق أماكن كافية.",
+    "ERROR_CLOSED": "أغلق التسجيل.",
+    "ERROR_REFUSED": "لا يمكنك التسجيل في هذه الرحلة.",
+    "ERROR_TOO_MANY": "أنت مسجل بالفعل في 10 رحلات قادمة."
   }
 }

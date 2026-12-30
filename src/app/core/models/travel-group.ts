@@ -22,6 +22,8 @@ export interface TravelGroup {
   mine: TravelStanding | null;
   organisedByMe: boolean;
   unread: number;
+  /** The city or the dates changed, and the reader has not said that they still come. */
+  changeToAccept: boolean;
   hiddenReason: string | null;
   createdAt: string;
 }
@@ -45,6 +47,7 @@ export interface TravelMember {
   me: boolean;
   status: TravelStanding;
   note: string | null;
+  changeToAccept: boolean;
   since: string;
 }
 

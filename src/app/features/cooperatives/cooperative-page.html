@@ -79,6 +79,8 @@
       <app-list-foot [list]="artisans" />
     </section>
 
+    <app-next-departures [cooperativeId]="c.id" />
+
     @if (workshops.items().length) {
     <section class="flex flex-col gap-4">
       <h2 class="font-heading font-bold text-xl">{{ 'COOPERATIVES.WORKSHOPS' | translate }}</h2>

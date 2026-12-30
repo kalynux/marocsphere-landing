@@ -31,6 +31,7 @@ export function notificationLink(n: AppNotification): { path: string[]; query?: 
     case 'ORDER': return { path: ['/account/orders', n.refId] };
     case 'POST': return { path: ['/account/posts'] };
     case 'TRIP': return { path: ['/community/travel', n.refId] };
+    case 'DEPARTURE': return { path: ['/departures', n.refId] };
     case 'CONVERSATION':
       return n.data?.['conversationType'] === 'SUPPORT' || n.kind === 'SUPPORT_CONVERSATION_CLOSED'
         ? { path: ['/account/support'] }
@@ -39,9 +40,10 @@ export function notificationLink(n: AppNotification): { path: string[]; query?: 
   }
 }
 
-/** The kinds with several texts: per answer of the staff, and a post hidden by reports or by staff, with their reason. */
+/** The kinds with several texts: per answer of the staff, why a departure is cancelled, and a post hidden by reports or by staff, with their reason. */
 function textKey(kind: string, data: Record<string, unknown>): string {
   if (kind === 'REPORT_DECIDED') return `REPORT_DECIDED_${data['outcome']}`;
+  if (kind === 'CLIENT_DEPARTURE_CANCELLED') return `${kind}_${data['cause']}`;
   return kind === 'CLIENT_POST_HIDDEN' && !data['reason'] ? 'CLIENT_POST_HIDDEN_AUTOMATIC' : kind;
 }
 

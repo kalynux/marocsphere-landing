@@ -98,6 +98,14 @@ export const routes: Routes = [
         loadComponent: () => import('@features/cooperatives/cooperative-page').then((m) => m.CooperativePage),
       },
       {
+        path: 'departures',
+        loadComponent: () => import('@features/departures/departures-page').then((m) => m.DeparturesPage),
+      },
+      {
+        path: 'departures/:id',
+        loadComponent: () => import('@features/departures/departure-page').then((m) => m.DeparturePage),
+      },
+      {
         path: 'community',
         loadComponent: () => import('@features/community/community-page').then((m) => m.CommunityPage),
       },

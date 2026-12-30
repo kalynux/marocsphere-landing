@@ -17,7 +17,7 @@ import { TravelPlan } from './travel-plan';
 
 const group = (over: Partial<TravelGroup> = {}): TravelGroup => ({
   id: 'g1', title: 'Fès', description: null, city: 'Fès', startDate: '2027-03-14', endDate: '2027-03-16', places: 4, memberCount: 2, languages: ['fr'],
-  interestGroupId: null, status: 'OPEN', past: false, organiser: null, mine: null, organisedByMe: false, unread: 0, hiddenReason: null, createdAt: '2026-12-30T04:00:00Z', ...over,
+  interestGroupId: null, status: 'OPEN', past: false, organiser: null, mine: null, organisedByMe: false, unread: 0, changeToAccept: false, hiddenReason: null, createdAt: '2026-12-30T04:00:00Z', ...over,
 });
 const proposal = (over: Partial<TravelProposal> = {}): TravelProposal => ({
   id: 'p1', day: 1, kind: 'LANDMARK', refId: 'l1', title: 'Bou Inania', note: null, available: true, proposedBy: 'Amina B.', mine: false, votes: 1, voted: false, kept: false, ...over,
@@ -26,7 +26,7 @@ const proposal = (over: Partial<TravelProposal> = {}): TravelProposal => ({
 describe('the travel groups', () => {
   const groups = {
     list: vi.fn(), mine: vi.fn(), one: vi.fn(), ask: vi.fn(), acceptInvitation: vi.fn(), leave: vi.fn(), create: vi.fn(), update: vi.fn(),
-    messages: vi.fn(), send: vi.fn(), members: vi.fn(), proposals: vi.fn(), vote: vi.fn(), keep: vi.fn(),
+    messages: vi.fn(), send: vi.fn(), members: vi.fn(), proposals: vi.fn(), vote: vi.fn(), keep: vi.fn(), acceptChange: vi.fn(),
   };
   const allow = vi.fn();
   const isClient = signal(false);
@@ -106,6 +106,17 @@ describe('the travel groups', () => {
     button('TRAVEL.ASK').click();
     await settle();
     expect(page().querySelector('[role=alert]')?.textContent).toContain('TRAVEL.ERROR_FULL');
+  });
+
+  it('asks a member whether they still come once the trip changed', async () => {
+    groups.one.mockReturnValue(of(group({ mine: 'MEMBER', changeToAccept: true })));
+    groups.acceptChange.mockReturnValue(of(group({ mine: 'MEMBER' })));
+    await open(TravelGroupPage, { id: 'g1' });
+    groups.one.mockReturnValue(of(group({ mine: 'MEMBER' })));
+    button('TRAVEL.STILL_COME').click();
+    await settle();
+    expect(groups.acceptChange).toHaveBeenCalledWith('g1');
+    expect(button('TRAVEL.STILL_COME')).toBeUndefined();
   });
 
   it('shows the discussion to its members only', async () => {

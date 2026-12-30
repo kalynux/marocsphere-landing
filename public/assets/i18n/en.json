@@ -1029,6 +1029,46 @@
     "TRIP_SHOWN": {
       "TITLE": "Group back online",
       "MESSAGE": "“{{tripTitle}}” is visible again."
+    },
+    "TRIP_CHANGED": {
+      "TITLE": "The trip has changed",
+      "MESSAGE": "The city or the dates of “{{tripTitle}}” changed: say whether you still come."
+    },
+    "TRIP_CLOSED": {
+      "TITLE": "Group closed",
+      "MESSAGE": "The organiser closed “{{tripTitle}}”."
+    },
+    "TRIP_MEMBER_LEFT": {
+      "TITLE": "A traveller left",
+      "MESSAGE": "Someone left “{{tripTitle}}”."
+    },
+    "TRIP_ORGANISER_GIVEN": {
+      "TITLE": "You organise the group",
+      "MESSAGE": "“{{tripTitle}}” is now yours."
+    },
+    "CLIENT_DEPARTURE_CONFIRMED": {
+      "TITLE": "Departure confirmed",
+      "MESSAGE": "“{{departureTitle}}” leaves on {{startAt}}. Meeting point: {{meetingPoint}}."
+    },
+    "CLIENT_DEPARTURE_REMOVED": {
+      "TITLE": "You are no longer in it",
+      "MESSAGE": "Our team took you out of “{{departureTitle}}”."
+    },
+    "CLIENT_DEPARTURE_CANCELLED_MINIMUM_NOT_REACHED": {
+      "TITLE": "Departure cancelled",
+      "MESSAGE": "Too few travellers joined “{{departureTitle}}”. You have nothing to pay."
+    },
+    "CLIENT_DEPARTURE_CANCELLED_HOST": {
+      "TITLE": "Departure cancelled",
+      "MESSAGE": "The organiser cancelled “{{departureTitle}}”: {{reason}}"
+    },
+    "CLIENT_DEPARTURE_CANCELLED_STAFF": {
+      "TITLE": "Departure cancelled",
+      "MESSAGE": "MarocSphere cancelled “{{departureTitle}}”: {{reason}}"
+    },
+    "CLIENT_DEPARTURE_CANCELLED_HOST_LEFT": {
+      "TITLE": "Departure cancelled",
+      "MESSAGE": "The organiser of “{{departureTitle}}” left MarocSphere."
     }
   },
   "LANDMARK_PRICE": {
@@ -1820,6 +1860,58 @@
     "ERROR_ALREADY_PROPOSED": "It is proposed for this day already: vote for it.",
     "ERROR_TOO_MANY_PROPOSALS": "A group has at most 100 proposals.",
     "ERROR_NOTHING_KEPT": "The organiser has kept nothing yet.",
-    "ERROR_REFUSED_VALUE": "A value is not accepted. Check the dates and the texts."
+    "ERROR_REFUSED_VALUE": "A value is not accepted. Check the dates and the texts.",
+    "CHANGED": "The organiser changed the city or the dates. Have a look, then say whether you still come. If not, leave the group.",
+    "STILL_COME": "I still come",
+    "NOT_ANSWERED": "Has not confirmed the change yet",
+    "GIVE": "Give them the group",
+    "GIVE_QUESTION": "Give the group to {{name}}? They will organise it in your place, and you stay a member."
+  },
+  "DEPARTURES": {
+    "TITLE": "Departures to join",
+    "SUBTITLE": "A certified guide or a cooperative sets the date and the programme. As soon as enough of you are in, it is confirmed.",
+    "SEE_ALL": "See every departure",
+    "TO_COME": "To come",
+    "MINE": "My departures",
+    "NONE": "No departure planned for now.",
+    "NONE_FOUND": "No departure for this city and these dates.",
+    "NONE_MINE": "You have not joined a departure yet.",
+    "BY_GUIDE": "Certified guide",
+    "BY_COOPERATIVE": "Cooperative",
+    "WITH_GUIDE": "Your guide",
+    "WITH_COOPERATIVE": "The cooperative that welcomes you",
+    "RECEIVED_BY": "You will be received by",
+    "OPEN": "Open to join",
+    "CONFIRMED": "Confirmed departure",
+    "CANCELLED": "Cancelled departure",
+    "OVER": "Over",
+    "FULL": "Full",
+    "PEOPLE": "{{count}} joined, {{total}} at most",
+    "STILL_NEEDED": "{{count}} more needed to leave.",
+    "UNTIL": "Deadline: {{date}}.",
+    "PROGRAMME": "Programme",
+    "INCLUDED": "Included in the price",
+    "NOT_INCLUDED": "Neither the transport to the meeting point nor the nights are included.",
+    "MEETING_POINT": "Meeting point",
+    "PAID_THERE": "Nothing to pay online: you pay the organiser directly, on the spot.",
+    "HOW_MANY": "How many are you?",
+    "NOTE": "A word to the organiser",
+    "NOTE_EXAMPLE": "Language, diet, children, walking pace",
+    "JOIN": "Join",
+    "JOIN_HELP": "If it is not confirmed by the deadline, it is cancelled and we tell you.",
+    "YOU_ARE_IN": "You joined for {{count}} person(s). We will write to you as soon as it is confirmed.",
+    "YOU_LEAVE": "You are going! {{count}} place(s) in your name.",
+    "LEAVE": "Give my places back",
+    "LEAVE_QUESTION": "Give your places back? Other travellers can then take them.",
+    "CAUSE_MINIMUM_NOT_REACHED": "There were not enough travellers by the deadline.",
+    "CAUSE_NOT_APPROVED": "MarocSphere did not approve it in time.",
+    "CAUSE_HOST": "The organiser cancelled it.",
+    "CAUSE_STAFF": "MarocSphere cancelled it.",
+    "CAUSE_HOST_LEFT": "The organiser left MarocSphere.",
+    "ERROR_GONE": "This departure no longer exists.",
+    "ERROR_FULL": "There are not enough places left.",
+    "ERROR_CLOSED": "It can no longer be joined.",
+    "ERROR_REFUSED": "You cannot join this departure.",
+    "ERROR_TOO_MANY": "You are already in 10 departures to come."
   }
 }

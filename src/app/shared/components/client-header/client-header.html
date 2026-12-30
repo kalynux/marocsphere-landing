@@ -90,6 +90,15 @@
       </a>
       }
       <a
+        routerLink="/departures"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'departures'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:calendar-check"></iconify-icon>
+        <span>{{ 'DEPARTURES.TITLE' | translate }}</span>
+      </a>
+      <a
         routerLink="/account/itineraries"
         class="gc-cockpit__nav-item"
         [class.gc-cockpit__nav-item--active]="cockpitActive() === 'itineraries'"
