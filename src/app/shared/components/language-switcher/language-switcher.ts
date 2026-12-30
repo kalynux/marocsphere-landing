@@ -114,9 +114,13 @@ export interface LanguageOption {
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* In the client's side menu: the button fills its row, and the list has its exact width. */
+    .ls-root--up .ls-trigger { width: 100%; padding-inline: 0.65rem; justify-content: space-between; }
     .ls-root--up .ls-menu {
       top: auto;
       bottom: calc(100% + 8px);
+      inset-inline: 0;
+      min-width: 0;
       animation: ls-menu-in-up 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
