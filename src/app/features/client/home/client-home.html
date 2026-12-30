@@ -207,6 +207,9 @@
                                 @if (product.sale; as sale) {
                                   <span class="block text-sm font-bold text-primary">{{ sale.price | mad }}@if (!sale.inStock) { <span class="text-xs font-normal text-muted-foreground"> · {{ 'MARKETPLACE.OUT_OF_STOCK' | translate }}</span> }</span>
                                 }
+                                @if (product.workshop; as workshop) {
+                                  <span class="block text-xs font-semibold text-foreground">{{ 'MARKETPLACE.WORKSHOP' | translate }} · {{ workshop.pricePerPerson | mad }} {{ 'MARKETPLACE.PER_PERSON' | translate }}</span>
+                                }
                               </span>
                               <iconify-icon icon="lucide:chevron-right" class="shrink-0 text-muted-foreground rtl:rotate-180"></iconify-icon>
                             </a>
@@ -214,6 +217,7 @@
                         }
                       </ul>
                     }
+                    <app-assistant-links [links]="msg.links" />
                     @if (msg.places?.length) {
                       <button type="button" (click)="showPlaces(msg); scrollToMap()" class="mt-2 me-2 px-3 py-1.5 rounded-lg border border-primary text-primary text-xs font-semibold">
                         <iconify-icon icon="lucide:map-pin"></iconify-icon> {{ 'CLIENT.SHOW_ON_MAP' | translate }}

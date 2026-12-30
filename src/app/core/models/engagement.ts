@@ -1,5 +1,6 @@
 import { Role } from './account';
 import { ExperienceCard, ProductCard, PublicArtisan, PublicGuide } from './catalog';
+import { PostGroup } from './community';
 
 // ── Favorites ───────────────────────────────────────────────────────────────
 
@@ -143,6 +144,15 @@ export interface AssistantPlace {
   hours?: string | null;
 }
 
+/** What a reply can open. `PAGE`: one of the client's own pages, `refId` is its code. `group`: of a `GROUP` only. */
+export interface AssistantLink {
+  kind: string;
+  refId: string;
+  name: string | null;
+  city: string | null;
+  group: PostGroup | null;
+}
+
 export interface AssistantMessage {
   id: string;
   role: 'USER' | 'ASSISTANT';
@@ -154,6 +164,8 @@ export interface AssistantMessage {
   places?: AssistantPlace[];
   /** The products it proposes, as they are on the marketplace now. Absent from an API older than this field. */
   products?: ProductCard[];
+  /** Absent from an API older than this field. */
+  links?: AssistantLink[];
   savedItineraryId: string | null;
   createdAt: string;
 }
