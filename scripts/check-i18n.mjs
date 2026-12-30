@@ -58,6 +58,7 @@ const DYNAMIC = [
   ...['GIVE', 'REMOVE', 'BLOCK'].map((w) => `TRAVEL.${w}_QUESTION`),
   ...['BY', 'WITH'].flatMap((w) => ['GUIDE', 'COOPERATIVE'].map((h) => `DEPARTURES.${w}_${h}`)),
   ...['MINIMUM_NOT_REACHED', 'NOT_APPROVED', 'HOST', 'STAFF', 'HOST_LEFT'].map((c) => `DEPARTURES.CAUSE_${c}`),
+  ...['MAKER', 'PLACE', 'MATERIAL', 'TECHNIQUE', 'WORK_TIME'].map((k) => `PASSPORT.FACT_${k}`),
   // From src/app/core/services/reports.service.ts.
   ...['SCAM', 'FALSE_INFORMATION', 'COUNTERFEIT', 'OFFENSIVE', 'SEXUAL_OR_VIOLENT', 'PAYMENT_OUTSIDE', 'SPAM', 'OTHER'].map((r) => `REPORT.REASON_${r}`),
   ...PRODUCT_DETAIL_LEAVES.map((l) => `PRODUCT_DETAILS.${l}`),

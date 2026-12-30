@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { CatalogService } from '@core/services/catalog.service';
+import { PassportsService } from '@core/services/passports.service';
 import { CART_ERRORS, CartService, MAX_QUANTITY } from '@core/services/cart.service';
 import { ApiError } from '@core/api/api-error';
 import { ErrorTexts } from '@core/api/error-texts';
@@ -108,6 +109,7 @@ export class ProductDetails {
   readonly id = input.required<string>();
 
   private readonly catalog = inject(CatalogService);
+  private readonly passports = inject(PassportsService);
   private readonly cart = inject(CartService);
   private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
@@ -124,6 +126,9 @@ export class ProductDetails {
     params: () => this.product()?.artisan.id,
     stream: ({ params }) => (params ? this.catalog.artisanSustainability(params) : of(null)),
   });
+  /** The objects of this product whose story can be read. */
+  private readonly passportList = rxResource({ params: () => this.product()?.id, stream: ({ params }) => (params ? this.passports.ofProduct(params) : of([])) });
+  protected readonly passport = computed(() => valueOf(this.passportList)?.[0] ?? null);
   readonly eco = computed(() => ecoView(this.product()?.sustainability ?? null));
   /** Only when the artisan said so: "handmade" is a promise to the buyer. */
   readonly handmade = computed(() => this.product()?.sustainability?.production?.productionType === 'HANDMADE');

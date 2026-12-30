@@ -98,6 +98,11 @@ export const routes: Routes = [
         loadComponent: () => import('@features/cooperatives/cooperative-page').then((m) => m.CooperativePage),
       },
       {
+        // What the QR code of an object opens: printed, so this address never changes.
+        path: 'passport/:number',
+        loadComponent: () => import('@features/passport/passport-page').then((m) => m.PassportPage),
+      },
+      {
         path: 'departures',
         loadComponent: () => import('@features/departures/departures-page').then((m) => m.DeparturesPage),
       },

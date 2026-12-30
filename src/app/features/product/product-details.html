@@ -101,6 +101,13 @@
       <app-report-button itemType="PRODUCT" [itemId]="p.id" class="text-center" />
       }
 
+      @if (passport(); as known) {
+      <a [routerLink]="['/passport', known.number]" class="bg-card border border-border rounded-3xl p-6 shadow-sm flex items-center gap-4 hover:border-primary">
+        <iconify-icon icon="lucide:file-text" class="text-2xl text-primary"></iconify-icon>
+        <span class="min-w-0"><span class="block font-heading font-bold">{{ 'PASSPORT.LINK' | translate }}</span><span class="block text-sm text-muted-foreground">{{ 'PASSPORT.LINK_TEXT' | translate }}</span></span>
+      </a>
+      }
+
       <!-- Craftsmanship & Materials Card: only what the artisan wrote -->
       @if (p.materials.length || p.manufacturingProcess) {
       <div class="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col gap-4">
