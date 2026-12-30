@@ -9,6 +9,7 @@ import { Session } from '@core/auth/session';
 import { Departure } from '@core/models/departure';
 import { CurrencyService } from '@core/services/currency.service';
 import { DeparturesService } from '@core/services/departures.service';
+import { PartnerSpaceService } from '@core/services/partner-space.service';
 import { NextDepartures } from '@shared/components/departures/next-departures';
 import { DeparturePage } from './departure-page';
 import { DeparturesPage } from './departures-page';
@@ -16,11 +17,12 @@ import { DeparturesPage } from './departures-page';
 const departure = (over: Partial<Departure> = {}): Departure => ({
   id: 'd1', host: { type: 'GUIDE', id: 'g1', name: 'Youssef B.', city: 'Marrakech', onSite: true }, artisan: null, status: 'OPEN', title: 'Vallée', description: 'Marche', city: 'Marrakech',
   meetingPoint: 'Place', startDate: '2999-03-14', startTime: '09:00', endDate: '2999-03-14', decideBy: '2999-03-10', minPeople: 4, maxPeople: 6, peopleCount: 3, pricePerPerson: 45000, currency: 'MAD',
-  included: ['Guide'], programme: [{ day: 1, title: 'Marche', details: null }], languages: ['fr'], joinable: true, waitable: true, past: false, mine: null, cancelCause: null, cancelReason: null, createdAt: '2026-12-30T04:00:00Z', ...over,
+  included: ['Guide'], programme: [{ day: 1, title: 'Marche', details: null }], languages: ['fr'], joinable: true, waitable: true, past: false, mine: null, cancelCause: null, cancelReason: null, createdAt: '2026-12-30T04:00:00Z', seller: null, paused: false, ...over,
 });
 
 describe('the departures', () => {
-  const departures = { list: vi.fn(), mine: vi.fn(), one: vi.fn(), join: vi.fn(), leave: vi.fn(), stillComing: vi.fn() };
+  const departures = { list: vi.fn(), mine: vi.fn(), one: vi.fn(), join: vi.fn(), leave: vi.fn(), stillComing: vi.fn(), review: vi.fn(), receipt: vi.fn() };
+  const partners = { proposer: vi.fn() };
   const allow = vi.fn();
   const isClient = signal(false);
   let fixture: ComponentFixture<unknown>;
@@ -54,6 +56,7 @@ describe('the departures', () => {
         { provide: ClientGate, useValue: { allow, signedInOtherRole: () => false } },
         { provide: CurrencyService, useValue: { convert: () => '', shown: signal(0) } },
         { provide: DeparturesService, useValue: departures },
+        { provide: PartnerSpaceService, useValue: partners },
       ],
     });
   });
@@ -74,10 +77,10 @@ describe('the departures', () => {
     const choice = page().querySelector('select')!;
     choice.value = '2';
     choice.dispatchEvent(new Event('change'));
-    departures.one.mockReturnValue(of(departure({ status: 'CONFIRMED', peopleCount: 5, mine: { status: 'JOINED', people: 2, note: null, askedToConfirm: false } })));
+    departures.one.mockReturnValue(of(departure({ status: 'CONFIRMED', peopleCount: 5, mine: { status: 'JOINED', people: 2, note: null, askedToConfirm: false, proposedBy: null, reviewable: false, review: null, hasReceipt: false } })));
     button('DEPARTURES.JOIN').click();
     await settle();
-    expect(departures.join).toHaveBeenCalledWith('d1', 2, null, false);
+    expect(departures.join).toHaveBeenCalledWith('d1', 2, null, false, null, false);
     expect(page().textContent).toContain('DEPARTURES.YOU_LEAVE');
   });
 
@@ -87,16 +90,16 @@ describe('the departures', () => {
     await open(DeparturePage, { id: 'd1' });
     expect(page().textContent).toContain('DEPARTURES.WAIT_TEXT');
     await isAdult();
-    departures.one.mockReturnValue(of(departure({ status: 'CONFIRMED', peopleCount: 6, joinable: false, mine: { status: 'WAITING', people: 1, note: null, askedToConfirm: false } })));
+    departures.one.mockReturnValue(of(departure({ status: 'CONFIRMED', peopleCount: 6, joinable: false, mine: { status: 'WAITING', people: 1, note: null, askedToConfirm: false, proposedBy: null, reviewable: false, review: null, hasReceipt: false } })));
     page().querySelector('form')!.dispatchEvent(new Event('submit'));
     await settle();
-    expect(departures.join).toHaveBeenCalledWith('d1', 1, null, true);
+    expect(departures.join).toHaveBeenCalledWith('d1', 1, null, true, null, false);
     expect(page().textContent).toContain('DEPARTURES.YOU_WAIT');
   });
 
   it('asks whether they still come', async () => {
     departures.stillComing.mockReturnValue(of(departure()));
-    departures.one.mockReturnValue(of(departure({ status: 'CONFIRMED', mine: { status: 'JOINED', people: 1, note: null, askedToConfirm: true } })));
+    departures.one.mockReturnValue(of(departure({ status: 'CONFIRMED', mine: { status: 'JOINED', people: 1, note: null, askedToConfirm: true, proposedBy: null, reviewable: false, review: null, hasReceipt: false } })));
     await open(DeparturePage, { id: 'd1' });
     button('DEPARTURES.I_COME').click();
     expect(departures.stillComing).toHaveBeenCalledWith('d1');
@@ -121,7 +124,7 @@ describe('the departures', () => {
 
   it('gives the places back only after a yes', async () => {
     departures.leave.mockReturnValue(of(null));
-    departures.one.mockReturnValue(of(departure({ mine: { status: 'JOINED', people: 1, note: null, askedToConfirm: false } })));
+    departures.one.mockReturnValue(of(departure({ mine: { status: 'JOINED', people: 1, note: null, askedToConfirm: false, proposedBy: null, reviewable: false, review: null, hasReceipt: false } })));
     await open(DeparturePage, { id: 'd1' });
     button('DEPARTURES.LEAVE').click();
     await settle();
@@ -143,5 +146,40 @@ describe('the departures', () => {
     await open(NextDepartures, { guideId: 'g1' });
     expect(departures.list).toHaveBeenCalledWith({ guideId: 'g1', cooperativeId: undefined, page: 1, limit: 12 });
     expect(page().querySelector('section')).toBeNull();
+  });
+
+  it('says who proposed it, sends their code, and shows the name only when asked to', async () => {
+    isClient.set(true);
+    partners.proposer.mockReturnValue(of({ code: 'HOTE-MARRAKECH-001', name: 'Riad Test', kind: 'HOST' }));
+    departures.join.mockReturnValue(of(departure()));
+    await open(DeparturePage, { id: 'd1', via: 'HOTE-MARRAKECH-001' });
+    expect(page().textContent).toContain('NETWORK.PROPOSED_BY');
+    await isAdult();
+    button('DEPARTURES.JOIN').click();
+    expect(departures.join).toHaveBeenCalledWith('d1', 1, null, false, 'HOTE-MARRAKECH-001', false);
+  });
+
+  it('stays the same with a code nobody has any more', async () => {
+    partners.proposer.mockReturnValue(throwError(() => new ApiError('NOT_FOUND', 'No such code', 404)));
+    await open(DeparturePage, { id: 'd1', via: 'OLD' });
+    expect(page().textContent).toContain('Vallée');
+    expect(page().textContent).not.toContain('NETWORK.PROPOSED_BY');
+  });
+
+  it('shows the agency, its receipt, and asks for a review with the price really paid', async () => {
+    isClient.set(true);
+    departures.receipt.mockReturnValue(of({ id: 'r1', number: 'AGE-1-00001', agencyName: 'Agence A', licenceNumber: '12', people: 2, pricePerPerson: 45000, total: 90000, lines: [{ role: 'PROPOSER', name: 'Riad Test', amount: 0, per: 'PERSON' }], issuedAt: '2026-12-30T04:00:00Z' }));
+    departures.one.mockReturnValue(of(departure({ seller: { name: 'Agence A', licenceNumber: '12', licenceVerifiedOn: '2026-12-30' }, mine: { status: 'JOINED', people: 2, note: null, askedToConfirm: false, proposedBy: 'Riad Test', reviewable: true, review: null, hasReceipt: true } })));
+    departures.review.mockReturnValue(of(departure()));
+    await open(DeparturePage, { id: 'd1' });
+    expect(page().textContent).toContain('NETWORK.PAY_AGENCY');
+    expect(page().textContent).not.toContain('DEPARTURES.PAID_THERE');
+    expect(page().textContent).toContain('AGE-1-00001');
+    expect(button('NETWORK.REVIEW_SEND').disabled).toBe(true);
+    page().querySelector<HTMLInputElement>('app-star-picker input[value="4"]')!.click();
+    page().querySelectorAll<HTMLInputElement>('input[name=price]')[1].click();
+    await settle();
+    button('NETWORK.REVIEW_SEND').click();
+    expect(departures.review).toHaveBeenCalledWith('d1', { rating: 4, text: null, priceAsShown: false, forProposer: false });
   });
 });

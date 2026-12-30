@@ -28,7 +28,13 @@ export interface Departure {
   /** It is still time, with places or not. */
   waitable: boolean;
   past: boolean;
-  mine: { status: 'JOINED' | 'WAITING' | 'LEFT' | 'REMOVED'; people: number; note: string | null; askedToConfirm: boolean } | null;
+  mine: { status: 'JOINED' | 'WAITING' | 'LEFT' | 'REMOVED'; people: number; note: string | null; askedToConfirm: boolean;
+    /** Whose code they came with. */
+    proposedBy: string | null; reviewable: boolean; review: { rating: number; text: string | null } | null; hasReceipt: boolean } | null;
+  /** The licensed agency that sells it; null: paid to the host, as before. */
+  seller: { name: string; licenceNumber: string; licenceVerifiedOn: string } | null;
+  /** The team is checking something: nobody finds or joins it. */
+  paused: boolean;
   cancelCause: 'MINIMUM_NOT_REACHED' | 'NOT_APPROVED' | 'HOST' | 'STAFF' | 'HOST_LEFT' | null;
   cancelReason: string | null;
   createdAt: string;

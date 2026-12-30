@@ -59,6 +59,10 @@ const DYNAMIC = [
   ...['BY', 'WITH'].flatMap((w) => ['GUIDE', 'COOPERATIVE'].map((h) => `DEPARTURES.${w}_${h}`)),
   ...['MINIMUM_NOT_REACHED', 'NOT_APPROVED', 'HOST', 'STAFF', 'HOST_LEFT'].map((c) => `DEPARTURES.CAUSE_${c}`),
   ...['MAKER', 'PLACE', 'MATERIAL', 'TECHNIQUE', 'WORK_TIME'].map((k) => `PASSPORT.FACT_${k}`),
+  ...['HOST', 'AMBASSADOR', 'SHOWCASE', 'ANIMATOR', 'AGENCY'].flatMap((k) => [`NETWORK.KIND_${k}`, `NETWORK.DO_${k}`]),
+  ...['GUIDE', 'WORKSHOP', 'ANIMATOR', 'AGENCY', 'PROPOSER', 'PLATFORM'].map((r) => `NETWORK.ROLE_${r}`),
+  ...['GROUP', 'PERSON'].map((p) => `NETWORK.PER_${p}`),
+  ...['INVITE', 'GUARANTEED', 'CANCELLED', 'AFTER'].map((m) => `NETWORK.MESSAGE_${m}`),
   // From src/app/core/services/reports.service.ts.
   ...['SCAM', 'FALSE_INFORMATION', 'COUNTERFEIT', 'OFFENSIVE', 'SEXUAL_OR_VIOLENT', 'PAYMENT_OUTSIDE', 'SPAM', 'OTHER'].map((r) => `REPORT.REASON_${r}`),
   ...PRODUCT_DETAIL_LEAVES.map((l) => `PRODUCT_DETAILS.${l}`),

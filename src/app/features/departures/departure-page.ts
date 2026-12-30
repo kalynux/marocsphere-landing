@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, computed, e
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable } from 'rxjs';
+import { Observable, catchError, of } from 'rxjs';
 import { ApiError } from '@core/api/api-error';
 import { ErrorTexts } from '@core/api/error-texts';
 import { ClientGate } from '@core/auth/client-gate';
@@ -11,6 +11,7 @@ import { Departure } from '@core/models/departure';
 import { injectNotFound } from '@core/seo/not-found';
 import { SeoService } from '@core/seo/seo.service';
 import { DeparturesService } from '@core/services/departures.service';
+import { PartnerSpaceService } from '@core/services/partner-space.service';
 import { Approx } from '@shared/components/approx';
 import { ConfirmDialog } from '@shared/components/confirm-dialog';
 import { DepartureState } from '@shared/components/departures/departure-state';
@@ -19,6 +20,7 @@ import { DatePipe } from '@shared/pipes/date-time.pipe';
 import { LanguagesPipe } from '@shared/pipes/language.pipe';
 import { MadPipe } from '@shared/pipes/mad.pipe';
 import { valueOf } from '@shared/utils/resource';
+import { AfterDeparture } from './after-departure';
 
 const ERRORS: Record<string, string> = {
   NOT_FOUND: 'DEPARTURES.ERROR_GONE',
@@ -33,7 +35,7 @@ const MAX_SEATS = 8;
 /** A departure (server-rendered): the programme, the price paid on the spot, how many are still needed, and joining it. */
 @Component({
   selector: 'app-departure-page',
-  imports: [RouterLink, TranslatePipe, Approx, ConfirmDialog, DatePipe, DepartureState, FormError, LanguagesPipe, MadPipe],
+  imports: [RouterLink, TranslatePipe, AfterDeparture, Approx, ConfirmDialog, DatePipe, DepartureState, FormError, LanguagesPipe, MadPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
@@ -50,6 +52,8 @@ const MAX_SEATS = 8;
       @if (d.status === 'CANCELLED') {
       <p class="p-4 rounded-2xl bg-muted text-sm" role="status"><strong>{{ 'DEPARTURES.CANCELLED' | translate }}.</strong> {{ 'DEPARTURES.CAUSE_' + d.cancelCause | translate }} @if (d.cancelReason) { <span dir="auto" class="block mt-1 whitespace-pre-line">{{ d.cancelReason }}</span> }</p>
       }
+      @if (d.paused) { <p class="p-4 rounded-2xl bg-muted text-sm" role="status">{{ 'NETWORK.PAUSED' | translate }}</p> }
+      @if (proposer(); as p) { <p class="p-4 rounded-2xl bg-card border border-border text-sm">{{ 'NETWORK.PROPOSED_BY' | translate: { name: p } }}</p> }
       <div class="grid gap-6 lg:grid-cols-3 items-start">
         <div class="lg:col-span-2 flex flex-col gap-6 min-w-0">
           <header class="bg-card border border-border rounded-3xl p-5 sm:p-6 flex flex-col gap-4 shadow-sm">
@@ -81,8 +85,12 @@ const MAX_SEATS = 8;
         <aside class="flex flex-col gap-4 lg:sticky lg:top-24">
           <section class="bg-card border border-border rounded-3xl p-5 flex flex-col gap-4 shadow-sm">
             <p class="text-2xl font-bold">{{ d.pricePerPerson | mad }} <span class="text-sm font-normal text-muted-foreground">{{ 'MARKETPLACE.PER_PERSON' | translate }}</span> <app-approx [of]="d.pricePerPerson" /></p>
-            <p class="text-xs text-muted-foreground">{{ 'DEPARTURES.PAID_THERE' | translate }}</p>
+            @if (d.seller; as s) {
+            <p class="text-sm">{{ 'NETWORK.SOLD_BY' | translate }} <bdi class="font-semibold">{{ s.name }}</bdi>. {{ 'NETWORK.PAY_AGENCY' | translate }}
+              <span class="block text-xs text-muted-foreground">{{ 'NETWORK.LICENCE' | translate }} <bdi>{{ s.licenceNumber }}</bdi>, {{ 'NETWORK.SEEN_ON' | translate: { date: (s.licenceVerifiedOn | msDate) } }}</span></p>
+            } @else { <p class="text-xs text-muted-foreground">{{ 'DEPARTURES.PAID_THERE' | translate }}</p> }
             @if (d.status !== 'CANCELLED') { <app-departure-state [departure]="d" /> }
+            @if (d.mine) { <app-after-departure [departure]="d" (changed)="read.reload()" /> }
             <app-form-error [text]="error()" />
             @if (joined()) {
             <p class="p-3 rounded-xl bg-muted text-sm" role="status">{{ (d.status === 'CONFIRMED' ? 'DEPARTURES.YOU_LEAVE' : 'DEPARTURES.YOU_ARE_IN') | translate: { count: d.mine!.people } }}</p>
@@ -105,6 +113,7 @@ const MAX_SEATS = 8;
               <label class="flex flex-col gap-1 font-semibold">{{ 'DEPARTURES.NOTE' | translate }}
                 <textarea rows="3" maxlength="500" dir="auto" [value]="note()" (input)="note.set($any($event.target).value)" [placeholder]="'DEPARTURES.NOTE_EXAMPLE' | translate" class="px-3 py-2.5 rounded-xl bg-background border border-border font-normal resize-y"></textarea></label>
               <label class="flex items-start gap-3 cursor-pointer"><input type="checkbox" [checked]="adult()" (change)="adult.set($any($event.target).checked)" class="mt-0.5 w-4 h-4 shrink-0 accent-primary" /> {{ 'TRAVEL.ADULT' | translate }}</label>
+              @if (proposer(); as p) { <label class="flex items-start gap-3 cursor-pointer"><input type="checkbox" [checked]="shareName()" (change)="shareName.set($any($event.target).checked)" class="mt-0.5 w-4 h-4 shrink-0 accent-primary" /> {{ 'NETWORK.SHARE_NAME' | translate: { name: p } }}</label> }
               <button type="submit" [disabled]="!adult() || busy()" class="px-5 py-3 rounded-xl bg-primary text-primary-foreground font-semibold disabled:opacity-50">{{ (mustWait() ? 'DEPARTURES.WAIT' : 'DEPARTURES.JOIN') | translate }}</button>
               <p class="text-xs text-muted-foreground">{{ 'DEPARTURES.JOIN_HELP' | translate }}</p>
             </form>
@@ -127,8 +136,11 @@ const MAX_SEATS = 8;
 })
 export class DeparturePage {
   readonly id = input.required<string>();
+  /** `?via=AMB-MARRAKECH-001`: who proposed it. */
+  readonly via = input<string>();
 
   protected readonly departures = inject(DeparturesService);
+  private readonly partners = inject(PartnerSpaceService);
   private readonly session = inject(Session);
   private readonly gate = inject(ClientGate);
   private readonly texts = inject(ErrorTexts);
@@ -144,6 +156,12 @@ export class DeparturePage {
     // The page stays while it is read again.
     computation: (now, before) => now ?? (this.read.isLoading() && before?.value?.id === this.id() ? before.value : undefined),
   });
+  /** A code nobody has any more says nothing: the departure is the same. */
+  private readonly proposing = rxResource({
+    params: () => this.via() || null,
+    stream: ({ params }) => (params ? this.partners.proposer(params).pipe(catchError(() => of(null))) : of(null)),
+  });
+  protected readonly proposer = computed(() => this.departure()?.mine?.proposedBy ?? valueOf(this.proposing)?.name ?? '');
   protected readonly missing = computed(() => !!this.read.error() && ApiError.from(this.read.error()).code === 'NOT_FOUND');
   protected readonly failure = computed(() => (this.read.error() ? this.texts.of(this.read.error()) : ''));
   protected readonly joined = computed(() => this.departure()?.mine?.status === 'JOINED');
@@ -165,6 +183,7 @@ export class DeparturePage {
   protected readonly people = signal(1);
   protected readonly note = signal('');
   protected readonly adult = signal(false);
+  protected readonly shareName = signal(false);
   protected readonly asked = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
@@ -186,7 +205,7 @@ export class DeparturePage {
       if (this.gate.signedInOtherRole()) this.error.set('COMMON.CLIENTS_ONLY');
       return;
     }
-    this.act(this.departures.join(this.id(), this.people(), this.note().trim() || null, this.mustWait()));
+    this.act(this.departures.join(this.id(), this.people(), this.note().trim() || null, this.mustWait(), this.via() || null, this.shareName()));
   }
 
   protected answered(yes: boolean): void {

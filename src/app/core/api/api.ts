@@ -41,8 +41,8 @@ export class Api {
     return `${this.origin}/api${path}`;
   }
 
-  get<T>(path: string, query?: Query): Observable<T> {
-    return this.unwrap(this.http.get<Envelope<T>>(this.url(path), { params: params(query) }));
+  get<T>(path: string, query?: Query, headers?: Record<string, string>): Observable<T> {
+    return this.unwrap(this.http.get<Envelope<T>>(this.url(path), { params: params(query), headers }));
   }
 
   page<T>(path: string, query?: Query): Observable<Page<T>> {
@@ -55,12 +55,12 @@ export class Api {
     );
   }
 
-  post<T>(path: string, body: unknown = {}): Observable<T> {
-    return this.unwrap(this.http.post<Envelope<T>>(this.url(path), body));
+  post<T>(path: string, body: unknown = {}, headers?: Record<string, string>): Observable<T> {
+    return this.unwrap(this.http.post<Envelope<T>>(this.url(path), body, { headers }));
   }
 
-  put<T>(path: string, body: unknown = {}): Observable<T> {
-    return this.unwrap(this.http.put<Envelope<T>>(this.url(path), body));
+  put<T>(path: string, body: unknown = {}, headers?: Record<string, string>): Observable<T> {
+    return this.unwrap(this.http.put<Envelope<T>>(this.url(path), body, { headers }));
   }
 
   patch<T>(path: string, body: unknown = {}): Observable<T> {

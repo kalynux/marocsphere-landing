@@ -22,6 +22,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'landmarks', renderMode: RenderMode.Server },
   { path: 'landmarks/:id', renderMode: RenderMode.Server },
   { path: 'passport/:number', renderMode: RenderMode.Server },
+  { path: 'partner-space', renderMode: RenderMode.Client },
   { path: 'departures', renderMode: RenderMode.Server },
   { path: 'departures/:id', renderMode: RenderMode.Server },
   { path: 'community', renderMode: RenderMode.Server },

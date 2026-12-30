@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { Api, Page, Query } from '../api/api';
 import { Session } from '../auth/session';
 import { Departure } from '../models/departure';
+import { DepartureReceipt } from '../models/network';
 import { enc } from './catalog.service';
 
 const PUBLIC = '/public/departures';
@@ -26,9 +27,18 @@ export class DeparturesService {
     return this.api.get(`${this.session.isClient() ? MINE : PUBLIC}/${enc(id)}`);
   }
 
-  /** Says that the person is 18 or older. `waitlist`: waits when there is not enough room, instead of a refusal. */
-  join(id: string, people: number, note: string | null, waitlist: boolean): Observable<Departure> {
-    return this.api.post(`${MINE}/${enc(id)}/seat`, { people, note, adult: true, waitlist });
+  /** Says that the person is 18 or older. `waitlist`: waits when there is not enough room, instead of a refusal.
+   * `via`: the code of who proposed it, who may read the first name when `shareName`. */
+  join(id: string, people: number, note: string | null, waitlist: boolean, via: string | null, shareName: boolean): Observable<Departure> {
+    return this.api.post(`${MINE}/${enc(id)}/seat`, { people, note, adult: true, waitlist, via, shareName });
+  }
+
+  review(id: string, review: { rating: number; text: string | null; priceAsShown: boolean; forProposer: boolean }): Observable<Departure> {
+    return this.api.post(`${MINE}/${enc(id)}/review`, review);
+  }
+
+  receipt(id: string): Observable<DepartureReceipt> {
+    return this.api.get(`${MINE}/${enc(id)}/receipt`);
   }
 
   /** "I still come", asked three days before. */
