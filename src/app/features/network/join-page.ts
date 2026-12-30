@@ -34,7 +34,7 @@ const JOBS: readonly { job: Job; icon: string }[] = [
       <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         @for (j of jobs; track j.job) {
         <li><button type="button" (click)="choose(j.job)" [attr.aria-pressed]="job() === j.job" class="w-full h-full p-5 rounded-3xl bg-card border text-start flex flex-col gap-2 hover:border-primary" [class]="job() === j.job ? 'border-primary shadow-sm' : 'border-border'">
-          <iconify-icon [icon]="j.icon" class="text-2xl text-primary"></iconify-icon>
+          <iconify-icon [icon]="j.icon" class="text-2xl text-primary self-start"></iconify-icon>
           <span class="font-heading font-bold text-lg">{{ 'JOIN.' + j.job | translate }}</span>
           <span class="text-sm text-muted-foreground">{{ 'JOIN.' + j.job + '_TEXT' | translate }}</span>
         </button></li>
