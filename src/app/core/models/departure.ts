@@ -25,8 +25,10 @@ export interface Departure {
   programme: { day: number; title: string; details: string | null }[];
   languages: string[];
   joinable: boolean;
+  /** It is still time, with places or not. */
+  waitable: boolean;
   past: boolean;
-  mine: { status: 'JOINED' | 'LEFT' | 'REMOVED'; people: number; note: string | null } | null;
+  mine: { status: 'JOINED' | 'WAITING' | 'LEFT' | 'REMOVED'; people: number; note: string | null; askedToConfirm: boolean } | null;
   cancelCause: 'MINIMUM_NOT_REACHED' | 'NOT_APPROVED' | 'HOST' | 'STAFF' | 'HOST_LEFT' | null;
   cancelReason: string | null;
   createdAt: string;

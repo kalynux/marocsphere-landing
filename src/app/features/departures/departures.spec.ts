@@ -16,11 +16,11 @@ import { DeparturesPage } from './departures-page';
 const departure = (over: Partial<Departure> = {}): Departure => ({
   id: 'd1', host: { type: 'GUIDE', id: 'g1', name: 'Youssef B.', city: 'Marrakech', onSite: true }, artisan: null, status: 'OPEN', title: 'Vallée', description: 'Marche', city: 'Marrakech',
   meetingPoint: 'Place', startDate: '2999-03-14', startTime: '09:00', endDate: '2999-03-14', decideBy: '2999-03-10', minPeople: 4, maxPeople: 6, peopleCount: 3, pricePerPerson: 45000, currency: 'MAD',
-  included: ['Guide'], programme: [{ day: 1, title: 'Marche', details: null }], languages: ['fr'], joinable: true, past: false, mine: null, cancelCause: null, cancelReason: null, createdAt: '2026-12-30T04:00:00Z', ...over,
+  included: ['Guide'], programme: [{ day: 1, title: 'Marche', details: null }], languages: ['fr'], joinable: true, waitable: true, past: false, mine: null, cancelCause: null, cancelReason: null, createdAt: '2026-12-30T04:00:00Z', ...over,
 });
 
 describe('the departures', () => {
-  const departures = { list: vi.fn(), mine: vi.fn(), one: vi.fn(), join: vi.fn(), leave: vi.fn() };
+  const departures = { list: vi.fn(), mine: vi.fn(), one: vi.fn(), join: vi.fn(), leave: vi.fn(), stillComing: vi.fn() };
   const allow = vi.fn();
   const isClient = signal(false);
   let fixture: ComponentFixture<unknown>;
@@ -65,20 +65,41 @@ describe('the departures', () => {
     expect(page().querySelector('li a')?.getAttribute('href')).toBe('/departures/d1');
   });
 
-  it('offers no more places than are left, and joins only an adult', async () => {
+  it('joins only an adult', async () => {
     departures.join.mockReturnValue(of(departure()));
     await open(DeparturePage, { id: 'd1' });
-    expect(page().querySelectorAll('option')).toHaveLength(3);
+    expect(page().querySelectorAll('option')).toHaveLength(6);
     expect(button('DEPARTURES.JOIN').disabled).toBe(true);
     await isAdult();
     const choice = page().querySelector('select')!;
     choice.value = '2';
     choice.dispatchEvent(new Event('change'));
-    departures.one.mockReturnValue(of(departure({ status: 'CONFIRMED', peopleCount: 5, mine: { status: 'JOINED', people: 2, note: null } })));
+    departures.one.mockReturnValue(of(departure({ status: 'CONFIRMED', peopleCount: 5, mine: { status: 'JOINED', people: 2, note: null, askedToConfirm: false } })));
     button('DEPARTURES.JOIN').click();
     await settle();
-    expect(departures.join).toHaveBeenCalledWith('d1', 2, null);
+    expect(departures.join).toHaveBeenCalledWith('d1', 2, null, false);
     expect(page().textContent).toContain('DEPARTURES.YOU_LEAVE');
+  });
+
+  it('offers to wait when there is not enough room', async () => {
+    departures.join.mockReturnValue(of(departure()));
+    departures.one.mockReturnValue(of(departure({ status: 'CONFIRMED', peopleCount: 6, joinable: false })));
+    await open(DeparturePage, { id: 'd1' });
+    expect(page().textContent).toContain('DEPARTURES.WAIT_TEXT');
+    await isAdult();
+    departures.one.mockReturnValue(of(departure({ status: 'CONFIRMED', peopleCount: 6, joinable: false, mine: { status: 'WAITING', people: 1, note: null, askedToConfirm: false } })));
+    page().querySelector('form')!.dispatchEvent(new Event('submit'));
+    await settle();
+    expect(departures.join).toHaveBeenCalledWith('d1', 1, null, true);
+    expect(page().textContent).toContain('DEPARTURES.YOU_WAIT');
+  });
+
+  it('asks whether they still come', async () => {
+    departures.stillComing.mockReturnValue(of(departure()));
+    departures.one.mockReturnValue(of(departure({ status: 'CONFIRMED', mine: { status: 'JOINED', people: 1, note: null, askedToConfirm: true } })));
+    await open(DeparturePage, { id: 'd1' });
+    button('DEPARTURES.I_COME').click();
+    expect(departures.stillComing).toHaveBeenCalledWith('d1');
   });
 
   it('sends a visitor to sign in', async () => {
@@ -100,7 +121,7 @@ describe('the departures', () => {
 
   it('gives the places back only after a yes', async () => {
     departures.leave.mockReturnValue(of(null));
-    departures.one.mockReturnValue(of(departure({ mine: { status: 'JOINED', people: 1, note: null } })));
+    departures.one.mockReturnValue(of(departure({ mine: { status: 'JOINED', people: 1, note: null, askedToConfirm: false } })));
     await open(DeparturePage, { id: 'd1' });
     button('DEPARTURES.LEAVE').click();
     await settle();
@@ -110,7 +131,7 @@ describe('the departures', () => {
   });
 
   it('says why it is cancelled', async () => {
-    departures.one.mockReturnValue(of(departure({ status: 'CANCELLED', cancelCause: 'HOST', cancelReason: 'Malade', joinable: false })));
+    departures.one.mockReturnValue(of(departure({ status: 'CANCELLED', cancelCause: 'HOST', cancelReason: 'Malade', joinable: false, waitable: false })));
     await open(DeparturePage, { id: 'd1' });
     expect(page().textContent).toContain('DEPARTURES.CAUSE_HOST');
     expect(page().textContent).toContain('Malade');

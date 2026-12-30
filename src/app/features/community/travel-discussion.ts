@@ -39,6 +39,7 @@ const POLL_MS = 5_000;
         [attr.aria-label]="'TRAVEL.WRITE' | translate" [placeholder]="'TRAVEL.WRITE' | translate" class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-background border border-border text-sm resize-none"></textarea>
       <button type="submit" [disabled]="!text().trim() || thread.sending()" [attr.aria-label]="'TRAVEL.SEND' | translate" class="w-11 h-11 shrink-0 rounded-xl bg-primary text-primary-foreground flex items-center justify-center disabled:opacity-50"><iconify-icon icon="lucide:send" class="rtl:rotate-180"></iconify-icon></button>
     </form>
+    <p class="px-4 pb-3 text-xs text-muted-foreground">{{ 'TRAVEL.KEPT' | translate }}</p>
     } @else { <p class="p-3 border-t border-border text-sm text-muted-foreground text-center">{{ 'TRAVEL.READ_ONLY' | translate }}</p> }
   </div>`,
 })

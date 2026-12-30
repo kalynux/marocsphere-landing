@@ -26,9 +26,14 @@ export class DeparturesService {
     return this.api.get(`${this.session.isClient() ? MINE : PUBLIC}/${enc(id)}`);
   }
 
-  /** Says that the person is 18 or older. */
-  join(id: string, people: number, note: string | null): Observable<Departure> {
-    return this.api.post(`${MINE}/${enc(id)}/seat`, { people, note, adult: true });
+  /** Says that the person is 18 or older. `waitlist`: waits when there is not enough room, instead of a refusal. */
+  join(id: string, people: number, note: string | null, waitlist: boolean): Observable<Departure> {
+    return this.api.post(`${MINE}/${enc(id)}/seat`, { people, note, adult: true, waitlist });
+  }
+
+  /** "I still come", asked three days before. */
+  stillComing(id: string): Observable<Departure> {
+    return this.api.post(`${MINE}/${enc(id)}/seat/coming`, {});
   }
 
   leave(id: string): Observable<unknown> {

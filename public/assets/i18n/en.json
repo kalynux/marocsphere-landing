@@ -1047,7 +1047,7 @@
       "MESSAGE": "“{{tripTitle}}” is now yours."
     },
     "CLIENT_DEPARTURE_CONFIRMED": {
-      "TITLE": "Departure confirmed",
+      "TITLE": "Departure guaranteed",
       "MESSAGE": "“{{departureTitle}}” leaves on {{startAt}}. Meeting point: {{meetingPoint}}."
     },
     "CLIENT_DEPARTURE_REMOVED": {
@@ -1069,6 +1069,14 @@
     "CLIENT_DEPARTURE_CANCELLED_HOST_LEFT": {
       "TITLE": "Departure cancelled",
       "MESSAGE": "The organiser of “{{departureTitle}}” left MarocSphere."
+    },
+    "CLIENT_DEPARTURE_PLACE_FOUND": {
+      "TITLE": "A place for you",
+      "MESSAGE": "A place opened up: you are in “{{departureTitle}}”, on {{startAt}}."
+    },
+    "CLIENT_DEPARTURE_STILL_COMING": {
+      "TITLE": "Are you still coming?",
+      "MESSAGE": "“{{departureTitle}}” leaves on {{startAt}}. Say whether you come."
     }
   },
   "LANDMARK_PRICE": {
@@ -1814,7 +1822,7 @@
     "VOTE": "Vote for",
     "KEEP": "Keep",
     "UNKEEP": "No longer keep",
-    "KEPT": "Kept",
+    "KEPT": "Messages are erased 90 days after the end of the trip.",
     "COPY": "Copy into my itineraries",
     "YOU": "you",
     "ORGANISER": "Organiser",
@@ -1869,7 +1877,7 @@
   },
   "DEPARTURES": {
     "TITLE": "Departures to join",
-    "SUBTITLE": "A certified guide or a cooperative sets the date and the programme. As soon as enough of you are in, it is confirmed.",
+    "SUBTITLE": "A certified guide or a cooperative sets the date and the programme. As soon as enough of you are in, the departure is guaranteed.",
     "SEE_ALL": "See every departure",
     "TO_COME": "To come",
     "MINE": "My departures",
@@ -1882,11 +1890,11 @@
     "WITH_COOPERATIVE": "The cooperative that welcomes you",
     "RECEIVED_BY": "You will be received by",
     "OPEN": "Open to join",
-    "CONFIRMED": "Confirmed departure",
+    "CONFIRMED": "Guaranteed",
     "CANCELLED": "Cancelled departure",
     "OVER": "Over",
     "FULL": "Full",
-    "PEOPLE": "{{count}} joined, {{total}} at most",
+    "PEOPLE": "{{count}} joined · minimum {{min}} · maximum {{total}}",
     "STILL_NEEDED": "{{count}} more needed to leave.",
     "UNTIL": "Deadline: {{date}}.",
     "PROGRAMME": "Programme",
@@ -1898,8 +1906,8 @@
     "NOTE": "A word to the organiser",
     "NOTE_EXAMPLE": "Language, diet, children, walking pace",
     "JOIN": "Join",
-    "JOIN_HELP": "If it is not confirmed by the deadline, it is cancelled and we tell you.",
-    "YOU_ARE_IN": "You joined for {{count}} person(s). We will write to you as soon as it is confirmed.",
+    "JOIN_HELP": "The departure is guaranteed once the minimum is reached. Otherwise it is cancelled after the deadline and we tell you. Do not buy your flight before you read “Guaranteed”.",
+    "YOU_ARE_IN": "You joined for {{count}} person(s). We will write to you as soon as it is guaranteed.",
     "YOU_LEAVE": "You are going! {{count}} place(s) in your name.",
     "LEAVE": "Give my places back",
     "LEAVE_QUESTION": "Give your places back? Other travellers can then take them.",
@@ -1912,6 +1920,13 @@
     "ERROR_FULL": "There are not enough places left.",
     "ERROR_CLOSED": "It can no longer be joined.",
     "ERROR_REFUSED": "You cannot join this departure.",
-    "ERROR_TOO_MANY": "You are already in 10 departures to come."
+    "ERROR_TOO_MANY": "You are already in 10 departures to come.",
+    "YOU_WAIT": "You are on the waiting list for {{count}} person(s). If places open up, you are in and we write to you.",
+    "STOP_WAITING": "Leave the waiting list",
+    "WAIT": "Join the waiting list",
+    "WAIT_TEXT": "There are not enough places left. You can wait: the first person on the list for whom there is enough room gets in.",
+    "STILL_COMING": "Are you still coming?",
+    "STILL_COMING_TEXT": "It leaves in less than three days. If you can no longer come, give your places back.",
+    "I_COME": "Yes, I am coming"
   }
 }

@@ -39,7 +39,7 @@ const MAX_SEATS = 8;
   template: `
   <div class="min-h-full w-full bg-background text-foreground font-sans">
     <div class="max-w-6xl mx-auto px-4 lg:px-8 py-8 flex flex-col gap-6">
-      <a routerLink="/departures" [queryParams]="{ scope: joined() ? 'MINE' : null }" class="text-xs text-muted-foreground hover:text-primary flex items-center gap-1 w-fit"><iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon> {{ 'DEPARTURES.TITLE' | translate }}</a>
+      <a routerLink="/departures" [queryParams]="{ scope: joined() || waiting() ? 'MINE' : null }" class="text-xs text-muted-foreground hover:text-primary flex items-center gap-1 w-fit"><iconify-icon icon="lucide:arrow-left" class="rtl:rotate-180"></iconify-icon> {{ 'DEPARTURES.TITLE' | translate }}</a>
       @if (missing()) {
       <div class="py-12 flex flex-col items-center gap-3 text-center">
         <iconify-icon icon="lucide:calendar" class="text-4xl text-muted-foreground"></iconify-icon>
@@ -86,19 +86,29 @@ const MAX_SEATS = 8;
             <app-form-error [text]="error()" />
             @if (joined()) {
             <p class="p-3 rounded-xl bg-muted text-sm" role="status">{{ (d.status === 'CONFIRMED' ? 'DEPARTURES.YOU_LEAVE' : 'DEPARTURES.YOU_ARE_IN') | translate: { count: d.mine!.people } }}</p>
+            @if (d.mine!.askedToConfirm) {
+            <div class="p-3 rounded-xl border border-primary flex flex-col gap-3 text-sm">
+              <p><strong class="block">{{ 'DEPARTURES.STILL_COMING' | translate }}</strong> {{ 'DEPARTURES.STILL_COMING_TEXT' | translate }}</p>
+              <button type="button" (click)="act(departures.stillComing(d.id))" [disabled]="busy()" class="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold disabled:opacity-50">{{ 'DEPARTURES.I_COME' | translate }}</button>
+            </div>
+            }
             @if (!started()) { <button type="button" (click)="asked.set(true)" [disabled]="busy()" class="px-4 py-2.5 rounded-xl border border-border text-sm font-semibold hover:bg-muted">{{ 'DEPARTURES.LEAVE' | translate }}</button> }
+            } @else if (waiting()) {
+            <p class="p-3 rounded-xl bg-muted text-sm" role="status">{{ 'DEPARTURES.YOU_WAIT' | translate: { count: d.mine!.people } }}</p>
+            <button type="button" (click)="act(departures.leave(d.id))" [disabled]="busy()" class="px-4 py-2.5 rounded-xl border border-border text-sm font-semibold hover:bg-muted">{{ 'DEPARTURES.STOP_WAITING' | translate }}</button>
             } @else if (d.mine?.status === 'REMOVED') { <p class="text-sm text-muted-foreground">{{ 'DEPARTURES.ERROR_REFUSED' | translate }}</p> }
-            @else if (d.joinable) {
+            @else if (d.waitable) {
             <form class="flex flex-col gap-3 text-sm" (submit)="$event.preventDefault(); join()">
               <label class="flex flex-col gap-1 font-semibold">{{ 'DEPARTURES.HOW_MANY' | translate }}
                 <select (change)="people.set(+$any($event.target).value)" class="px-3 py-2.5 rounded-xl bg-background border border-border font-normal">@for (n of choices(); track n) { <option [value]="n" [selected]="n === people()">{{ n }}</option> }</select></label>
+              @if (mustWait()) { <p class="p-3 rounded-xl bg-muted" role="status">{{ 'DEPARTURES.WAIT_TEXT' | translate }}</p> }
               <label class="flex flex-col gap-1 font-semibold">{{ 'DEPARTURES.NOTE' | translate }}
                 <textarea rows="3" maxlength="500" dir="auto" [value]="note()" (input)="note.set($any($event.target).value)" [placeholder]="'DEPARTURES.NOTE_EXAMPLE' | translate" class="px-3 py-2.5 rounded-xl bg-background border border-border font-normal resize-y"></textarea></label>
               <label class="flex items-start gap-3 cursor-pointer"><input type="checkbox" [checked]="adult()" (change)="adult.set($any($event.target).checked)" class="mt-0.5 w-4 h-4 shrink-0 accent-primary" /> {{ 'TRAVEL.ADULT' | translate }}</label>
-              <button type="submit" [disabled]="!adult() || busy()" class="px-5 py-3 rounded-xl bg-primary text-primary-foreground font-semibold disabled:opacity-50">{{ 'DEPARTURES.JOIN' | translate }}</button>
+              <button type="submit" [disabled]="!adult() || busy()" class="px-5 py-3 rounded-xl bg-primary text-primary-foreground font-semibold disabled:opacity-50">{{ (mustWait() ? 'DEPARTURES.WAIT' : 'DEPARTURES.JOIN') | translate }}</button>
               <p class="text-xs text-muted-foreground">{{ 'DEPARTURES.JOIN_HELP' | translate }}</p>
             </form>
-            } @else if (d.status !== 'CANCELLED') { <p class="text-sm text-muted-foreground">{{ (d.peopleCount >= d.maxPeople ? 'DEPARTURES.ERROR_FULL' : 'DEPARTURES.ERROR_CLOSED') | translate }}</p> }
+            } @else if (d.status !== 'CANCELLED') { <p class="text-sm text-muted-foreground">{{ 'DEPARTURES.ERROR_CLOSED' | translate }}</p> }
           </section>
           <section class="bg-card border border-border rounded-3xl p-5 flex flex-col gap-2 text-sm">
             <h2 class="font-heading font-bold">{{ 'DEPARTURES.WITH_' + d.host.type | translate }}</h2>
@@ -118,7 +128,7 @@ const MAX_SEATS = 8;
 export class DeparturePage {
   readonly id = input.required<string>();
 
-  private readonly departures = inject(DeparturesService);
+  protected readonly departures = inject(DeparturesService);
   private readonly session = inject(Session);
   private readonly gate = inject(ClientGate);
   private readonly texts = inject(ErrorTexts);
@@ -137,6 +147,12 @@ export class DeparturePage {
   protected readonly missing = computed(() => !!this.read.error() && ApiError.from(this.read.error()).code === 'NOT_FOUND');
   protected readonly failure = computed(() => (this.read.error() ? this.texts.of(this.read.error()) : ''));
   protected readonly joined = computed(() => this.departure()?.mine?.status === 'JOINED');
+  protected readonly waiting = computed(() => this.departure()?.mine?.status === 'WAITING');
+  /** Not that many places are left: they can wait for some to be given back. */
+  protected readonly mustWait = computed(() => {
+    const d = this.departure();
+    return !!d && this.people() > d.maxPeople - d.peopleCount;
+  });
   protected readonly started = computed(() => {
     const d = this.departure();
     // Morocco is at UTC+1 all year but for the month of Ramadan; the API has the last word.
@@ -144,7 +160,7 @@ export class DeparturePage {
   });
   protected readonly choices = computed(() => {
     const d = this.departure();
-    return Array.from({ length: d ? Math.min(MAX_SEATS, d.maxPeople - d.peopleCount) : 0 }, (_, i) => i + 1);
+    return Array.from({ length: d ? Math.min(MAX_SEATS, d.maxPeople) : 0 }, (_, i) => i + 1);
   });
   protected readonly people = signal(1);
   protected readonly note = signal('');
@@ -170,7 +186,7 @@ export class DeparturePage {
       if (this.gate.signedInOtherRole()) this.error.set('COMMON.CLIENTS_ONLY');
       return;
     }
-    this.act(this.departures.join(this.id(), this.people(), this.note().trim() || null));
+    this.act(this.departures.join(this.id(), this.people(), this.note().trim() || null, this.mustWait()));
   }
 
   protected answered(yes: boolean): void {
@@ -178,7 +194,7 @@ export class DeparturePage {
     if (yes) this.act(this.departures.leave(this.id()));
   }
 
-  private act(call: Observable<unknown>): void {
+  protected act(call: Observable<unknown>): void {
     this.busy.set(true);
     this.error.set('');
     call.subscribe({

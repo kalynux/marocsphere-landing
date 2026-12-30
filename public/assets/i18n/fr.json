@@ -1047,7 +1047,7 @@
       "MESSAGE": "« {{tripTitle}} » est maintenant à vous."
     },
     "CLIENT_DEPARTURE_CONFIRMED": {
-      "TITLE": "Départ confirmé",
+      "TITLE": "Départ garanti",
       "MESSAGE": "« {{departureTitle}} » part le {{startAt}}. Rendez-vous : {{meetingPoint}}."
     },
     "CLIENT_DEPARTURE_REMOVED": {
@@ -1069,6 +1069,14 @@
     "CLIENT_DEPARTURE_CANCELLED_HOST_LEFT": {
       "TITLE": "Départ annulé",
       "MESSAGE": "L’organisateur de « {{departureTitle}} » a quitté MarocSphere."
+    },
+    "CLIENT_DEPARTURE_PLACE_FOUND": {
+      "TITLE": "Une place pour vous",
+      "MESSAGE": "Une place s’est libérée : vous êtes inscrit à « {{departureTitle}} », le {{startAt}}."
+    },
+    "CLIENT_DEPARTURE_STILL_COMING": {
+      "TITLE": "Venez-vous toujours ?",
+      "MESSAGE": "« {{departureTitle}} » part le {{startAt}}. Dites si vous venez."
     }
   },
   "LANDMARK_PRICE": {
@@ -1814,7 +1822,7 @@
     "VOTE": "Voter pour",
     "KEEP": "Retenir",
     "UNKEEP": "Ne plus retenir",
-    "KEPT": "Retenu",
+    "KEPT": "Les messages sont effacés 90 jours après la fin du voyage.",
     "COPY": "Copier dans mes itinéraires",
     "YOU": "vous",
     "ORGANISER": "Organisateur",
@@ -1869,7 +1877,7 @@
   },
   "DEPARTURES": {
     "TITLE": "Départs à rejoindre",
-    "SUBTITLE": "Un guide certifié ou une coopérative fixe la date et le programme. Dès que vous êtes assez nombreux, le départ est confirmé.",
+    "SUBTITLE": "Un guide certifié ou une coopérative fixe la date et le programme. Dès que vous êtes assez nombreux, le départ est garanti.",
     "SEE_ALL": "Voir tous les départs",
     "TO_COME": "À venir",
     "MINE": "Mes départs",
@@ -1882,11 +1890,11 @@
     "WITH_COOPERATIVE": "La coopérative qui vous reçoit",
     "RECEIVED_BY": "Vous serez reçu par",
     "OPEN": "Inscriptions ouvertes",
-    "CONFIRMED": "Départ confirmé",
+    "CONFIRMED": "Garanti",
     "CANCELLED": "Départ annulé",
     "OVER": "Terminé",
     "FULL": "Complet",
-    "PEOPLE": "{{count}} inscrit(s), {{total}} au plus",
+    "PEOPLE": "{{count}} inscrit(s) · minimum {{min}} · maximum {{total}}",
     "STILL_NEEDED": "Encore {{count}} personne(s) pour partir.",
     "UNTIL": "Date limite : {{date}}.",
     "PROGRAMME": "Programme",
@@ -1898,8 +1906,8 @@
     "NOTE": "Un mot à l’organisateur",
     "NOTE_EXAMPLE": "Langue, régime alimentaire, enfants, rythme de marche",
     "JOIN": "S’inscrire",
-    "JOIN_HELP": "Si le départ n’est pas confirmé à la date limite, il est annulé et nous vous prévenons.",
-    "YOU_ARE_IN": "Vous êtes inscrit pour {{count}} personne(s). Nous vous écrirons dès que le départ est confirmé.",
+    "JOIN_HELP": "Le départ est garanti dès que le minimum est atteint. Sinon, il est annulé après la date limite et nous vous prévenons. N’achetez pas votre billet d’avion avant de lire « Garanti ».",
+    "YOU_ARE_IN": "Vous êtes inscrit pour {{count}} personne(s). Nous vous écrirons dès que le départ est garanti.",
     "YOU_LEAVE": "Vous partez ! {{count}} place(s) à votre nom.",
     "LEAVE": "Rendre mes places",
     "LEAVE_QUESTION": "Rendre vos places ? D’autres voyageurs pourront les prendre.",
@@ -1912,6 +1920,13 @@
     "ERROR_FULL": "Il ne reste pas assez de places.",
     "ERROR_CLOSED": "Les inscriptions sont closes.",
     "ERROR_REFUSED": "Vous ne pouvez pas vous inscrire à ce départ.",
-    "ERROR_TOO_MANY": "Vous êtes déjà inscrit à 10 départs à venir."
+    "ERROR_TOO_MANY": "Vous êtes déjà inscrit à 10 départs à venir.",
+    "YOU_WAIT": "Vous êtes sur la liste d’attente pour {{count}} personne(s). Si des places se libèrent, vous êtes inscrit et nous vous écrivons.",
+    "STOP_WAITING": "Quitter la liste d’attente",
+    "WAIT": "M’inscrire sur la liste d’attente",
+    "WAIT_TEXT": "Il n’y a plus assez de places. Vous pouvez attendre : la première personne de la liste pour qui il y a assez de places est inscrite.",
+    "STILL_COMING": "Venez-vous toujours ?",
+    "STILL_COMING_TEXT": "Le départ est dans moins de trois jours. Si vous ne pouvez plus venir, rendez vos places.",
+    "I_COME": "Oui, je viens"
   }
 }
