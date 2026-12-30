@@ -54,7 +54,7 @@ let windows = 0;
         <textarea rows="3" maxlength="1000" [required]="noteNeeded()" [value]="note()" (input)="note.set($any($event.target).value)"
           class="border border-border rounded-xl px-3 py-2 bg-background resize-y font-normal"></textarea>
       </label>
-      <p class="text-xs text-muted-foreground">{{ (itemType() === 'MESSAGE' ? 'REPORT.MESSAGE_NOTICE' : 'REPORT.NOTICE') | translate }}</p>
+      <p class="text-xs text-muted-foreground">{{ (itemType() === 'MESSAGE' ? 'REPORT.MESSAGE_NOTICE' : itemType() === 'TRIP_MESSAGE' ? 'REPORT.TRIP_MESSAGE_NOTICE' : 'REPORT.NOTICE') | translate }}</p>
       <app-form-error [text]="error()" />
       <div class="flex flex-wrap gap-2">
         <button type="submit" [disabled]="!complete() || sending()" class="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold disabled:opacity-50">{{ 'REPORT.SEND' | translate }}</button>

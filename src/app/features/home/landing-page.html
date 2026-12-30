@@ -702,6 +702,12 @@
         </div>
       </section>
 
+      @if (!communityOff()) {
+      <section class="py-20 border-b border-border bg-background" id="travel" data-panel data-section-bg="#faf7f1">
+        <app-travel-together />
+      </section>
+      }
+
       <!-- What We Offer (Services) : Premium Editorial -->
       <section
         class="services-section py-24 relative"
@@ -1154,6 +1160,7 @@
               <li><a routerLink="/cooperatives" class="ms-footer__link">{{ 'COOPERATIVES.TITLE' | translate }}</a></li>
               @if (!communityOff()) {
               <li><a routerLink="/community" class="ms-footer__link">{{ 'COMMUNITY.TITLE' | translate }}</a></li>
+              <li><a routerLink="/community/travel" class="ms-footer__link">{{ 'TRAVEL.TITLE' | translate }}</a></li>
               }
             </ul>
           </div>

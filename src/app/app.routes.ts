@@ -110,6 +110,14 @@ export const routes: Routes = [
         loadComponent: () => import('@features/community/group-page').then((m) => m.GroupPage),
       },
       {
+        path: 'community/travel',
+        loadComponent: () => import('@features/community/travel-page').then((m) => m.TravelPage),
+      },
+      {
+        path: 'community/travel/:id',
+        loadComponent: () => import('@features/community/travel-group-page').then((m) => m.TravelGroupPage),
+      },
+      {
         path: 'community/posts/:id',
         loadComponent: () => import('@features/community/post-page').then((m) => m.PostPage),
       },
@@ -198,6 +206,16 @@ export const routes: Routes = [
             title: 'COMMUNITY.FINISH_DRAFT',
             canDeactivate: [askedToLeave],
             loadComponent: () => import('@features/client/posts/post-editor').then((m) => m.PostEditor),
+          },
+          {
+            path: 'travel/new',
+            title: 'TRAVEL.NEW',
+            loadComponent: () => import('@features/client/travel/travel-editor').then((m) => m.TravelEditor),
+          },
+          {
+            path: 'travel/:id/edit',
+            title: 'TRAVEL.EDIT',
+            loadComponent: () => import('@features/client/travel/travel-editor').then((m) => m.TravelEditor),
           },
           {
             path: 'favourites',

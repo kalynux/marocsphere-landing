@@ -11,8 +11,8 @@ const PAGE = 50;
  * One conversation's messages, oldest first, as the API pages them: the newest page first,
  * `after=<last id>` to poll for new ones, `before=<first id>` to scroll back.
  */
-export class ChatThread {
-  readonly messages = signal<Message[]>([]);
+export class ChatThread<M extends { id: string } = Message> {
+  readonly messages = signal<M[]>([]);
   readonly loading = signal(false);
   readonly sending = signal(false);
   readonly hasOlder = signal(false);
@@ -24,8 +24,8 @@ export class ChatThread {
   private polling = false;
 
   constructor(
-    private readonly fetch: (id: string, query: Query) => Observable<Message[]>,
-    private readonly post: (id: string, body: string) => Observable<Message>,
+    private readonly fetch: (id: string, query: Query) => Observable<M[]>,
+    private readonly post: (id: string, body: string) => Observable<M>,
     private readonly texts: ErrorTexts,
   ) {}
 
@@ -96,7 +96,7 @@ export class ChatThread {
         },
         error: (err: unknown) => {
           this.sending.set(false);
-          const over = ['ACCOUNT_CLOSED', 'SUPPORT_CONVERSATION_CLOSED'].includes(ApiError.from(err).code);
+          const over = ['ACCOUNT_CLOSED', 'SUPPORT_CONVERSATION_CLOSED', 'TRIP_CLOSED'].includes(ApiError.from(err).code);
           if (over) this.closed.set(true);
           else this.error.set(this.texts.of(err, { NOT_FOUND: 'CHAT.NOT_FOUND' }));
           resolve(false);
@@ -106,7 +106,7 @@ export class ChatThread {
   }
 }
 
-function merge(a: Message[], b: Message[]): Message[] {
+function merge<M extends { id: string }>(a: M[], b: M[]): M[] {
   const seen = new Set(a.map((m) => m.id));
   return [...a, ...b.filter((m) => !seen.has(m.id))];
 }

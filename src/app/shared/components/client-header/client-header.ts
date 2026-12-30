@@ -53,6 +53,7 @@ export class ClientHeader {
     if (url.startsWith('/account/itineraries')) return 'itineraries';
     if (url.startsWith('/landmarks')) return 'landmarks';
     if (url.startsWith('/cooperatives')) return 'cooperatives';
+    if (url.startsWith('/community/travel') || url.startsWith('/account/travel')) return 'travel';
     if (url.startsWith('/community')) return 'community';
     if (url.startsWith('/account/posts')) return 'posts';
     if (url.startsWith('/account/messages')) return 'chat';

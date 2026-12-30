@@ -30,6 +30,7 @@ export function notificationLink(n: AppNotification): { path: string[]; query?: 
     case 'RESERVATION': return { path: ['/account/bookings', n.refId] };
     case 'ORDER': return { path: ['/account/orders', n.refId] };
     case 'POST': return { path: ['/account/posts'] };
+    case 'TRIP': return { path: ['/community/travel', n.refId] };
     case 'CONVERSATION':
       return n.data?.['conversationType'] === 'SUPPORT' || n.kind === 'SUPPORT_CONVERSATION_CLOSED'
         ? { path: ['/account/support'] }

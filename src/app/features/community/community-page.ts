@@ -24,6 +24,7 @@ import { NotFound } from '../not-found/not-found';
       <div class="flex flex-wrap gap-3 text-sm font-semibold">
         <a routerLink="/account/posts/new" class="px-5 py-3 rounded-xl bg-primary text-primary-foreground inline-flex items-center gap-2"><iconify-icon icon="lucide:plus"></iconify-icon> {{ 'COMMUNITY.NEW_POST' | translate }}</a>
         <a routerLink="/community/groups" class="px-5 py-3 rounded-xl bg-card border border-border hover:border-primary inline-flex items-center gap-2"><iconify-icon icon="lucide:users"></iconify-icon> {{ 'COMMUNITY.GROUPS' | translate }}</a>
+        <a routerLink="/community/travel" class="px-5 py-3 rounded-xl bg-card border border-border hover:border-primary inline-flex items-center gap-2"><iconify-icon icon="lucide:tent"></iconify-icon> {{ 'TRAVEL.TITLE' | translate }}</a>
       </div>
       @if (isClient()) {
       <nav class="flex gap-2 text-sm font-semibold" [attr.aria-label]="'COMMUNITY.WHICH' | translate">

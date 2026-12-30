@@ -79,6 +79,15 @@
         <iconify-icon icon="lucide:users"></iconify-icon>
         <span>{{ 'COMMUNITY.MENU' | translate }}</span>
       </a>
+      <a
+        routerLink="/community/travel"
+        class="gc-cockpit__nav-item"
+        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'travel'"
+        (click)="closeMobileMenu()"
+      >
+        <iconify-icon icon="lucide:tent"></iconify-icon>
+        <span>{{ 'TRAVEL.TITLE' | translate }}</span>
+      </a>
       }
       <a
         routerLink="/account/itineraries"

@@ -20,6 +20,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
 import { DEFAULT_IMAGE, SITE_ORIGIN, SeoService } from '@core/seo/seo.service';
 import { CatalogService } from '@core/services/catalog.service';
 import { PlatformService } from '@core/services/platform.service';
+import { TravelTogether } from '@shared/components/community/travel-together';
 import { PlatformReview } from '@core/models/engagement';
 
 /** A testimonial card: an approved review of MarocSphere, or one of the defaults below. */
@@ -284,6 +285,7 @@ function toTestimonial(review: PlatformReview): Testimonial {
     GlassCardDirective,
     TranslatePipe,
     LanguageSwitcherComponent,
+    TravelTogether,
   ],
   templateUrl: './landing-page.html',
   styleUrls: ['./swipers.css'],
