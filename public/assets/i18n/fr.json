@@ -779,7 +779,12 @@
     "MARK_ALL_READ": "Tout marquer comme lu",
     "MENU": "Menu",
     "NO_NOTIFICATIONS": "Aucune notification",
-    "HOME": "Accueil"
+    "HOME": "Accueil",
+    "GROUP_PREPARE": "Préparer",
+    "GROUP_TOGETHER": "Partir ensemble",
+    "GROUP_MINE": "Mes réservations et achats",
+    "GROUP_HELP": "Messages et aide",
+    "TRAVEL_GROUPS": "Groupes de voyage"
   },
   "RATING": {
     "NEW": "Nouveau",
@@ -1927,7 +1932,9 @@
     "WAIT_TEXT": "Il n’y a plus assez de places. Vous pouvez attendre : la première personne de la liste pour qui il y a assez de places est inscrite.",
     "STILL_COMING": "Venez-vous toujours ?",
     "STILL_COMING_TEXT": "Le départ est dans moins de trois jours. Si vous ne pouvez plus venir, rendez vos places.",
-    "I_COME": "Oui, je viens"
+    "I_COME": "Oui, je viens",
+    "MENU": "Départs",
+    "NEXT": "Votre prochain départ"
   },
   "PASSPORT": {
     "LINK": "Le passeport de cet objet",
@@ -2041,6 +2048,51 @@
     "REVIEW_WORDS": "Quelques mots (facultatif)",
     "REVIEW_FOR": "{{name}} peut lire mon avis, sans mon nom.",
     "REVIEW_SEND": "Envoyer mon avis",
-    "REVIEW_THANKS": "Merci pour votre avis."
+    "REVIEW_THANKS": "Merci pour votre avis.",
+    "KIND_COOPERATIVE": "Coopérative",
+    "DO_COOPERATIVE": "Vous accueillez les départs dans votre atelier et vous notez les présents.",
+    "YOUR_PAGE": "Voir votre page publique",
+    "NOW": "À faire maintenant",
+    "NOTHING_NOW": "Rien à faire pour le moment.",
+    "TO_COME": "Départs à venir",
+    "BEFORE": "Passés ou annulés",
+    "COUNT_RATING": "note reçue",
+    "TASK_ACCEPT": "Accepter ou non de vendre ce départ du {{date}}",
+    "TASK_PRESENCE": "Noter qui est venu : {{count}} inscription(s)",
+    "TASK_RECEIPT": "Reçus à donner : {{count}}",
+    "TASK_PAY": "Parts à payer : {{count}}",
+    "TASK_TELL_CANCELLED": "Départ annulé : prévenir vos clients ({{count}})",
+    "TASK_SHARE_SHORT": "Il manque {{count}} personne(s) avant le {{date}} : proposer ce départ",
+    "TASK_SHARE_GUARANTEED": "Départ garanti du {{date}} : {{count}} place(s) à proposer",
+    "TASK_WELCOME": "Accueillir {{count}} personne(s) le {{date}}"
+  },
+  "JOIN": {
+    "TITLE": "Travailler avec nous",
+    "SUBTITLE": "Guide, artisan, coopérative, riad, agence ou jeune diplômé : chacun a son rôle dans un départ. Dites-nous lequel est le vôtre.",
+    "GUIDE": "Guide",
+    "GUIDE_TEXT": "Vous avez votre carte professionnelle. Vous ouvrez vos visites et vos départs.",
+    "ARTISAN": "Artisan",
+    "ARTISAN_TEXT": "Vous vendez vos objets et vous recevez des voyageurs dans votre atelier.",
+    "COOPERATIVE": "Coopérative",
+    "COOPERATIVE_TEXT": "Vos artisans ont une page commune et vous accueillez des groupes.",
+    "HOST": "Riad ou maison d’hôtes",
+    "HOST_TEXT": "Vous proposez les départs à vos clients avec votre lien. Vous n’encaissez rien.",
+    "AGENCY": "Agence de voyages licenciée",
+    "AGENCY_TEXT": "Vous vendez les départs, vous encaissez et vous donnez le reçu.",
+    "AMBASSADOR": "Ambassadeur",
+    "AMBASSADOR_TEXT": "Vous faites connaître les départs autour de vous. Vous ne guidez pas.",
+    "ANIMATOR": "Animateur d’atelier",
+    "ANIMATOR_TEXT": "Vous accueillez les groupes à l’atelier, après une courte formation avec l’équipe. Vous ne guidez pas.",
+    "ACCOUNT_TEXT": "Vous créez votre compte vous-même. L’équipe lit ensuite vos papiers.",
+    "OPEN_ACCOUNT": "Créer mon compte",
+    "YOUR_NAME": "Votre nom",
+    "HOUSE_NAME": "Nom de votre établissement",
+    "CONTACT": "Téléphone ou e-mail",
+    "LICENCE": "Numéro de licence",
+    "MESSAGE": "Quelques mots sur vous (facultatif)",
+    "PRIVACY": "Seule l’équipe lit ces lignes. Elles sont effacées une fois votre demande traitée.",
+    "SEND": "Envoyer ma demande",
+    "SENT": "Merci. L’équipe vous répond par le contact que vous avez donné.",
+    "MISSING": "Remplissez chaque ligne qui n’est pas facultative."
   }
 }

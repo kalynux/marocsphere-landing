@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { ApiError } from '@core/api/api-error';
@@ -6,6 +7,8 @@ import { Departure } from '@core/models/departure';
 import { PartnerMe, SpaceDeparture } from '@core/models/network';
 import { PartnerSpaceService } from '@core/services/partner-space.service';
 import { hostMessage, messageKinds } from './host-messages';
+import { JoinPage } from './join-page';
+import { partnerTasks } from './partner-tasks';
 import { PartnerSpacePage } from './partner-space-page';
 
 const departure = (over: Partial<Departure> = {}): Departure => ({
@@ -14,7 +17,7 @@ const departure = (over: Partial<Departure> = {}): Departure => ({
   included: [], programme: [], languages: ['fr'], joinable: true, waitable: true, past: false, mine: null, cancelCause: null, cancelReason: null, createdAt: '2026-12-30T04:00:00Z', seller: null, paused: false, ...over,
 });
 const space = (over: Partial<SpaceDeparture> = {}): SpaceDeparture => ({ departure: departure(), accepted: false, people: 0, travellers: [], shares: [], cancelledReceipts: [], reviews: [], ...over });
-const me = (over: Partial<PartnerMe> = {}): PartnerMe => ({ name: 'Riad Test', city: 'Marrakech', kind: 'HOST', code: 'HOTE-MARRAKECH-001', licenceNumber: null, departures: 1, people: 3, present: 0, ...over });
+const me = (over: Partial<PartnerMe> = {}): PartnerMe => ({ name: 'Riad Test', city: 'Marrakech', kind: 'HOST', code: 'HOTE-MARRAKECH-001', licenceNumber: null, cooperativeId: null, departures: 1, people: 3, present: 0, ...over });
 
 describe('the messages of a host', () => {
   it('say the price, the minimum and the link, in the language of the guest', () => {
@@ -36,6 +39,47 @@ describe('the messages of a host', () => {
     expect(messageKinds(space({ departure: departure({ joinable: false }) }))).toEqual([]);
     expect(messageKinds(space({ departure: departure({ status: 'CANCELLED' }) }))).toEqual(['CANCELLED']);
     expect(messageKinds(space({ departure: departure({ status: 'CONFIRMED', past: true }) }))).toEqual(['AFTER']);
+  });
+});
+
+describe('what waits for a partner', () => {
+  const kinds = (kind: PartnerMe['kind'], day: string, ...all: SpaceDeparture[]) => partnerTasks(me({ kind }), all, day).map((t) => t.kind);
+  const seat = (over = {}) => ({ seatId: 's1', name: 'Amina', people: 2, status: 'JOINED' as const, present: null, receipt: null, ...over });
+
+  it('is to find people, or to tell the news, for who proposes', () => {
+    expect(partnerTasks(me(), [space()], '2027-03-01')).toMatchObject([{ kind: 'SHARE_SHORT', count: 1, date: '2027-03-17' }]);
+    expect(kinds('HOST', '2027-03-01', space({ departure: departure({ status: 'CANCELLED' }), people: 2 }))).toEqual(['TELL_CANCELLED']);
+    expect(kinds('HOST', '2027-03-01', space({ departure: departure({ paused: true }) }))).toEqual([]);
+  });
+
+  it('is to agree, then who came, the receipt and the shares for the agency', () => {
+    const left = departure({ status: 'CONFIRMED' });
+    expect(kinds('AGENCY', '2027-03-01', space())).toEqual(['ACCEPT']);
+    const shares = [{ role: 'GUIDE' as const, amount: 80000, per: 'GROUP' as const, shown: true, paidOn: null }];
+    expect(kinds('AGENCY', '2027-03-20', space({ departure: left, accepted: true, shares, travellers: [seat(), seat({ present: 2 })] }))).toEqual(['PRESENCE', 'RECEIPT', 'PAY']);
+    expect(kinds('ANIMATOR', '2027-03-20', space({ departure: left, shares, travellers: [seat({ present: 2 })] }))).toEqual([]);
+    expect(kinds('COOPERATIVE', '2027-03-01', space({ departure: left, people: 3 }))).toEqual(['WELCOME']);
+  });
+});
+
+describe('the page "Work with us"', () => {
+  it('writes to the team for a host, and sends a guide to open an account', async () => {
+    const apply = vi.fn().mockReturnValue(of(null));
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideTranslateService({ lang: 'en' }), { provide: PartnerSpaceService, useValue: { apply } }] });
+    const fixture = TestBed.createComponent(JoinPage);
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('as', 'HOST');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const [name, city, contact] = root.querySelectorAll('input');
+    name.value = ' Riad Test ';
+    city.value = 'Marrakech';
+    contact.value = 'riad@test.ma';
+    root.querySelector('form')!.dispatchEvent(new Event('submit'));
+    expect(apply).toHaveBeenCalledWith({ kind: 'HOST', name: 'Riad Test', city: 'Marrakech', contact: 'riad@test.ma', licenceNumber: null, message: null });
+    fixture.componentRef.setInput('as', 'GUIDE');
+    fixture.detectChanges();
+    expect(root.querySelector('a')!.getAttribute('href')).toBe('/sign-up?role=GUIDE');
   });
 });
 

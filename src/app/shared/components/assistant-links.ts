@@ -15,7 +15,7 @@ import { linkTarget } from '@shared/utils/assistant-links';
       <ul class="mt-2 flex flex-wrap gap-2">
         @for (t of targets(); track $index) {
           <li class="min-w-0 max-w-full">
-            <a [routerLink]="t.to.path" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary text-primary text-xs font-semibold hover:bg-primary/5">
+            <a [routerLink]="t.to.path" [queryParams]="t.to.query" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary text-primary text-xs font-semibold hover:bg-primary/5">
               <iconify-icon [icon]="t.to.icon" class="shrink-0"></iconify-icon>
               <span class="min-w-0 truncate">
                 @if (t.to.label) { {{ t.to.label | translate }} } @else if (t.link.group) { {{ t.link.group.name | msLocal }} } @else { {{ t.link.name }}@if (t.link.city) { · {{ t.link.city }} } }

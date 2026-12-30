@@ -7,6 +7,9 @@
     <a routerLink="/marketplace" routerLinkActive="sh__link--active" class="sh__link" (click)="menuOpen.set(false)">
       {{ 'CLIENT_HEADER.MARKETPLACE' | translate }}
     </a>
+    <a routerLink="/departures" routerLinkActive="sh__link--active" class="sh__link" (click)="menuOpen.set(false)">
+      {{ 'DEPARTURES.MENU' | translate }}
+    </a>
     <a routerLink="/landmarks" routerLinkActive="sh__link--active" class="sh__link" (click)="menuOpen.set(false)">
       {{ 'LANDMARKS.TITLE' | translate }}
     </a>
@@ -20,6 +23,9 @@
     }
     <a routerLink="/" fragment="blog" class="sh__link" (click)="menuOpen.set(false)">
       {{ 'SITE_HEADER.BLOG' | translate }}
+    </a>
+    <a routerLink="/work-with-us" routerLinkActive="sh__link--active" class="sh__link" (click)="menuOpen.set(false)">
+      {{ 'JOIN.TITLE' | translate }}
     </a>
     <app-currency-switcher />
   </nav>

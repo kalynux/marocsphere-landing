@@ -11,6 +11,11 @@ describe('assistant links', () => {
     expect(linkTarget(link({ kind: 'PAGE', refId: 'BOOKINGS', name: null }))).toMatchObject({ path: ['/account/bookings'], label: 'BOOKINGS.TITLE' });
   });
 
+  it('opens a departure, and those of the client', () => {
+    expect(linkTarget(link({ kind: 'DEPARTURE', refId: 'd1' }))?.path).toEqual(['/departures', 'd1']);
+    expect(linkTarget(link({ kind: 'PAGE', refId: 'MY_DEPARTURES', name: null }))).toMatchObject({ path: ['/departures'], query: { scope: 'MINE' } });
+  });
+
   it('leaves out what this version of the site cannot open', () => {
     for (const unknown of [link({ kind: 'CASTLE' }), link({ kind: 'PAGE', refId: 'ADMIN' }), link({ kind: 'GROUP' }), link({ name: null })]) expect(linkTarget(unknown)).toBeNull();
   });

@@ -47,7 +47,8 @@ export class SignUp {
   private readonly translate = inject(TranslateService);
   private readonly texts = inject(ErrorTexts);
 
-  readonly selectedRole = signal<Role>('CLIENT');
+  /** `?role=GUIDE`: from the page "Work with us". */
+  readonly selectedRole = signal<Role>((['ARTISAN', 'GUIDE'] as const).find((r) => r === inject(ActivatedRoute).snapshot.queryParamMap.get('role')) ?? 'CLIENT');
   readonly selectedLanguage = signal<string>(inject(LanguageService).getCurrentLanguage());
   readonly spoken = signal<readonly string[]>([]);
   readonly isLoading = signal(false);

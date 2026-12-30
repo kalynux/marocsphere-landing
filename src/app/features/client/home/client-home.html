@@ -500,6 +500,7 @@
           <!-- Reservations Summary -->
           @if (!isMapExpanded() && route().length === 0) {
           <div class="map-notes">
+          <app-next-departure class="reservation-card empty:hidden" />
           <div class="reservation-card">
             <div class="reservation-card__header">
               <span class="reservation-card__icon">

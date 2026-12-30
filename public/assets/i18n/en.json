@@ -779,7 +779,12 @@
     "MARK_ALL_READ": "Mark all as read",
     "MENU": "Menu",
     "NO_NOTIFICATIONS": "No notifications",
-    "HOME": "Home"
+    "HOME": "Home",
+    "GROUP_PREPARE": "Prepare",
+    "GROUP_TOGETHER": "Go together",
+    "GROUP_MINE": "My bookings and purchases",
+    "GROUP_HELP": "Messages and help",
+    "TRAVEL_GROUPS": "Travel groups"
   },
   "RATING": {
     "NEW": "New",
@@ -1927,7 +1932,9 @@
     "WAIT_TEXT": "There are not enough places left. You can wait: the first person on the list for whom there is enough room gets in.",
     "STILL_COMING": "Are you still coming?",
     "STILL_COMING_TEXT": "It leaves in less than three days. If you can no longer come, give your places back.",
-    "I_COME": "Yes, I am coming"
+    "I_COME": "Yes, I am coming",
+    "MENU": "Departures",
+    "NEXT": "Your next departure"
   },
   "PASSPORT": {
     "LINK": "The passport of this object",
@@ -2041,6 +2048,51 @@
     "REVIEW_WORDS": "A few words (optional)",
     "REVIEW_FOR": "{{name}} may read my review, without my name.",
     "REVIEW_SEND": "Send my review",
-    "REVIEW_THANKS": "Thank you for your review."
+    "REVIEW_THANKS": "Thank you for your review.",
+    "KIND_COOPERATIVE": "Cooperative",
+    "DO_COOPERATIVE": "You receive the departures in your workshop and note who came.",
+    "YOUR_PAGE": "See your public page",
+    "NOW": "To do now",
+    "NOTHING_NOW": "Nothing to do for now.",
+    "TO_COME": "Departures to come",
+    "BEFORE": "Past or cancelled",
+    "COUNT_RATING": "rating",
+    "TASK_ACCEPT": "Agree or not to sell this departure of {{date}}",
+    "TASK_PRESENCE": "Note who came: {{count}} booking(s)",
+    "TASK_RECEIPT": "Receipts to give: {{count}}",
+    "TASK_PAY": "Shares to pay: {{count}}",
+    "TASK_TELL_CANCELLED": "Cancelled: tell your guests ({{count}})",
+    "TASK_SHARE_SHORT": "{{count}} more needed by {{date}}: share this departure",
+    "TASK_SHARE_GUARANTEED": "Guaranteed on {{date}}: {{count}} place(s) to offer",
+    "TASK_WELCOME": "Welcome {{count}} people on {{date}}"
+  },
+  "JOIN": {
+    "TITLE": "Work with us",
+    "SUBTITLE": "Guide, artisan, cooperative, riad, agency or young graduate: each has a part in a departure. Tell us yours.",
+    "GUIDE": "Guide",
+    "GUIDE_TEXT": "You hold your professional card. You open your tours and departures.",
+    "ARTISAN": "Artisan",
+    "ARTISAN_TEXT": "You sell your work and receive travellers in your workshop.",
+    "COOPERATIVE": "Cooperative",
+    "COOPERATIVE_TEXT": "Your artisans share one page and you receive groups.",
+    "HOST": "Riad or guest house",
+    "HOST_TEXT": "You offer the departures to your guests with your link. You collect nothing.",
+    "AGENCY": "Licensed travel agency",
+    "AGENCY_TEXT": "You sell the departures, collect the money and give the receipt.",
+    "AMBASSADOR": "Ambassador",
+    "AMBASSADOR_TEXT": "You tell people around you about the departures. You do not guide.",
+    "ANIMATOR": "Workshop animator",
+    "ANIMATOR_TEXT": "You receive groups in the workshop, after a short training with the team. You do not guide.",
+    "ACCOUNT_TEXT": "You open your account yourself. The team then reads your papers.",
+    "OPEN_ACCOUNT": "Open my account",
+    "YOUR_NAME": "Your name",
+    "HOUSE_NAME": "Name of your establishment",
+    "CONTACT": "Phone or email",
+    "LICENCE": "Licence number",
+    "MESSAGE": "A few words about you (optional)",
+    "PRIVACY": "Only the team reads this. It is erased once your request is answered.",
+    "SEND": "Send my request",
+    "SENT": "Thank you. The team will answer you at the contact you gave.",
+    "MISSING": "Fill in every line that is not optional."
   }
 }

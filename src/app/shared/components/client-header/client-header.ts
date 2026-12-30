@@ -12,6 +12,55 @@ import { DashboardUiBridge } from '../../ui-bridge';
 import { initials } from '../../utils/display.utils';
 import { CurrencySwitcher } from '../currency-switcher';
 
+interface Entry {
+  id: string;
+  path: string;
+  query?: Record<string, string>;
+  icon: string;
+  label: string;
+  community?: boolean;
+}
+
+/** In the order of a trip: prepare it, go with others, what was booked and bought, get help. */
+const MENU: readonly { label: string; entries: readonly Entry[] }[] = [
+  {
+    label: 'CLIENT_HEADER.GROUP_PREPARE',
+    entries: [
+      { id: 'itineraries', path: '/account/itineraries', icon: 'lucide:map', label: 'CLIENT.MY_ITINERARIES' },
+      { id: 'landmarks', path: '/landmarks', icon: 'lucide:landmark', label: 'LANDMARKS.TITLE' },
+      { id: 'marketplace', path: '/marketplace', icon: 'lucide:compass', label: 'CLIENT_HEADER.MARKETPLACE' },
+      { id: 'cooperatives', path: '/cooperatives', icon: 'lucide:handshake', label: 'COOPERATIVES.TITLE' },
+      { id: 'favourites', path: '/account/favourites', icon: 'lucide:heart', label: 'CLIENT_HEADER.MY_FAVOURITES' },
+    ],
+  },
+  {
+    label: 'CLIENT_HEADER.GROUP_TOGETHER',
+    entries: [
+      { id: 'departures', path: '/departures', icon: 'lucide:calendar', label: 'DEPARTURES.TITLE' },
+      { id: 'travel', path: '/community/travel', icon: 'lucide:tent', label: 'CLIENT_HEADER.TRAVEL_GROUPS', community: true },
+      { id: 'community', path: '/community', icon: 'lucide:users', label: 'COMMUNITY.MENU', community: true },
+      { id: 'posts', path: '/account/posts', icon: 'lucide:camera', label: 'COMMUNITY.MY_POSTS', community: true },
+    ],
+  },
+  {
+    label: 'CLIENT_HEADER.GROUP_MINE',
+    entries: [
+      { id: 'my-departures', path: '/departures', query: { scope: 'MINE' }, icon: 'lucide:calendar-check', label: 'DEPARTURES.MINE' },
+      { id: 'bookings', path: '/account/bookings', icon: 'lucide:ticket', label: 'BOOKINGS.TITLE' },
+      { id: 'orders', path: '/account/orders', icon: 'lucide:package', label: 'ORDERS.TITLE' },
+      { id: 'cart', path: '/cart', icon: 'lucide:shopping-bag', label: 'CART.TITLE' },
+    ],
+  },
+  {
+    label: 'CLIENT_HEADER.GROUP_HELP',
+    entries: [
+      { id: 'chat', path: '/account/messages', icon: 'lucide:message-circle', label: 'CLIENT_HEADER.CHAT' },
+      { id: 'notifications', path: '/account/notifications', icon: 'lucide:bell', label: 'CLIENT_HEADER.NOTIFICATIONS' },
+      { id: 'support', path: '/account/support', icon: 'lucide:headphones', label: 'CLIENT_HEADER.SUPPORT' },
+    ],
+  },
+];
+
 /** The client cockpit: the sidebar every client-area page sits next to. */
 @Component({
   selector: 'app-client-header',
@@ -39,11 +88,11 @@ export class ClientHeader {
   /** The assistant can be turned off: `/account` is then a home without a chat. */
   protected readonly assistantOn = computed(() => this.platform.known() && !this.platform.assistantOff());
 
-  protected readonly communityOff = this.platform.communityOff;
+  protected readonly menu = computed(() => MENU.map((g) => ({ ...g, entries: g.entries.filter((e) => !e.community || !this.platform.communityOff()) })));
 
   /** Active sidebar entry, from the current URL. */
   readonly cockpitActive = computed(() => {
-    const url = this.currentUrl().split('?')[0];
+    const [url, query] = this.currentUrl().split('?');
     if (url === '/account') return 'dashboard';
     if (/^\/(marketplace|products|experiences|artisans|guides|book)\b/.test(url)) return 'marketplace';
     if (url.startsWith('/cart') || url.startsWith('/checkout')) return 'cart';
@@ -53,7 +102,7 @@ export class ClientHeader {
     if (url.startsWith('/account/itineraries')) return 'itineraries';
     if (url.startsWith('/landmarks')) return 'landmarks';
     if (url.startsWith('/cooperatives')) return 'cooperatives';
-    if (url.startsWith('/departures')) return 'departures';
+    if (url.startsWith('/departures')) return query?.includes('scope=MINE') ? 'my-departures' : 'departures';
     if (url.startsWith('/community/travel') || url.startsWith('/account/travel')) return 'travel';
     if (url.startsWith('/community')) return 'community';
     if (url.startsWith('/account/posts')) return 'posts';

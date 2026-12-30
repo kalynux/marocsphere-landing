@@ -103,9 +103,13 @@ export const routes: Routes = [
         loadComponent: () => import('@features/passport/passport-page').then((m) => m.PassportPage),
       },
       {
-        // The private page of a host, an ambassador, an animator or an agency: `#key=…`.
+        // The private page of a host, an ambassador, an animator, a cooperative or an agency: `#key=…`.
         path: 'partner-space',
         loadComponent: () => import('@features/network/partner-space-page').then((m) => m.PartnerSpacePage),
+      },
+      {
+        path: 'work-with-us',
+        loadComponent: () => import('@features/network/join-page').then((m) => m.JoinPage),
       },
       {
         path: 'departures',

@@ -59,8 +59,10 @@ const DYNAMIC = [
   ...['BY', 'WITH'].flatMap((w) => ['GUIDE', 'COOPERATIVE'].map((h) => `DEPARTURES.${w}_${h}`)),
   ...['MINIMUM_NOT_REACHED', 'NOT_APPROVED', 'HOST', 'STAFF', 'HOST_LEFT'].map((c) => `DEPARTURES.CAUSE_${c}`),
   ...['MAKER', 'PLACE', 'MATERIAL', 'TECHNIQUE', 'WORK_TIME'].map((k) => `PASSPORT.FACT_${k}`),
-  ...['HOST', 'AMBASSADOR', 'SHOWCASE', 'ANIMATOR', 'AGENCY'].flatMap((k) => [`NETWORK.KIND_${k}`, `NETWORK.DO_${k}`]),
+  ...['HOST', 'AMBASSADOR', 'SHOWCASE', 'ANIMATOR', 'COOPERATIVE', 'AGENCY'].flatMap((k) => [`NETWORK.KIND_${k}`, `NETWORK.DO_${k}`]),
   ...['GUIDE', 'WORKSHOP', 'ANIMATOR', 'AGENCY', 'PROPOSER', 'PLATFORM'].map((r) => `NETWORK.ROLE_${r}`),
+  ...['ACCEPT', 'PRESENCE', 'RECEIPT', 'PAY', 'TELL_CANCELLED', 'SHARE_SHORT', 'SHARE_GUARANTEED', 'WELCOME'].map((t) => `NETWORK.TASK_${t}`),
+  ...['GUIDE', 'ARTISAN', 'COOPERATIVE', 'HOST', 'AGENCY', 'AMBASSADOR', 'ANIMATOR'].flatMap((j) => [`JOIN.${j}`, `JOIN.${j}_TEXT`]),
   ...['GROUP', 'PERSON'].map((p) => `NETWORK.PER_${p}`),
   ...['INVITE', 'GUARANTEED', 'CANCELLED', 'AFTER'].map((m) => `NETWORK.MESSAGE_${m}`),
   // From src/app/core/services/reports.service.ts.

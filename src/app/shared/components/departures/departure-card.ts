@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Departure } from '@core/models/departure';
@@ -26,9 +26,19 @@ import { DepartureState } from './departure-state';
       <span class="mt-auto pt-3 border-t border-border flex flex-col gap-3">
         <span class="font-bold text-sm">{{ d.pricePerPerson | mad }} <span class="text-xs font-normal text-muted-foreground">{{ 'MARKETPLACE.PER_PERSON' | translate }}</span> <app-approx [of]="d.pricePerPerson" /></span>
         <app-departure-state [departure]="d" />
+        @if (note(); as n) { <span class="text-sm font-semibold text-primary flex items-center gap-1.5"><iconify-icon [icon]="n.icon" class="shrink-0"></iconify-icon>{{ n.label | translate }}</span> }
       </span>
     </a>`,
 })
 export class DepartureCard {
   readonly departure = input.required<Departure>();
+  /** For a traveller who is in it: what they are asked, or what they find there. */
+  protected readonly note = computed(() => {
+    const d = this.departure();
+    if (!d.mine || d.status === 'CANCELLED') return null;
+    if (d.mine.askedToConfirm) return { icon: 'lucide:circle-check', label: 'DEPARTURES.STILL_COMING' };
+    if (d.mine.reviewable && !d.mine.review) return { icon: 'lucide:star', label: 'NETWORK.HOW_WAS_IT' };
+    if (d.mine.hasReceipt) return { icon: 'lucide:file-text', label: 'NETWORK.YOUR_RECEIPT' };
+    return d.mine.status === 'WAITING' && !d.past ? { icon: 'lucide:clock', label: 'NETWORK.WAITING' } : null;
+  });
 }

@@ -35,6 +35,7 @@ import { FormError } from '@shared/components/form-error/form-error';
 import { Photo } from '@shared/components/photo';
 import { AssistantLinks } from '@shared/components/assistant-links';
 import { ShareTrip } from '@shared/components/share-trip';
+import { NextDeparture } from './next-departure';
 import { craftLabelKey } from '@shared/utils/catalog-labels';
 import {
   Position,
@@ -76,7 +77,7 @@ const MARRAKECH: [number, number] = [31.6295, -7.9811];
 /** The client's home: the AI travel assistant, saved itineraries, booking counts, the landmark map. */
 @Component({
   selector: 'app-client-home',
-  imports: [MadPipe, TranslatePipe, RouterLink, FormError, Photo, AssistantLinks, ShareTrip],
+  imports: [MadPipe, TranslatePipe, RouterLink, FormError, Photo, AssistantLinks, NextDeparture, ShareTrip],
   templateUrl: './client-home.html',
   styleUrls: ['./client-home.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -176,6 +176,14 @@ html[dir="rtl"] .gc-header__user-menu { transform-origin: top left; }
   }
 }
 
+.gc-cockpit__nav-title {
+  flex-shrink: 0;
+  margin: 10px 9px 2px;
+  color: #6f665f;
+  font-size: 10px;
+  font-weight: 700;
+}
+
 .gc-cockpit__nav-item {
   width: 100%;
   min-height: 30px;

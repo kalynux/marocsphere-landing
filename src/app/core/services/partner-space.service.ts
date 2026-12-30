@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Api } from '../api/api';
-import { PartnerKind, PartnerMe, ShareRole, SpaceDeparture } from '../models/network';
+import { PartnerApplicationRequest, PartnerKind, PartnerMe, ShareRole, SpaceDeparture } from '../models/network';
 import { enc } from './catalog.service';
 
 const BASE = '/public/network';
@@ -17,6 +17,10 @@ export class PartnerSpaceService {
   /** Who proposes a departure with this code; 404 when nobody does any more. */
   proposer(code: string): Observable<{ code: string; name: string; kind: PartnerKind }> {
     return this.api.get(`${BASE}/codes/${enc(code)}`);
+  }
+
+  apply(body: PartnerApplicationRequest): Observable<unknown> {
+    return this.api.post(`${BASE}/applications`, body);
   }
 
   me(key: string): Observable<PartnerMe> {

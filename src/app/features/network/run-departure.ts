@@ -8,6 +8,7 @@ import { DepartureState } from '@shared/components/departures/departure-state';
 import { FormError } from '@shared/components/form-error/form-error';
 import { DatePipe } from '@shared/pipes/date-time.pipe';
 import { MadPipe } from '@shared/pipes/mad.pipe';
+import { moroccoToday } from './morocco-today';
 
 const ERRORS: Record<string, string> = {
   DEPARTURE_NOT_YET: 'NETWORK.ERROR_NOT_YET',
@@ -16,7 +17,7 @@ const ERRORS: Record<string, string> = {
   NETWORK_RECEIPT_EXISTS: 'NETWORK.ERROR_RECEIPT',
 };
 
-/** A departure for the agency that sells it or the animator who receives it: who came, the receipts, who was paid. */
+/** A departure for the agency that sells it or who receives it, animator or cooperative: who came, the receipts, who was paid. */
 @Component({
   selector: 'app-run-departure',
   imports: [TranslatePipe, DatePipe, DepartureState, FormError, MadPipe],
@@ -94,10 +95,7 @@ export class RunDeparture {
   protected readonly cancelling = signal('');
   protected readonly agency = computed(() => this.me().kind === 'AGENCY');
 
-  /** In Morocco, `2027-03-14`. */
-  protected today(): string {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca' }).format(new Date());
-  }
+  protected readonly today = moroccoToday;
 
   protected payable(s: PriceShare): boolean {
     return this.of().accepted && s.role !== 'AGENCY' && s.amount > 0 && this.of().departure.status === 'CONFIRMED' && this.today() >= this.of().departure.startDate;

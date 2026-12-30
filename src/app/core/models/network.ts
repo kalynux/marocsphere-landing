@@ -1,7 +1,7 @@
 import { Departure } from './departure';
 
 /** The partners around a departure (`docs/client/partner-space.md`). Amounts in centimes. */
-export type PartnerKind = 'HOST' | 'AMBASSADOR' | 'SHOWCASE' | 'ANIMATOR' | 'AGENCY';
+export type PartnerKind = 'HOST' | 'AMBASSADOR' | 'SHOWCASE' | 'ANIMATOR' | 'COOPERATIVE' | 'AGENCY';
 export type ShareRole = 'GUIDE' | 'WORKSHOP' | 'ANIMATOR' | 'AGENCY' | 'PROPOSER' | 'PLATFORM';
 
 export interface PriceShare {
@@ -37,9 +37,21 @@ export interface PartnerMe {
   kind: PartnerKind;
   code: string;
   licenceNumber: string | null;
+  /** A cooperative's page on the site. */
+  cooperativeId: string | null;
   departures: number;
   people: number;
   present: number;
+}
+
+/** Asking to work with MarocSphere: erased once the team answered. */
+export interface PartnerApplicationRequest {
+  kind: PartnerKind;
+  name: string;
+  city: string;
+  contact: string;
+  licenceNumber: string | null;
+  message: string | null;
 }
 
 export interface SpaceTraveller {

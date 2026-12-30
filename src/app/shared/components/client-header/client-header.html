@@ -42,151 +42,24 @@
           <span>{{ 'CLIENT.CONVERSATIONS' | translate }}</span>
         </button>
       }
-      <a
-        routerLink="/marketplace"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'marketplace'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:compass"></iconify-icon>
-        <span>{{ 'CLIENT_HEADER.MARKETPLACE' | translate }}</span>
-      </a>
-      <a
-        routerLink="/landmarks"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'landmarks'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:landmark"></iconify-icon>
-        <span>{{ 'LANDMARKS.TITLE' | translate }}</span>
-      </a>
-      <a
-        routerLink="/cooperatives"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'cooperatives'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:handshake"></iconify-icon>
-        <span>{{ 'COOPERATIVES.TITLE' | translate }}</span>
-      </a>
-      @if (!communityOff()) {
-      <a
-        routerLink="/community"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'community'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:users"></iconify-icon>
-        <span>{{ 'COMMUNITY.MENU' | translate }}</span>
-      </a>
-      <a
-        routerLink="/community/travel"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'travel'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:tent"></iconify-icon>
-        <span>{{ 'TRAVEL.TITLE' | translate }}</span>
-      </a>
-      }
-      <a
-        routerLink="/departures"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'departures'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:calendar-check"></iconify-icon>
-        <span>{{ 'DEPARTURES.TITLE' | translate }}</span>
-      </a>
-      <a
-        routerLink="/account/itineraries"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'itineraries'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:map"></iconify-icon>
-        <span>{{ 'CLIENT.MY_ITINERARIES' | translate }}</span>
-      </a>
-      <a
-        routerLink="/account/favourites"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'favourites'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:heart"></iconify-icon>
-        <span>{{ 'CLIENT_HEADER.MY_FAVOURITES' | translate }}</span>
-      </a>
-      @if (!communityOff()) {
-      <a
-        routerLink="/account/posts"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'posts'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:camera"></iconify-icon>
-        <span>{{ 'COMMUNITY.MY_POSTS' | translate }}</span>
-      </a>
-      }
-      <a
-        routerLink="/cart"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'cart'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:shopping-bag"></iconify-icon>
-        <span>{{ 'CART.TITLE' | translate }}</span>
-        @if (cartCount() > 0) {
-          <span class="gc-cockpit__count">{{ cartCount() }}</span>
+      @for (group of menu(); track group.label) {
+        <h2 class="gc-cockpit__nav-title">{{ group.label | translate }}</h2>
+        @for (e of group.entries; track e.id) {
+          <a
+            [routerLink]="e.path"
+            [queryParams]="e.query"
+            class="gc-cockpit__nav-item"
+            [class.gc-cockpit__nav-item--active]="cockpitActive() === e.id"
+            [attr.aria-current]="cockpitActive() === e.id ? 'page' : null"
+            (click)="closeMobileMenu()"
+          >
+            <iconify-icon [icon]="e.icon"></iconify-icon>
+            <span>{{ e.label | translate }}</span>
+            @if (e.id === 'cart' && cartCount() > 0) { <span class="gc-cockpit__count">{{ cartCount() }}</span> }
+            @if (e.id === 'notifications' && unreadCount() > 0) { <span class="gc-cockpit__count">{{ unreadCount() }}</span> }
+          </a>
         }
-      </a>
-      <a
-        routerLink="/account/orders"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'orders'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:package"></iconify-icon>
-        <span>{{ 'ORDERS.TITLE' | translate }}</span>
-      </a>
-      <a
-        routerLink="/account/bookings"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'bookings'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:calendar-check"></iconify-icon>
-        <span>{{ 'BOOKINGS.TITLE' | translate }}</span>
-      </a>
-      <a
-        routerLink="/account/messages"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'chat'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:message-circle"></iconify-icon>
-        <span>{{ 'CLIENT_HEADER.CHAT' | translate }}</span>
-      </a>
-      <a
-        routerLink="/account/notifications"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'notifications'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:bell"></iconify-icon>
-        <span>{{ 'CLIENT_HEADER.NOTIFICATIONS' | translate }}</span>
-        @if (unreadCount() > 0) {
-          <span class="gc-cockpit__count">{{ unreadCount() }}</span>
-        }
-      </a>
-      <a
-        routerLink="/account/support"
-        class="gc-cockpit__nav-item"
-        [class.gc-cockpit__nav-item--active]="cockpitActive() === 'support'"
-        (click)="closeMobileMenu()"
-      >
-        <iconify-icon icon="lucide:headphones"></iconify-icon>
-        <span>{{ 'CLIENT_HEADER.SUPPORT' | translate }}</span>
-      </a>
+      }
     </nav>
 
     @if (showChatTools()) {
